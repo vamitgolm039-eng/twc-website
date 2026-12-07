@@ -1,0 +1,111 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { ContactForm } from "@/components/ContactForm";
+import { PageHero, SectionHeading } from "@/components/PageHero";
+import { partners, site } from "@/data/site";
+import { getEditions } from "@/lib/content";
+
+export const metadata: Metadata = {
+  title: "Partner with us",
+  description: "Sponsor, support in kind, or become a media or ministry partner of The Worship Convocation, an all-night gathering of worship and prayer in Accra.",
+  alternates: { canonical: "/partners" },
+};
+
+const ways = [
+  { title: "Sponsorship", text: "Fund the venue, sound, lights, stage and livestream that keep entry free for every worshipper." },
+  { title: "In-kind support", text: "Provide equipment, printing, refreshments, transport or medical supplies for the night." },
+  { title: "Media partnership", text: "Give airtime, coverage or promotion on TV, radio and social media before and after each convocation." },
+  { title: "Ministry & church partners", text: "Mobilise your church, choir or fellowship, and pray with us for each convocation." },
+  { title: "Outreach partners", text: "Join our social responsibility work with orphanages, widows, the aged and young people in need." },
+];
+
+export default async function PartnersPage() {
+  const editions = await getEditions();
+  return (
+    <>
+      <PageHero
+        eyebrow="Partner with us"
+        title="Help us keep the altar burning"
+        intro="TWC is free to attend and run by young volunteers. Partners make every convocation, livestream and outreach possible."
+        image="/images/gallery/journey/crowd-before-the-stage.jpg"
+      >
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a href="#enquire" className="btn-primary">Become a partner</a>
+          <a href={`tel:${site.phoneIntl}`} className="btn-outline">Call {site.phoneDisplay}</a>
+        </div>
+      </PageHero>
+
+      <section className="py-16 sm:py-24">
+        <div className="container-x">
+          <ul className="grid gap-4 rounded-3xl bg-mist p-6 text-center sm:grid-cols-3 sm:p-8">
+            {[
+              [`${editions.length}`, "Convocations since 2023"],
+              ["2,000+", "Worshippers gathered"],
+              ["Live", "Streamed on YouTube"],
+            ].map(([n, l]) => (
+              <li key={l}>
+                <p className="font-display text-4xl font-black text-navy-950">{n}</p>
+                <p className="mt-1 text-sm font-semibold text-slate-600">{l}</p>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-16 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
+            <div>
+              <SectionHeading eyebrow="Ways to partner" title="Stand with us" />
+              <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+                {ways.map((w) => (
+                  <li key={w.title} className="rounded-2xl border border-slate-200 p-5">
+                    <h3 className="text-lg font-extrabold">{w.title}</h3>
+                    <p className="mt-1 text-sm text-slate-600">{w.text}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 text-slate-600">
+                Partners are acknowledged on our flyers, on stage, in the livestream and on this website.
+              </p>
+            </div>
+            <Image src="/images/editions/2026-partner-with-us.jpg" alt="Partner with us: Fidelity Bank 1050901268015, MoMo 053 885 0032" width={1024} height={1280} sizes="(min-width:1024px) 40vw, 100vw" className="mx-auto w-full max-w-md rounded-3xl shadow-xl" />
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-slate-100 py-14">
+        <div className="container-x">
+          <p className="text-center font-display text-xs font-bold tracking-[0.25em] text-slate-500 uppercase">Our partners</p>
+          <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
+            {[...partners.ministry, ...partners.media].map((p) => (
+              <li key={p.name}>
+                <Image src={p.logo} alt={p.name} width={480} height={300} className="h-14 w-auto object-contain sm:h-16" />
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8 text-center text-sm text-slate-500">
+            With thanks also to past media partners {partners.pastMedia.join(", ")}.
+          </p>
+        </div>
+      </section>
+
+      <section id="enquire" className="scroll-mt-24 py-16 sm:py-24">
+        <div className="container-x grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
+          <div className="rounded-3xl border border-slate-200 p-6 shadow-sm sm:p-8">
+            <h2 className="text-2xl font-extrabold">Partnership enquiry</h2>
+            <p className="mt-2 mb-6 text-slate-600">Tell us a little about you or your organisation and how you&apos;d like to partner. We&apos;ll be in touch.</p>
+            <ContactForm defaultSubject="Sponsorship / partnership" />
+          </div>
+          <aside className="smoke self-start rounded-3xl p-7 text-white">
+            <h2 className="text-xl font-bold text-white">Give directly</h2>
+            <dl className="mt-5 space-y-3 text-white/85">
+              <div><dt className="text-xs font-bold tracking-widest text-sky-300 uppercase">Bank</dt><dd>{site.bank.bank}, {site.bank.branch}</dd></div>
+              <div><dt className="text-xs font-bold tracking-widest text-sky-300 uppercase">Account name</dt><dd>{site.bank.accountName}</dd></div>
+              <div><dt className="text-xs font-bold tracking-widest text-sky-300 uppercase">Account number</dt><dd className="font-display text-lg font-bold text-white">{site.bank.accountNumber}</dd></div>
+              <div><dt className="text-xs font-bold tracking-widest text-sky-300 uppercase">{site.momo.network}</dt><dd className="font-display text-lg font-bold text-white">{site.momo.number}</dd></div>
+            </dl>
+            <Link href="/give" className="btn-gold mt-6">More ways to give</Link>
+          </aside>
+        </div>
+      </section>
+    </>
+  );
+}

@@ -2,7 +2,7 @@
 
 import { useSubmit } from "./useSubmit";
 
-export function ContactForm() {
+export function ContactForm({ defaultSubject = "General enquiry" }: { defaultSubject?: string }) {
   const { state, error, submit, reset } = useSubmit("/api/contact");
 
   if (state === "done") {
@@ -31,11 +31,12 @@ export function ContactForm() {
       </div>
       <div>
         <label htmlFor="c-subject" className="label">Subject</label>
-        <select id="c-subject" name="subject" className="field" defaultValue="General enquiry">
+        <select id="c-subject" name="subject" className="field" defaultValue={defaultSubject}>
           <option>General enquiry</option>
           <option>Sponsorship / partnership</option>
           <option>Ministering at TWC</option>
           <option>Volunteering</option>
+          <option>Feedback on a convocation</option>
           <option>Prayer request</option>
           <option>Media</option>
         </select>

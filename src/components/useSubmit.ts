@@ -11,8 +11,17 @@ export function useSubmit(endpoint: string) {
     const form = e.currentTarget;
     const fd = new FormData(form);
     const data: Record<string, unknown> = { ...extra };
-    fd.forEach((v, k) => (data[k] = v));
-    form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((c) => (data[c.name] = c.checked));
+    fd.forEach((v, k) => {
+      if (!k.endsWith("[]")) data[k] = v;
+    });
+    // Single checkboxes become true/false; groups named like "units[]" become a list of the ticked values.
+    form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((c) => {
+      if (c.name.endsWith("[]")) {
+        const key = c.name.slice(0, -2);
+        const list = (data[key] as string[] | undefined) ?? [];
+        data[key] = c.checked ? [...list, c.value] : list;
+      } else data[c.name] = c.checked;
+    });
     setState("loading");
     setError("");
     try {

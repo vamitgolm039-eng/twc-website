@@ -5,8 +5,7 @@ import { notFound } from "next/navigation";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { PageHero } from "@/components/PageHero";
 import { ordinal } from "@/data/editions";
-import { getEdition, getEditions } from "@/lib/content";
-import { gallery } from "@/data/gallery";
+import { getEdition, getEditions, getGallery } from "@/lib/content";
 
 type Props = { params: Promise<{ year: string }> };
 
@@ -34,6 +33,7 @@ export default async function EditionPage({ params }: Props) {
   const e = editions.find((x) => x.year === Number(year));
   if (!e) notFound();
   const minPhotos = e.ministerPhotos;
+  const gallery = await getGallery();
 
   const photos = gallery.filter(
     (g) => g.tag === String(e.year) && g.type !== "video" && !g.src.includes("/editions/") && !e.youtube.includes(g.youtubeId ?? ""),

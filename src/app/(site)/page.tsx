@@ -4,21 +4,21 @@ import { Countdown } from "@/components/Countdown";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { SectionHeading } from "@/components/PageHero";
 import { ordinal } from "@/data/editions";
-import { getEditions, getNextEvent, getWatch } from "@/lib/content";
+import { getEditions, getGallery, getNextEvent, getTestimonies, getWatch } from "@/lib/content";
 import { GalleryGrid } from "@/components/GalleryGrid";
-import { altarLivestream, gallery } from "@/data/gallery";
+import { altarLivestream } from "@/data/gallery";
 import { conviction, partners, site } from "@/data/site";
-
-// TODO (Phase 3): featured testimonies come from the approved testimonies in Supabase.
-const testimonies: { quote: string; name: string; edition: string }[] = [];
 
 const fmtDate = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" }).format(new Date(iso));
 
 export default async function Home() {
-  const [next, editions, watch] = await Promise.all([getNextEvent(), getEditions(), getWatch()]);
+  const [next, editions, watch, gallery, allTestimonies] = await Promise.all([getNextEvent(), getEditions(), getWatch(), getGallery(), getTestimonies()]);
   const latest = editions[0];
-  const preview = gallery.filter((g) => g.type === "image" && (g.tag === "2025" || g.tag === "journey")).slice(0, 8);
+  // Photos ticked "Show on Home" in the admin; otherwise a selection from the latest years.
+  const featured = gallery.filter((g) => g.featured && g.type === "image");
+  const preview = (featured.length ? featured : gallery.filter((g) => g.type === "image" && (g.tag === "2025" || g.tag === "journey"))).slice(0, 8);
+  const testimonies = allTestimonies.slice(0, 3);
   const shorts = gallery.filter((g) => g.type === "youtube" && g.w < g.h).filter((_, i) => i % 2 === 0).slice(0, 12);
 
   return (
@@ -179,18 +179,22 @@ export default async function Home() {
 
       {/* TESTIMONIES */}
       {testimonies.length > 0 && (
-        <section className="bg-mist py-16 sm:py-24">
+        <section className="py-16 sm:py-24">
           <div className="container-x">
             <SectionHeading eyebrow="Testimonies" title="What God has done" center />
             <ul className="mt-10 grid gap-5 md:grid-cols-3">
               {testimonies.map((t) => (
-                <li key={t.name} className="rounded-2xl bg-white p-6 shadow-sm">
-                  <p className="text-slate-700">“{t.quote}”</p>
-                  <p className="mt-4 font-bold text-navy-950">{t.name}</p>
-                  <p className="text-sm text-slate-500">{t.edition}</p>
+                <li key={t.id} className="flex flex-col rounded-3xl bg-mist p-7">
+                  <span className="font-display text-5xl leading-none font-black text-sky-400" aria-hidden="true">“</span>
+                  <p className="mt-2 line-clamp-[8] text-slate-700">{t.body}</p>
+                  <p className="mt-auto pt-5 font-bold text-navy-950">{t.name}</p>
+                  {t.edition_year && <p className="text-sm text-slate-500">TWC {t.edition_year}</p>}
                 </li>
               ))}
             </ul>
+            <div className="mt-10 text-center">
+              <Link href="/testimonies" className="btn-ghost">Read more &amp; share yours</Link>
+            </div>
           </div>
         </section>
       )}
@@ -220,7 +224,7 @@ export default async function Home() {
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link href="/give" className="btn-gold">Give now</Link>
-              <Link href="/contact" className="btn-outline">Become a sponsor</Link>
+              <Link href="/partners" className="btn-outline">Become a partner</Link>
             </div>
           </div>
         </div>

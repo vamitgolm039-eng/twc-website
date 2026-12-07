@@ -6,11 +6,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 const nav = [
-  { href: "/", label: "Home" },
+  { href: "/", label: "Home", mobileOnly: true },
   { href: "/about", label: "About" },
   { href: "/events", label: "Events" },
   { href: "/editions", label: "Editions" },
   { href: "/gallery", label: "Gallery" },
+  { href: "/testimonies", label: "Testimonies" },
+  { href: "/volunteer", label: "Volunteer" },
+  { href: "/partners", label: "Partners", mobileOnly: true },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -37,13 +40,13 @@ export function Header() {
         </Link>
 
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
-            {nav.map((n) => (
+          <ul className="flex items-center gap-0.5 xl:gap-1">
+            {nav.filter((n) => !n.mobileOnly).map((n) => (
               <li key={n.href}>
                 <Link
                   href={n.href}
                   aria-current={isActive(n.href) ? "page" : undefined}
-                  className={`rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  className={`rounded-full px-2.5 py-2 text-sm font-semibold transition-colors xl:px-3.5 ${
                     isActive(n.href) ? "bg-white/10 text-white" : "text-white/75 hover:text-white"
                   }`}
                 >

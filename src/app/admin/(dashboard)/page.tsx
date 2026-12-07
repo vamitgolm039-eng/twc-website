@@ -11,12 +11,13 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const now = new Date();
 
-  const [eventsRes, regAll, subs, inbox, ann] = await Promise.all([
+  const [eventsRes, regAll, subs, inbox, ann, pendingT] = await Promise.all([
     supabase.from("events").select("*").order("starts_at", { ascending: true, nullsFirst: false }),
     supabase.from("registrations").select("id", { count: "exact", head: true }).neq("status", "cancelled"),
     supabase.from("subscribers").select("id", { count: "exact", head: true }).is("unsubscribed_at", null),
-    supabase.from("inbox").select("id", { count: "exact", head: true }).eq("kind", "contact"),
+    supabase.from("inbox").select("id", { count: "exact", head: true }).eq("read", false),
     supabase.from("announcements").select("*").eq("published", true).order("created_at", { ascending: false }).limit(10),
+    supabase.from("testimonies").select("id", { count: "exact", head: true }).eq("status", "pending"),
   ]);
 
   const events = ((eventsRes.data ?? []) as EventRow[]).map((r) => ({ row: r, ev: eventFromRow(r) }));
@@ -78,20 +79,17 @@ export default async function Overview({ searchParams }: { searchParams: Promise
           )}
         </Card>
 
-        <div className="grid gap-6 sm:grid-cols-3 lg:grid-cols-1">
+        <div className="grid gap-6 sm:grid-cols-2">
           {[
             { n: regAll.count ?? 0, label: "Registrations (all events)", href: "/admin/registrations" },
             { n: subs.count ?? 0, label: "Newsletter subscribers", href: "/admin/subscribers/export", cta: "Download list" },
-            { n: inbox.count ?? 0, label: "Contact messages", note: "Each one is also emailed to the TWC Gmail." },
+            { n: inbox.count ?? 0, label: "Unread in Inbox", href: "/admin/inbox" },
+            { n: pendingT.count ?? 0, label: "Testimonies to review", href: "/admin/testimonies" },
           ].map((s) => (
             <Card key={s.label} className="p-6!">
               <p className="font-display text-4xl font-black text-navy-950">{s.n.toLocaleString("en-GB")}</p>
               <p className="mt-1 text-sm font-semibold text-slate-600">{s.label}</p>
-              {"href" in s ? (
-                <a href={s.href} className="mt-3 inline-block text-sm font-bold text-royal-700 hover:underline">{s.cta ?? "Open"} →</a>
-              ) : (
-                <p className="mt-3 text-xs text-slate-500">{s.note}</p>
-              )}
+              <a href={s.href} className="mt-3 inline-block text-sm font-bold text-royal-700 hover:underline">{s.cta ?? "Open"} →</a>
             </Card>
           ))}
         </div>

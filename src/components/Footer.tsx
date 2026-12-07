@@ -12,12 +12,16 @@ const cols = [
       { href: "/events", label: "Upcoming events" },
       { href: "/editions", label: "Past editions" },
       { href: "/gallery", label: "Gallery" },
+      { href: "/testimonies", label: "Testimonies" },
     ],
   },
   {
     title: "Get involved",
     links: [
       { href: "/events#register", label: "Register" },
+      { href: "/volunteer", label: "Volunteer" },
+      { href: "/partners", label: "Partner with us" },
+      { href: "/testimonies#share", label: "Share a testimony" },
       { href: "/give", label: "Give" },
       { href: "/contact", label: "Contact us" },
     ],

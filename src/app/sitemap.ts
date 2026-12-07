@@ -4,7 +4,7 @@ import { site } from "@/data/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const editions = await getEditions();
-  const pages = ["", "/about", "/events", "/editions", "/gallery", "/give", "/contact", "/privacy", "/terms", "/refunds"];
+  const pages = ["", "/about", "/events", "/editions", "/gallery", "/testimonies", "/volunteer", "/partners", "/give", "/contact", "/privacy", "/terms", "/refunds"];
   return [
     ...pages.map((p) => ({ url: `${site.url}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),
     ...editions.map((e) => ({ url: `${site.url}/editions/${e.year}`, changeFrequency: "yearly" as const, priority: 0.6 })),

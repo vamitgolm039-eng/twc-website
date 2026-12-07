@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import { PageHero } from "@/components/PageHero";
+import { TestimonyForm } from "@/components/TestimonyForm";
+import { getEditions, getTestimonies } from "@/lib/content";
+
+export const metadata: Metadata = {
+  title: "Testimonies",
+  description: "What God has done at The Worship Convocation: testimonies from worshippers, and a place to share your own.",
+  alternates: { canonical: "/testimonies" },
+};
+
+export default async function TestimoniesPage() {
+  const [testimonies, editions] = await Promise.all([getTestimonies(), getEditions()]);
+  return (
+    <>
+      <PageHero
+        eyebrow="Testimonies"
+        title="What God has done"
+        intro="“They triumphed over him by the blood of the Lamb and by the word of their testimony.” (Revelation 12:11)"
+        image="/images/gallery/2025/kneeling-woman-surrender.jpg"
+      >
+        <a href="#share" className="btn-primary mt-8">Share your testimony</a>
+      </PageHero>
+
+      {testimonies.length > 0 ? (
+        <section className="py-16 sm:py-24">
+          <div className="container-x">
+            <ul className="columns-1 gap-5 md:columns-2 lg:columns-3">
+              {testimonies.map((t) => (
+                <li key={t.id} className="mb-5 break-inside-avoid rounded-3xl bg-mist p-7">
+                  <span className="font-display text-5xl leading-none font-black text-sky-400" aria-hidden="true">“</span>
+                  <p className="mt-2 whitespace-pre-line text-slate-700">{t.body}</p>
+                  <p className="mt-5 font-bold text-navy-950">{t.name}</p>
+                  {t.edition_year && <p className="text-sm text-slate-500">TWC {t.edition_year}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : (
+        <section className="pt-16 sm:pt-24">
+          <div className="container-x text-center">
+            <p className="mx-auto max-w-xl text-lg text-slate-600">Testimonies from our convocations will appear here. Has God touched your life at TWC? Be the first to share.</p>
+          </div>
+        </section>
+      )}
+
+      <section id="share" className="scroll-mt-24 py-16 sm:py-24">
+        <div className="container-x">
+          <div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 p-6 shadow-sm sm:p-10">
+            <p className="eyebrow">Share yours</p>
+            <h2 className="mt-2 text-3xl font-extrabold">Tell us what God did</h2>
+            <p className="mt-2 mb-8 text-slate-600">Healing, breakthrough, salvation, peace. Every testimony gives glory to God and builds someone&apos;s faith. The team reads each one before it&apos;s published.</p>
+            <TestimonyForm years={editions.map((e) => e.year)} />
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

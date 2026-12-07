@@ -32,7 +32,7 @@ const flashes: Record<string, string> = {
   saved: "Saved. The website has been updated.",
   created: "Created. The website has been updated.",
   deleted: "Deleted.",
-  imported: "The existing editions were imported. You can now edit them.",
+  imported: "The existing content was copied into the dashboard. You can now edit it.",
   "admins-only": "Only admins can open that page.",
   password: "Your password has been changed.",
 };

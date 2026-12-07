@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   if (!db) return notConfigured();
 
   const { error } = await db.from("inbox").insert({
-    kind: "contact",
+    kind: d.subject.toLowerCase().startsWith("feedback") ? "feedback" : "contact",
     name: d.name,
     email: d.email,
     phone: d.phone || null,

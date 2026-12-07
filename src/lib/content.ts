@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { editions as starterEditions, type Edition } from "@/data/editions";
 import { events as starterEvents, type EventItem } from "@/data/events";
+import { gallery as starterGallery, type GalleryItem } from "@/data/gallery";
 import { founder as starterFounder, site, team as starterTeam, type TeamUnit } from "@/data/site";
 import { getSupabasePublic } from "@/lib/supabase/server";
 
@@ -208,3 +209,86 @@ export async function getWatch(): Promise<Watch> {
   const v = (await getSettings()).watch as Partial<Watch> | undefined;
   return { ...defaultWatch, ...v };
 }
+
+/* ---------- gallery ---------- */
+
+export type GalleryRow = {
+  id: string;
+  created_at?: string;
+  sort: number;
+  tag: string;
+  type: GalleryItem["type"];
+  src: string;
+  poster: string | null;
+  youtube_id: string | null;
+  alt: string;
+  w: number;
+  h: number;
+  featured: boolean;
+  published: boolean;
+};
+
+export const galleryFromRow = (r: GalleryRow): GalleryItem => ({
+  id: r.id,
+  src: r.src,
+  alt: r.alt,
+  w: r.w,
+  h: r.h,
+  tag: r.tag,
+  type: r.type,
+  poster: r.poster ?? undefined,
+  youtubeId: r.youtube_id ?? undefined,
+  featured: r.featured,
+});
+
+export const galleryToRow = (g: GalleryItem, sort: number): Omit<GalleryRow, "id"> => ({
+  sort,
+  tag: g.tag,
+  type: g.type,
+  src: g.src,
+  poster: g.poster ?? null,
+  youtube_id: g.youtubeId ?? null,
+  alt: g.alt,
+  w: g.w,
+  h: g.h,
+  featured: false,
+  published: true,
+});
+
+export const getGallery = cache(async (): Promise<GalleryItem[]> => {
+  const db = getSupabasePublic();
+  if (!db) return starterGallery;
+  const { data, error } = await db
+    .from("gallery_items")
+    .select("*")
+    .eq("published", true)
+    .order("sort", { ascending: true })
+    .order("created_at", { ascending: true })
+    .limit(2000);
+  if (error || !data?.length) {
+    if (error) console.warn("[content] gallery:", error.message);
+    return starterGallery;
+  }
+  return (data as GalleryRow[]).map(galleryFromRow);
+});
+
+/* ---------- testimonies ---------- */
+
+export type Testimony = { id: string; created_at: string; name: string; edition_year: number | null; body: string; featured: boolean };
+
+export const getTestimonies = cache(async (): Promise<Testimony[]> => {
+  const db = getSupabasePublic();
+  if (!db) return [];
+  const { data, error } = await db
+    .from("testimonies")
+    .select("id, created_at, name, edition_year, body, featured")
+    .eq("status", "approved")
+    .order("featured", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(200);
+  if (error) {
+    console.warn("[content] testimonies:", error.message);
+    return [];
+  }
+  return data as Testimony[];
+});

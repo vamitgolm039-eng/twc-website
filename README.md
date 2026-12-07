@@ -13,11 +13,14 @@ Most content is edited in the **admin dashboard** at `/admin` (sign in with a te
 | Past editions: ministers + photos, highlights, YouTube, flyer | Admin → **Editions** |
 | Gold banner at the top of every page | Admin → **Announcements** |
 | Founder's story, team heads + photos, featured video on Home | Admin → **Site content** |
+| Gallery photos + YouTube clips, which photos show on Home | Admin → **Gallery** |
+| Testimonies (approve before they appear, feature the best) | Admin → **Testimonies** |
+| Contact messages, partnership enquiries, volunteers, feedback | Admin → **Inbox** |
 | Who can sign in (Admin / Editor) | Admin → **Team access** (admins only) |
 
 Still in code (rarely changes): contact details, socials, bank/MoMo, vision & mission and partners in `src/data/site.ts`;
-gallery in `src/data/gallery.ts` (moves to the admin in Phase 3). `src/data/editions.ts` holds the starter editions that are
-copied into the database the first time someone opens Admin → Editions.
+`src/data/editions.ts` and `src/data/gallery.ts` hold the starter editions and gallery that are copied into the database the
+first time someone opens Admin → Editions / Gallery.
 
 ### Roles
 
@@ -47,7 +50,11 @@ npm run dev                  # http://localhost:3000
    so password-reset links work.
 6. **Project Settings → API**: copy the Project URL, the `anon` key and the `service_role` key into Netlify (below).
 
-Both SQL files are safe to run again.
+7. **SQL Editor** → paste `supabase/03_content.sql` → **Run** (gallery, testimonies, inbox).
+8. **Authentication → Sign In / Providers → Email**: turn off **Allow new users to sign up**. Team members are added from
+   Admin → Team access instead, so nobody else can create an account.
+
+All SQL files are safe to run again.
 
 ## Netlify (one-time)
 

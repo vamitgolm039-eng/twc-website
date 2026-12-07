@@ -8,12 +8,20 @@ import { signOut } from "../auth-actions";
 export const metadata: Metadata = { title: { default: "Dashboard", template: "%s | TWC Dashboard" }, robots: { index: false, follow: false } };
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { profile } = await requireStaff();
+  const { supabase, profile } = await requireStaff();
+  const [unread, pending] = await Promise.all([
+    supabase.from("inbox").select("id", { count: "exact", head: true }).eq("read", false),
+    supabase.from("testimonies").select("id", { count: "exact", head: true }).eq("status", "pending"),
+  ]);
+  const withCount = (label: string, n: number | null) => (n ? `${label} (${n})` : label);
   const items = [
     { href: "/admin", label: "Overview" },
     { href: "/admin/events", label: "Events" },
     { href: "/admin/registrations", label: "Registrations" },
+    { href: "/admin/inbox", label: withCount("Inbox", unread.count) },
     { href: "/admin/editions", label: "Editions" },
+    { href: "/admin/gallery", label: "Gallery" },
+    { href: "/admin/testimonies", label: withCount("Testimonies", pending.count) },
     { href: "/admin/announcements", label: "Announcements" },
     { href: "/admin/content", label: "Site content" },
     ...(profile.role === "admin" ? [{ href: "/admin/team", label: "Team access" }] : []),

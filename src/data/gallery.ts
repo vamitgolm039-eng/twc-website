@@ -8,9 +8,10 @@
 // - YouTube clips hashtagged #twc24 / #dunamis → 2024; #twc25 → 2025. The other live clips were
 //   uploaded Feb–May 2026, straight after El Bethel (Nov 2025), from the same stage → 2025.
 // - TWC'26 promos and The Altar livestream → 2026.
-// In Phase 3 this moves to Supabase and is managed from /admin, where tags can be corrected.
+// Starter content: copied into Supabase the first time Admin > Gallery is opened; after that the admin is the source of truth.
 
-export type GalleryTag = "2026" | "2025" | "2024" | "journey" | "outreach";
+/** An edition year ("2026"), "journey" (2023–2025, exact year unknown) or "outreach". */
+export type GalleryTag = string;
 
 export type GalleryItem = {
   src: string; // image or video file, or the poster for YouTube items
@@ -21,6 +22,8 @@ export type GalleryItem = {
   type: "image" | "video" | "youtube";
   poster?: string;
   youtubeId?: string;
+  id?: string;
+  featured?: boolean;
 };
 
 const img = (tag: GalleryTag, file: string, alt: string, w: number, h: number): GalleryItem => ({
@@ -161,11 +164,15 @@ export const gallery: GalleryItem[] = [
   img("outreach", "potters-village-certificate", "Certificate of honour from The Potter's Village (Home) – Ghana, 26.12.2025", 1154, 836),
 ];
 
-export const galleryTags: { id: GalleryTag | "all"; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "2026", label: "2026 · The Altar" },
-  { id: "2025", label: "2025 · El Bethel" },
-  { id: "2024", label: "2024 · Dunamis" },
-  { id: "journey", label: "2023–2025 · The journey" },
-  { id: "outreach", label: "Outreach" },
-];
+/** Filter buttons: every tag that has items, newest year first, then "journey" and "outreach". */
+export function galleryTagsFor(items: GalleryItem[], editions: { year: number; theme: string }[]): { id: string; label: string }[] {
+  const present = [...new Set(items.map((i) => i.tag))];
+  const years = present.filter((t) => /^\d{4}$/.test(t)).sort((a, b) => Number(b) - Number(a));
+  const label = (t: string) => {
+    if (t === "journey") return "2023–2025 · The journey";
+    if (t === "outreach") return "Outreach";
+    const e = editions.find((x) => String(x.year) === t);
+    return e ? `${t} · ${e.theme}` : t;
+  };
+  return [{ id: "all", label: "All" }, ...[...years, ...["journey", "outreach"].filter((t) => present.includes(t))].map((t) => ({ id: t, label: label(t) }))];
+}
