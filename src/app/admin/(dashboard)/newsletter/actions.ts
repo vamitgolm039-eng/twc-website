@@ -64,8 +64,8 @@ export async function sendToAll(id: string): Promise<ActionState> {
   const staff = await staffForAction("admin");
   if ("error" in staff) return staff;
   const db = getSupabaseAdmin();
-  if (!db) return { error: "SUPABASE_SERVICE_ROLE_KEY is missing in Netlify." };
-  if (!process.env.BREVO_API_KEY) return { error: "BREVO_API_KEY is missing in Netlify." };
+  if (!db) return { error: "SUPABASE_SERVICE_ROLE_KEY is missing in Vercel (Settings → Environment Variables)." };
+  if (!process.env.BREVO_API_KEY) return { error: "BREVO_API_KEY is missing in Vercel (Settings → Environment Variables)." };
 
   // Claim the draft first, so pressing the button twice can never send twice.
   const { data: claimed } = await db.from("newsletters").update({ status: "sending" }).eq("id", id).eq("status", "draft").select("*").maybeSingle();

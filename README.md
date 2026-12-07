@@ -2,7 +2,7 @@
 
 Before launch, work through [docs/LAUNCH-CHECKLIST.md](docs/LAUNCH-CHECKLIST.md).
 
-Next.js (App Router) + TypeScript + Tailwind CSS, hosted on Netlify, with Supabase, Paystack and Brevo.
+Next.js (App Router) + TypeScript + Tailwind CSS, hosted on Vercel, with Supabase, Paystack and Brevo.
 
 ## Where content lives
 
@@ -48,10 +48,10 @@ npm run dev                  # http://localhost:3000
    tick **Auto Confirm User**. (This is the first admin. To use a different email, change it at the bottom of `02_admin.sql`.)
 4. **SQL Editor** → New query → paste `supabase/02_admin.sql` → **Run**. This creates the admin tables, the `media` storage
    bucket, the security rules, and makes the user from step 3 an admin.
-5. **Authentication → URL Configuration**: set **Site URL** to your Netlify address and add
+5. **Authentication → URL Configuration**: set **Site URL** to your live address (e.g. your `….vercel.app` address) and add
    `https://YOUR-SITE.netlify.app/auth/callback` (and `http://localhost:3000/auth/callback`) under **Redirect URLs**,
    so password-reset links work.
-6. **Project Settings → API**: copy the Project URL, the `anon` key and the `service_role` key into Netlify (below).
+6. **Project Settings → API**: copy the Project URL, the `anon` key and the `service_role` key into Vercel (below).
 
 7. **SQL Editor** → paste `supabase/03_content.sql` → **Run** (gallery, testimonies, inbox).
    Then the same for `supabase/04_newsletter.sql` (newsletter emails and unsubscribe links).
@@ -60,24 +60,24 @@ npm run dev                  # http://localhost:3000
 
 All SQL files are safe to run again.
 
-## Netlify (one-time)
+## Vercel (one-time)
 
-1. Netlify → **Add new site → Import an existing project → GitHub** → choose this repository.
-2. Build settings are read from `netlify.toml` (build command `npm run build`). Click **Deploy**.
-3. **Site configuration → Environment variables → Add a variable**, and add every name from `.env.example`:
+1. Vercel → **Add New… → Project** → import this GitHub repository. Vercel detects Next.js automatically. Click **Deploy**.
+2. **Project → Settings → Environment Variables**: add every name from `.env.example` (tick Production and Preview):
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
-   - `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` (test keys for now)
+   - `NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY`, `PAYSTACK_SECRET_KEY` (only when online giving is switched on)
    - `BREVO_API_KEY`
-   - `NEXT_PUBLIC_SITE_URL` = your Netlify address, e.g. `https://theworshipconvocation.netlify.app`
+   - `NEXT_PUBLIC_SITE_URL` = the live address, e.g. `https://your-project.vercel.app` (no slash at the end). Emails, unsubscribe
+     links, password-reset links and the sitemap all use it.
    - `CONTACT_EMAIL` = `theworshipconvocation@gmail.com`
-4. **Deploys → Trigger deploy → Deploy site** so the new variables are used.
+3. **Deployments** → the latest one → **⋯ → Redeploy**, so the new variables are used.
 
-Every push to the `main` branch on GitHub redeploys the site automatically.
+Every push to the `main` branch on GitHub redeploys the site automatically. (`netlify.toml` is only used if the site is ever moved to Netlify.)
 
 ## Brevo: so emails don't land in spam
 
 1. Brevo → **Senders, Domains & Dedicated IPs → Senders** → add `theworshipconvocation@gmail.com` and click the verification link Brevo emails you.
-2. Brevo → **SMTP & API → API Keys** → generate a key and put it in `BREVO_API_KEY` on Netlify.
+2. Brevo → **SMTP & API → API Keys** → generate a key and put it in `BREVO_API_KEY` on Vercel.
 3. Note: Gmail addresses can't be authenticated with DKIM/DMARC by Brevo, so some emails may still go to spam.
    **When you have your own domain** (e.g. `theworshipconvocation.org`), add it under **Domains**, add the DNS records Brevo shows you
    (DKIM, DMARC, Brevo code), and change the sender in `src/lib/email.ts` to e.g. `hello@theworshipconvocation.org`.

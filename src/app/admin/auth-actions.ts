@@ -7,7 +7,7 @@ import type { ActionState } from "@/lib/admin";
 import { site } from "@/data/site";
 import { getSupabaseServer, supabaseConfigured } from "@/lib/supabase/server";
 
-const notReady = { error: "The dashboard isn't connected to Supabase yet. Add the Supabase keys in Netlify first." };
+const notReady = { error: "The dashboard isn't connected to Supabase yet. Add the Supabase keys in Vercel first." };
 
 const safeNext = (n: string) => (n.startsWith("/admin") && !n.startsWith("//") ? n : "/admin");
 

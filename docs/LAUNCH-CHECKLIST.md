@@ -11,17 +11,18 @@ Tick these off before announcing the website. Most take a few minutes.
 - [ ] The free plan pauses a project after a week with no visits. Once the site is live, visitors keep it awake; if it ever pauses, open the Supabase dashboard and click **Restore**.
 - [ ] Download your data now and then: Admin → Registrations → Download CSV, and Admin → Newsletter → Download the list.
 
-## 2. Netlify
-- [ ] All variables from `.env.example` are set under **Site configuration → Environment variables**.
-- [ ] `NEXT_PUBLIC_SITE_URL` is the final address (update it if you add a custom domain, then redeploy).
-- [ ] Optional: **Domain management → Add a domain** (e.g. `theworshipconvocation.org`). Netlify gives you free HTTPS.
+## 2. Vercel
+- [ ] All variables from `.env.example` are set under **Project → Settings → Environment Variables**.
+- [ ] `NEXT_PUBLIC_SITE_URL` is the final live address (update it if you add a custom domain, then redeploy).
+- [ ] **Settings → Deployment Protection**: make sure the live (production) address is open to the public.
+- [ ] Optional: **Settings → Domains → Add** (e.g. `theworshipconvocation.org`). Vercel gives you free HTTPS.
 
 ## 3. Email (Brevo)
 - [ ] The sender `theworshipconvocation@gmail.com` is verified under **Senders, Domains & Dedicated IPs → Senders**.
 - [ ] Send yourself a test from Admin → Newsletter and check it on your phone, and in the spam folder.
 - [ ] The free plan sends **300 emails a day**. Upgrade before emailing a list larger than that.
 - [ ] When you have your own domain: add it in Brevo, add the DNS records Brevo shows (DKIM, DMARC), and change the sender
-      address in Netlify's `CONTACT_EMAIL` to an address on that domain. This keeps newsletters out of spam.
+      address in Vercel's `CONTACT_EMAIL` to an address on that domain. This keeps newsletters out of spam.
 
 ## 4. Content
 - [ ] Admin → Events: the next convocation is added (as a draft until details are final), or the site shows "details coming soon".

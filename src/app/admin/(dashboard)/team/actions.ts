@@ -18,7 +18,7 @@ export async function addMember(_: ActionState, fd: FormData): Promise<ActionSta
   const staff = await staffForAction("admin");
   if ("error" in staff) return staff;
   const db = getSupabaseAdmin();
-  if (!db) return { error: "SUPABASE_SERVICE_ROLE_KEY is missing in Netlify." };
+  if (!db) return { error: "SUPABASE_SERVICE_ROLE_KEY is missing in Vercel (Settings → Environment Variables)." };
 
   const parsed = z
     .object({

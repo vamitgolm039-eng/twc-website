@@ -74,7 +74,7 @@ const BATCH = 500;
  */
 export async function sendNewsletter(n: Content, recipients: { email: string; name: string | null; token: string }[]) {
   const key = process.env.BREVO_API_KEY;
-  if (!key) throw new Error("BREVO_API_KEY is not set in Netlify.");
+  if (!key) throw new Error("BREVO_API_KEY is not set in Vercel (Settings → Environment Variables).");
   const sender = process.env.CONTACT_EMAIL ?? site.email;
   const html = renderNewsletter(n, "{{params.unsubscribe}}");
   let sent = 0;
@@ -105,7 +105,7 @@ export async function sendNewsletter(n: Content, recipients: { email: string; na
 /** A single test copy, with a sample unsubscribe link. */
 export async function sendTest(n: Content, to: string) {
   const key = process.env.BREVO_API_KEY;
-  if (!key) throw new Error("BREVO_API_KEY is not set in Netlify.");
+  if (!key) throw new Error("BREVO_API_KEY is not set in Vercel (Settings → Environment Variables).");
   const sender = process.env.CONTACT_EMAIL ?? site.email;
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",

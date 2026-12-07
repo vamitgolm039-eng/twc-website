@@ -41,7 +41,7 @@ export default function Privacy() {
       <h2>Who can see it</h2>
       <p>
         Only TWC team members with a dashboard account can see your details, and only what they need for their role. We use trusted service providers
-        that process data on our behalf: <strong>Supabase</strong> (secure database and file storage), <strong>Netlify</strong> (website hosting) and{" "}
+        that process data on our behalf: <strong>Supabase</strong> (secure database and file storage), <strong>Vercel</strong> (website hosting) and{" "}
         <strong>Brevo</strong> (sending emails). Some of these providers store data outside Ghana, with appropriate safeguards.
       </p>
 
