@@ -2,16 +2,29 @@
 
 Next.js (App Router) + TypeScript + Tailwind CSS, hosted on Netlify, with Supabase, Paystack and Brevo.
 
-## Where content lives (until the admin dashboard in Phase 2)
+## Where content lives
 
-| What | File |
+Most content is edited in the **admin dashboard** at `/admin` (sign in with a team account):
+
+| What | Where |
 | --- | --- |
-| Contact details, socials, bank/MoMo, vision & mission, team, founder, partners | `src/data/site.ts` |
-| Past editions (theme, ministers, venue, videos) | `src/data/editions.ts` |
-| Upcoming event (shows on Home countdown + /events) | `src/data/events.ts` |
-| Gallery photos & videos | `src/data/gallery.ts` + `public/images/gallery/…` |
+| Next/upcoming events (Home countdown, /events, registration) | Admin → **Events** |
+| Who registered, CSV download | Admin → **Registrations** |
+| Past editions: ministers + photos, highlights, YouTube, flyer | Admin → **Editions** |
+| Gold banner at the top of every page | Admin → **Announcements** |
+| Founder's story, team heads + photos, featured video on Home | Admin → **Site content** |
+| Who can sign in (Admin / Editor) | Admin → **Team access** (admins only) |
 
-Search the project for **TODO** to find everything that still needs your input.
+Still in code (rarely changes): contact details, socials, bank/MoMo, vision & mission and partners in `src/data/site.ts`;
+gallery in `src/data/gallery.ts` (moves to the admin in Phase 3). `src/data/editions.ts` holds the starter editions that are
+copied into the database the first time someone opens Admin → Editions.
+
+### Roles
+
+- **Admin**: everything, including Team access, deleting events/editions, and cancelling or deleting registrations.
+- **Editor**: events, editions, announcements and site content; can view and download registrations.
+
+Permissions are enforced in the database (Row Level Security), not just hidden in the dashboard.
 
 ## Run it on your computer
 
@@ -25,7 +38,16 @@ npm run dev                  # http://localhost:3000
 
 1. Supabase dashboard → your project → **SQL Editor** → New query.
 2. Paste the contents of `supabase/schema.sql` and click **Run**.
-3. **Project Settings → API**: copy the Project URL, the `anon` key and the `service_role` key into Netlify (below).
+3. **Authentication → Users → Add user → Create new user**: email `theworshipconvocation@gmail.com`, a strong password,
+   tick **Auto Confirm User**. (This is the first admin. To use a different email, change it at the bottom of `02_admin.sql`.)
+4. **SQL Editor** → New query → paste `supabase/02_admin.sql` → **Run**. This creates the admin tables, the `media` storage
+   bucket, the security rules, and makes the user from step 3 an admin.
+5. **Authentication → URL Configuration**: set **Site URL** to your Netlify address and add
+   `https://YOUR-SITE.netlify.app/auth/callback` (and `http://localhost:3000/auth/callback`) under **Redirect URLs**,
+   so password-reset links work.
+6. **Project Settings → API**: copy the Project URL, the `anon` key and the `service_role` key into Netlify (below).
+
+Both SQL files are safe to run again.
 
 ## Netlify (one-time)
 
@@ -52,4 +74,4 @@ Every push to the `main` branch on GitHub redeploys the site automatically.
 ## Media
 
 Photos were extracted one by one from the 2026 sponsorship proposal and flyers. Videos are the 2026 promo clips, compressed for the web.
-In Phase 3, new uploads go to Supabase Storage through the admin dashboard instead of this repository.
+Images uploaded in the admin dashboard (flyers, minister and team photos) go to Supabase Storage (bucket `media`), not this repository.

@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
-import { editions } from "@/data/editions";
+import { getEditions } from "@/lib/content";
 import { site } from "@/data/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const editions = await getEditions();
   const pages = ["", "/about", "/events", "/editions", "/gallery", "/give", "/contact", "/privacy", "/terms", "/refunds"];
   return [
     ...pages.map((p) => ({ url: `${site.url}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),

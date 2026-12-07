@@ -4,38 +4,36 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { PageHero } from "@/components/PageHero";
-import { editions, getEdition, ordinal } from "@/data/editions";
+import { ordinal } from "@/data/editions";
+import { getEdition, getEditions } from "@/lib/content";
 import { gallery } from "@/data/gallery";
 
 type Props = { params: Promise<{ year: string }> };
 
-export const dynamicParams = false;
-export function generateStaticParams() {
-  return editions.map((e) => ({ year: String(e.year) }));
+// Editions added later in the admin are rendered on first visit, then cached.
+export async function generateStaticParams() {
+  return (await getEditions()).map((e) => ({ year: String(e.year) }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const e = getEdition(Number((await params).year));
+  const e = await getEdition(Number((await params).year));
   if (!e) return {};
   return {
     title: `${e.theme} (${e.year})`,
     description: `The ${ordinal(e.number)} Worship Convocation, "${e.theme}" (${e.scripture}), with ${e.ministers.slice(0, 4).join(", ")} and more. ${e.venue}.`,
     alternates: { canonical: `/editions/${e.year}` },
-    openGraph: { images: [{ url: e.flyer }] },
+    openGraph: e.flyer ? { images: [{ url: e.flyer }] } : undefined,
   };
 }
-
-const minPhotos: Record<string, string> = {
-  "Ps. Isaiah Fosu-Kwakye Jnr": "/images/ministers/2026/isaiah-fosu-kwakye-jnr.jpg",
-  "Kofi Owusu Peprah": "/images/ministers/2026/kofi-owusu-peprah.jpg",
-  "Team Eternity Ghana": "/images/ministers/2026/team-eternity-ghana.jpg",
-};
 
 const fmt = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 
 export default async function EditionPage({ params }: Props) {
-  const e = getEdition(Number((await params).year));
+  const { year } = await params;
+  const editions = await getEditions();
+  const e = editions.find((x) => x.year === Number(year));
   if (!e) notFound();
+  const minPhotos = e.ministerPhotos;
 
   const photos = gallery.filter(
     (g) => g.tag === String(e.year) && g.type !== "video" && !g.src.includes("/editions/") && !e.youtube.includes(g.youtubeId ?? ""),
@@ -55,7 +53,7 @@ export default async function EditionPage({ params }: Props) {
 
       <section className="py-16 sm:py-24">
         <div className="container-x grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-          <Image src={e.flyer} alt={`${e.theme} flyer`} width={1200} height={1500} sizes="(min-width:1024px) 35vw, 100vw" className="mx-auto h-auto w-full max-w-sm rounded-2xl shadow-lg lg:max-w-none" />
+          {e.flyer && <Image src={e.flyer} alt={`${e.theme} flyer`} width={1200} height={1500} sizes="(min-width:1024px) 35vw, 100vw" className="mx-auto h-auto w-full max-w-sm rounded-2xl shadow-lg lg:max-w-none" />}
           <div>
             <dl className="divide-y divide-slate-200 rounded-2xl border border-slate-200">
               {[
@@ -71,8 +69,8 @@ export default async function EditionPage({ params }: Props) {
             </dl>
 
             <h2 className="mt-10 text-2xl font-extrabold">Ministers</h2>
-            {e.year === 2026 && (
-              <ul className="mt-4 grid grid-cols-3 gap-3">
+            {e.ministers.some((m) => minPhotos[m]) && (
+              <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {e.ministers.filter((m) => minPhotos[m]).map((m) => (
                   <li key={m} className="overflow-hidden rounded-2xl bg-mist">
                     <Image src={minPhotos[m]} alt={m} width={300} height={360} className="aspect-[5/6] w-full object-cover object-top" />
@@ -82,7 +80,7 @@ export default async function EditionPage({ params }: Props) {
               </ul>
             )}
             <ul className="mt-4 flex flex-wrap gap-2">
-              {e.ministers.filter((m) => !(e.year === 2026 && minPhotos[m])).map((m) => (
+              {e.ministers.filter((m) => !minPhotos[m]).map((m) => (
                 <li key={m} className="rounded-full bg-mist px-4 py-2 text-sm font-bold text-navy-950">{m}</li>
               ))}
             </ul>
@@ -123,7 +121,7 @@ export default async function EditionPage({ params }: Props) {
       {e.youtube.length > 0 && (
         <section className="py-16">
           <div className="container-x">
-            <h2 className="text-3xl font-black">{e.year === 2026 ? "Full livestream" : "Watch"}</h2>
+            <h2 className="text-3xl font-black">{e.youtube.length > 1 ? "Watch" : "Full livestream"}</h2>
             <div className="mt-8 grid gap-6">
               {e.youtube.map((id) => (
                 <iframe key={id} src={`https://www.youtube-nocookie.com/embed/${id}`} title={`${e.theme} message`} loading="lazy" allowFullScreen className="aspect-video w-full rounded-2xl" />

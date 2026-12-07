@@ -1,5 +1,5 @@
 // Past convocations. Source: proposal ("The journey so far 2023, 2024 & 2025") and 2026 flyers.
-// In Phase 2 this moves into Supabase and is managed from /admin.
+// Starter content: once imported into Supabase (Admin > Editions), the admin dashboard is the source of truth.
 
 export type Edition = {
   year: number;
@@ -12,6 +12,7 @@ export type Edition = {
   venue: string;
   ministers: string[];
   alsoMinistering: string[];
+  ministerPhotos: Record<string, string>; // minister name -> photo
   flyer: string;
   summary: string;
   highlights: string[]; // filled in from /admin; hidden when empty
@@ -39,6 +40,11 @@ export const editions: Edition[] = [
       "Team Eternity Ghana",
     ],
     // Ministers: main TWC'26 flyer. Also ministering: second TWC'26 flyer and "Guest Minister" promos on YouTube.
+    ministerPhotos: {
+      "Ps. Isaiah Fosu-Kwakye Jnr": "/images/ministers/2026/isaiah-fosu-kwakye-jnr.jpg",
+      "Kofi Owusu Peprah": "/images/ministers/2026/kofi-owusu-peprah.jpg",
+      "Team Eternity Ghana": "/images/ministers/2026/team-eternity-ghana.jpg",
+    },
     alsoMinistering: ["AJ Arjarquah", "Brian Kuffour", "Elvis Bentil", "Chris Appau", "Stevebryte Makafui", "Fruits of the Spirit (Impact Choir)"],
     flyer: "/images/editions/2026-flyer.jpg",
     summary:
@@ -74,6 +80,7 @@ export const editions: Edition[] = [
       "Stevebryte Makafui",
     ],
     alsoMinistering: ["Sarah Blay", "Shelter Elinam Adeti", "Jaydex", "The Lifted Music (TLM)"],
+    ministerPhotos: {},
     flyer: "/images/editions/2025-flyer.jpg",
     summary:
       "El Bethel called worshippers back to the house of God for a night of worship, prayer and surrender at Victory Presbyterian Church, Adenta.",
@@ -91,6 +98,7 @@ export const editions: Edition[] = [
     venue: "Victory Presbyterian Church, Adenta Frafraha (GPS: GD-017-1473)",
     ministers: ["Kweku Teye", "Brian Kuffour", "Efe Grace", "Siisi Baidoo", "Sandra Boakye-Duah", "Ama Glow", "Perez Musik"],
     alsoMinistering: ["Vivi Adjei", "Angela Hayford", "Victory Voices", "Rose Makafui", "Ekow-Theophilus Acquah"],
+    ministerPhotos: {},
     flyer: "/images/editions/2024-flyer.jpg",
     summary:
       "Dunamis, the power of God, was our first all-night convocation: a night of praise in the spirit of Paul and Silas at midnight.",
@@ -116,6 +124,7 @@ export const editions: Edition[] = [
       "Brian Kuffour",
     ],
     alsoMinistering: ["Prince Nana Olu", "Stevebryte Makafui"],
+    ministerPhotos: {},
     flyer: "/images/editions/2023-flyer.jpg",
     summary: "Where it all began: the first Worship Convocation, More than Worship, at Kinship Chapel International.",
     highlights: [],
@@ -123,8 +132,6 @@ export const editions: Edition[] = [
     youtube: [],
   },
 ];
-
-export const getEdition = (year: number) => editions.find((e) => e.year === year);
 
 export const ordinal = (n: number) => {
   const s = ["th", "st", "nd", "rd"];

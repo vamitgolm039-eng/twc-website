@@ -1,0 +1,210 @@
+import "server-only";
+import { cache } from "react";
+import { editions as starterEditions, type Edition } from "@/data/editions";
+import { events as starterEvents, type EventItem } from "@/data/events";
+import { founder as starterFounder, site, team as starterTeam, type TeamUnit } from "@/data/site";
+import { getSupabasePublic } from "@/lib/supabase/server";
+
+// Everything public pages read from the database goes through here.
+// If Supabase isn't set up yet, a table is empty, or a query fails, the built-in starter content is used,
+// so the website never breaks because of the database.
+
+/* ---------- row types and mappers (also used by the admin) ---------- */
+
+export type EventRow = {
+  id: string;
+  slug: string;
+  title: string;
+  theme: string;
+  scripture: string;
+  tagline: string | null;
+  description: string;
+  starts_at: string | null;
+  ends_at: string | null;
+  time_label: string;
+  venue: string;
+  venue_map_query: string;
+  ministers: string[];
+  fee: number | string | null;
+  registration_open: boolean;
+  published: boolean;
+  flyer: string | null;
+  created_at?: string;
+};
+
+export const eventFromRow = (r: EventRow): EventItem => ({
+  slug: r.slug,
+  title: r.title,
+  theme: r.theme,
+  scripture: r.scripture,
+  tagline: r.tagline ?? undefined,
+  startsAt: r.starts_at,
+  endsAt: r.ends_at,
+  timeLabel: r.time_label,
+  venue: r.venue,
+  venueMapQuery: r.venue_map_query || r.venue,
+  ministers: r.ministers ?? [],
+  description: r.description,
+  fee: r.fee === null || r.fee === "" ? null : Number(r.fee) || null,
+  registrationOpen: r.registration_open,
+  flyer: r.flyer || null,
+});
+
+export type EditionRow = {
+  year: number;
+  number: number;
+  theme: string;
+  scripture: string;
+  tagline: string | null;
+  date: string;
+  time_label: string;
+  venue: string;
+  summary: string;
+  flyer: string;
+  ministers: string[];
+  also_ministering: string[];
+  minister_photos: Record<string, string>;
+  highlights: string[];
+  videos: Edition["videos"];
+  youtube: string[];
+  published: boolean;
+  updated_at?: string;
+};
+
+export const editionFromRow = (r: EditionRow): Edition => ({
+  year: r.year,
+  number: r.number,
+  theme: r.theme,
+  scripture: r.scripture,
+  tagline: r.tagline ?? undefined,
+  date: r.date,
+  time: r.time_label,
+  venue: r.venue,
+  ministers: r.ministers ?? [],
+  alsoMinistering: r.also_ministering ?? [],
+  ministerPhotos: r.minister_photos ?? {},
+  flyer: r.flyer,
+  summary: r.summary,
+  highlights: r.highlights ?? [],
+  videos: Array.isArray(r.videos) ? r.videos : [],
+  youtube: r.youtube ?? [],
+});
+
+export const editionToRow = (e: Edition): Omit<EditionRow, "updated_at"> => ({
+  year: e.year,
+  number: e.number,
+  theme: e.theme,
+  scripture: e.scripture,
+  tagline: e.tagline ?? null,
+  date: e.date,
+  time_label: e.time,
+  venue: e.venue,
+  summary: e.summary,
+  flyer: e.flyer,
+  ministers: e.ministers,
+  also_ministering: e.alsoMinistering,
+  minister_photos: e.ministerPhotos,
+  highlights: e.highlights,
+  videos: e.videos,
+  youtube: e.youtube,
+  published: true,
+});
+
+/* ---------- events ---------- */
+
+function pickNext(list: EventItem[], now = new Date()): EventItem | null {
+  const upcoming = list.filter((e) => !e.startsAt || new Date(e.endsAt ?? e.startsAt) > now);
+  upcoming.sort((a, b) => {
+    if (!a.startsAt) return 1;
+    if (!b.startsAt) return -1;
+    return new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime();
+  });
+  return upcoming[0] ?? null;
+}
+
+const getPublishedEvents = cache(async (): Promise<EventItem[]> => {
+  const db = getSupabasePublic();
+  if (!db) return starterEvents;
+  const { data, error } = await db.from("events").select("*").eq("published", true);
+  if (error) {
+    console.warn("[content] events:", error.message);
+    return starterEvents;
+  }
+  return (data as EventRow[]).map(eventFromRow);
+});
+
+/** The next upcoming published event (an event with no date yet counts as upcoming). */
+export const getNextEvent = cache(async () => pickNext(await getPublishedEvents()));
+
+export async function getEventBySlug(slug: string) {
+  return (await getPublishedEvents()).find((e) => e.slug === slug) ?? null;
+}
+
+/* ---------- editions ---------- */
+
+export const getEditions = cache(async (): Promise<Edition[]> => {
+  const db = getSupabasePublic();
+  if (!db) return starterEditions;
+  const { data, error } = await db.from("editions").select("*").eq("published", true).order("year", { ascending: false });
+  if (error || !data?.length) {
+    if (error) console.warn("[content] editions:", error.message);
+    return starterEditions;
+  }
+  return (data as EditionRow[]).map(editionFromRow);
+});
+
+export async function getEdition(year: number) {
+  return (await getEditions()).find((e) => e.year === year);
+}
+
+/* ---------- announcement banner ---------- */
+
+export type Announcement = { id: string; message: string; link_url: string | null; link_label: string | null; starts_at: string | null; ends_at: string | null; published: boolean; created_at: string };
+
+export const getActiveAnnouncement = cache(async (): Promise<Announcement | null> => {
+  const db = getSupabasePublic();
+  if (!db) return null;
+  const { data, error } = await db.from("announcements").select("*").eq("published", true).order("created_at", { ascending: false }).limit(20);
+  if (error || !data) return null;
+  const now = Date.now();
+  return (
+    (data as Announcement[]).find(
+      (a) => (!a.starts_at || new Date(a.starts_at).getTime() <= now) && (!a.ends_at || new Date(a.ends_at).getTime() > now),
+    ) ?? null
+  );
+});
+
+/* ---------- site content: founder, team heads, featured video ---------- */
+
+export type Founder = typeof starterFounder;
+export type TeamHead = { name: string; head: string; photo: string };
+export type Watch = { youtubeId: string; title: string };
+
+export const defaultWatch: Watch = { youtubeId: site.latestYoutubeId, title: "" };
+
+const getSettings = cache(async (): Promise<Record<string, unknown>> => {
+  const db = getSupabasePublic();
+  if (!db) return {};
+  const { data, error } = await db.from("site_settings").select("key, value");
+  if (error || !data) return {};
+  return Object.fromEntries(data.map((r: { key: string; value: unknown }) => [r.key, r.value]));
+});
+
+export async function getFounder(): Promise<Founder> {
+  const v = (await getSettings()).founder as Partial<Founder> | undefined;
+  return { ...starterFounder, ...v, story: Array.isArray(v?.story) ? v.story : starterFounder.story };
+}
+
+/** The ten units in their fixed order, with heads and photos filled in from the admin. */
+export async function getTeam(): Promise<TeamUnit[]> {
+  const heads = ((await getSettings()).team as TeamHead[] | undefined) ?? [];
+  return starterTeam.map((t) => {
+    const h = heads.find((x) => x.name === t.name);
+    return h ? { ...t, head: h.head || "", photo: h.photo || "" } : t;
+  });
+}
+
+export async function getWatch(): Promise<Watch> {
+  const v = (await getSettings()).watch as Partial<Watch> | undefined;
+  return { ...defaultWatch, ...v };
+}

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHero, SectionHeading } from "@/components/PageHero";
-import { conviction, founder, initiatives, team } from "@/data/site";
+import { conviction, initiatives } from "@/data/site";
+import { getFounder, getTeam } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -32,7 +33,9 @@ function TeamIcon({ name }: { name: string }) {
   );
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const [founder, team] = await Promise.all([getFounder(), getTeam()]);
+  const teamHasHeads = team.some((t) => t.head);
   return (
     <>
       <PageHero
@@ -98,14 +101,10 @@ export default function AboutPage() {
 
       {founder.name && founder.story.length > 0 && (
       <section className="bg-mist py-16 sm:py-24">
-        <div className="container-x grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-          <div className="flex aspect-[4/5] w-full max-w-sm items-center justify-center rounded-3xl bg-navy-900 text-center text-sm text-white/60">
-            {founder.photo ? (
-              <Image src={founder.photo} alt={founder.name} width={600} height={750} className="size-full rounded-3xl object-cover" />
-            ) : (
-              <span className="px-6">TODO: Founder&apos;s photo</span>
-            )}
-          </div>
+        <div className={`container-x grid gap-10 lg:items-center ${founder.photo ? "lg:grid-cols-[0.8fr_1.2fr]" : "max-w-3xl"}`}>
+          {founder.photo && (
+            <Image src={founder.photo} alt={founder.name} width={600} height={750} sizes="(min-width:1024px) 30vw, 100vw" className="aspect-[4/5] w-full max-w-sm rounded-3xl object-cover" />
+          )}
           <div>
             <SectionHeading eyebrow="Our founder's story" title={founder.name} />
             <p className="mt-1 font-semibold text-sky-400">{founder.role}</p>
@@ -124,7 +123,7 @@ export default function AboutPage() {
           <SectionHeading
             eyebrow="The team"
             title="The people behind TWC"
-            intro="An interdenominational family of young people serving in ten units. Heads and photos will be added soon."
+            intro={`An interdenominational family of young people serving in ${team.length} units.${teamHasHeads ? "" : " Heads and photos will be added soon."}`}
           />
           <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {team.map((t, i) => (

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { fail, notConfigured, ok, parseBody } from "@/lib/api";
 import { escapeHtml, layout, sendEmail } from "@/lib/email";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { events } from "@/data/events";
+import { getEventBySlug } from "@/lib/content";
 
 const schema = z.object({
   eventSlug: z.string().min(1),
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   if ("res" in parsed) return parsed.res;
   const d = parsed.data;
 
-  const ev = events.find((e) => e.slug === d.eventSlug);
+  const ev = await getEventBySlug(d.eventSlug);
   if (!ev || !ev.registrationOpen) return fail("Registration for this event is closed.");
   if (ev.fee) return fail("This event requires payment. Online payment is coming soon.");
 

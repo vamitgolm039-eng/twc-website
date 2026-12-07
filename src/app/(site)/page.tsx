@@ -3,13 +3,11 @@ import Link from "next/link";
 import { Countdown } from "@/components/Countdown";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { SectionHeading } from "@/components/PageHero";
-import { editions, ordinal } from "@/data/editions";
-import { getNextEvent } from "@/data/events";
+import { ordinal } from "@/data/editions";
+import { getEditions, getNextEvent, getWatch } from "@/lib/content";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { altarLivestream, gallery } from "@/data/gallery";
 import { conviction, partners, site } from "@/data/site";
-
-export const revalidate = 3600;
 
 // TODO (Phase 3): featured testimonies come from the approved testimonies in Supabase.
 const testimonies: { quote: string; name: string; edition: string }[] = [];
@@ -17,8 +15,8 @@ const testimonies: { quote: string; name: string; edition: string }[] = [];
 const fmtDate = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" }).format(new Date(iso));
 
-export default function Home() {
-  const next = getNextEvent();
+export default async function Home() {
+  const [next, editions, watch] = await Promise.all([getNextEvent(), getEditions(), getWatch()]);
   const latest = editions[0];
   const preview = gallery.filter((g) => g.type === "image" && (g.tag === "2025" || g.tag === "journey")).slice(0, 8);
   const shorts = gallery.filter((g) => g.type === "youtube" && g.w < g.h).filter((_, i) => i % 2 === 0).slice(0, 12);
@@ -154,15 +152,19 @@ export default function Home() {
       <section id="watch" className="scroll-mt-20 bg-mist py-16 sm:py-24">
         <div className="container-x">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading eyebrow="Watch" title="Relive The Altar" intro="The full livestream of TWC'26, plus clips from our convocations." />
+            <SectionHeading
+              eyebrow="Watch"
+              title={watch.youtubeId ? watch.title || "Watch now" : "Relive The Altar"}
+              intro={watch.youtubeId ? "Plus clips from our convocations." : "The full livestream of TWC'26, plus clips from our convocations."}
+            />
             <a href={site.socials.youtube} target="_blank" rel="noopener noreferrer" className="btn-ghost">
               Subscribe on YouTube
             </a>
           </div>
           <div className="mt-10 aspect-video overflow-hidden rounded-2xl bg-navy-950 shadow-xl">
             <iframe
-              src={`https://www.youtube-nocookie.com/embed/${site.latestYoutubeId || altarLivestream.youtubeId}`}
-              title={altarLivestream.title}
+              src={`https://www.youtube-nocookie.com/embed/${watch.youtubeId || altarLivestream.youtubeId}`}
+              title={watch.youtubeId ? watch.title || "The Worship Convocation on YouTube" : altarLivestream.title}
               loading="lazy"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen

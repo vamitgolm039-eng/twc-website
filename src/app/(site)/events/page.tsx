@@ -5,11 +5,9 @@ import { Countdown } from "@/components/Countdown";
 import { PageHero, SectionHeading } from "@/components/PageHero";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { RegistrationForm } from "@/components/RegistrationForm";
-import { editions } from "@/data/editions";
-import { experience, getNextEvent } from "@/data/events";
+import { experience } from "@/data/events";
+import { getEditions, getNextEvent } from "@/lib/content";
 import { site } from "@/data/site";
-
-export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Upcoming Events",
@@ -20,8 +18,8 @@ export const metadata: Metadata = {
 const fmt = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" }).format(new Date(iso));
 
-export default function EventsPage() {
-  const ev = getNextEvent();
+export default async function EventsPage() {
+  const [ev, editions] = await Promise.all([getNextEvent(), getEditions()]);
   const last = editions[0];
 
   const jsonLd = ev?.startsAt

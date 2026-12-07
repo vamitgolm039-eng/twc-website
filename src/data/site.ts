@@ -21,7 +21,7 @@ export const site = {
     tiktok: "https://www.tiktok.com/@theworshipconvocation",
     facebook: "https://www.facebook.com/868830169644816",
   },
-  // YouTube video shown in the Watch section on Home. Empty = The Altar livestream.
+  // Default YouTube video for the Watch section on Home (Admin > Site content can change it). Empty = The Altar livestream.
   latestYoutubeId: "",
   bank: {
     bank: "Fidelity Bank",
@@ -66,7 +66,7 @@ export const conviction = {
   ],
 };
 
-// Founder's story: hidden on the About page until name and story are filled in.
+// Founder's story: managed in Admin > Site content. Hidden on the About page until name and story are filled in.
 export const founder: { name: string; role: string; photo: string; story: string[] } = {
   name: "",
   role: "Founder & Convener",
@@ -74,8 +74,7 @@ export const founder: { name: string; role: string; photo: string; story: string
   story: [],
 };
 
-// Teams in order of priority for the night itself. Names and photos are added later
-// (from Phase 2 through the admin dashboard) once heads are appointed.
+// Teams in order of priority for the night itself. Heads and photos are added in Admin > Site content.
 export type TeamUnit = { name: string; description: string; head: string; photo: string; icon: string };
 export const team: TeamUnit[] = [
   { name: "Band & BVs", icon: "music", description: "Instrumentalists and backing vocalists who carry the sound of worship through the night.", head: "", photo: "" },

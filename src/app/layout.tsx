@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat } from "next/font/google";
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
 import { site } from "@/data/site";
 import "./globals.css";
 
@@ -25,25 +23,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#06123f" };
 
-// TODO (Phase 2): site-wide announcement banner, managed from /admin.
-const announcement: { text: string; href?: string } | null = null;
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${montserrat.variable}`}>
-      <body className="flex min-h-dvh flex-col">
-        <a href="#main" className="sr-only z-50 rounded bg-white px-4 py-2 text-navy-950 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
-          Skip to content
-        </a>
-        {announcement && (
-          <div className="bg-gold-500 px-4 py-2 text-center text-sm font-semibold text-navy-950">{announcement.text}</div>
-        )}
-        <Header />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <Footer />
-      </body>
+      <body className="flex min-h-dvh flex-col">{children}</body>
     </html>
   );
 }

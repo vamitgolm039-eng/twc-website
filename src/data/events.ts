@@ -1,5 +1,5 @@
-// Upcoming events. In Phase 2 these move into Supabase and are managed from /admin;
-// the next upcoming event then shows automatically on Home and /events.
+// Upcoming events are managed from the admin dashboard (Admin > Events) and stored in Supabase.
+// The next upcoming published event shows automatically on Home and /events.
 
 export type EventItem = {
   slug: string;
@@ -19,26 +19,8 @@ export type EventItem = {
   flyer: string | null;
 };
 
-// Empty until the next convocation is announced. From Phase 2 the admin dashboard fills this in;
-// until then the site shows a "details coming soon" state with a notify-me signup.
-// Example of a filled-in event (prices are in GHS):
-// {
-//   slug: "twc-2027", title: "The Worship Convocation 2027", theme: "…", scripture: "…",
-//   startsAt: "2027-11-05T20:00:00Z", endsAt: "2027-11-06T05:00:00Z", timeLabel: "Friday, 8 PM – 5 AM",
-//   venue: "…", venueMapQuery: "…, Accra", ministers: ["…"], description: "…",
-//   fee: null, registrationOpen: true, flyer: "/images/editions/2027-flyer.jpg",
-// }
+// Fallback used only when Supabase isn't connected: no event, so the site shows "details coming soon".
 export const events: EventItem[] = [];
-
-export function getNextEvent(now = new Date()): EventItem | null {
-  const upcoming = events.filter((e) => !e.startsAt || new Date(e.endsAt ?? e.startsAt) > now);
-  upcoming.sort((a, b) => {
-    if (!a.startsAt) return 1;
-    if (!b.startsAt) return -1;
-    return new Date(a.startsAt).getTime() - new Date(b.startsAt).getTime();
-  });
-  return upcoming[0] ?? null;
-}
 
 export const experience = {
   expect: [

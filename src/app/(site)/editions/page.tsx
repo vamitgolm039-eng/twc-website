@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
-import { editions, ordinal } from "@/data/editions";
+import { ordinal } from "@/data/editions";
+import { getEditions } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Past Editions",
@@ -10,7 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/editions" },
 };
 
-export default function EditionsPage() {
+export default async function EditionsPage() {
+  const editions = await getEditions();
   return (
     <>
       <PageHero eyebrow="The journey so far" title="Past editions" intro={`${editions.length} convocations since 2023, and over 2,000 worshippers gathered at the altar.`} image="/images/gallery/journey/crowd-before-the-stage.jpg" />
