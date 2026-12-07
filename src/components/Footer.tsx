@@ -1,0 +1,81 @@
+import Image from "next/image";
+import Link from "next/link";
+import { site } from "@/data/site";
+import { NewsletterForm } from "./NewsletterForm";
+import { SocialIcons } from "./SocialIcons";
+
+const cols = [
+  {
+    title: "Explore",
+    links: [
+      { href: "/about", label: "About us" },
+      { href: "/events", label: "Upcoming events" },
+      { href: "/editions", label: "Past editions" },
+      { href: "/gallery", label: "Gallery" },
+    ],
+  },
+  {
+    title: "Get involved",
+    links: [
+      { href: "/events#register", label: "Register" },
+      { href: "/give", label: "Give" },
+      { href: "/contact", label: "Contact us" },
+    ],
+  },
+];
+
+export function Footer() {
+  return (
+    <footer className="smoke text-white/80">
+      <div className="container-x grid gap-12 py-14 lg:grid-cols-[1.3fr_1fr_1fr_1.4fr]">
+        <div>
+          <Image src="/images/brand/logo.png" alt="The Worship Convocation" width={696} height={461} className="h-16 w-auto" />
+          <p className="mt-4 max-w-xs text-sm leading-relaxed">
+            An interdenominational ministry hosting all-night revivals of worship and prayer since {site.founded}.
+          </p>
+          <SocialIcons className="mt-5" />
+        </div>
+
+        {cols.map((c) => (
+          <div key={c.title}>
+            <h2 className="font-display text-sm font-bold tracking-widest text-white uppercase">{c.title}</h2>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {c.links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="hover:text-sky-300">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+
+        <div>
+          <h2 className="font-display text-sm font-bold tracking-widest text-white uppercase">Stay in the loop</h2>
+          <p className="mt-4 text-sm">Get dates, ministers and updates for the next convocation.</p>
+          <NewsletterForm variant="dark" className="mt-4" />
+          <p className="mt-6 text-sm">
+            <a href={`mailto:${site.email}`} className="hover:text-sky-300">
+              {site.email}
+            </a>
+            <br />
+            <a href={`tel:${site.phoneIntl}`} className="hover:text-sky-300">
+              {site.phoneDisplay}
+            </a>
+          </p>
+        </div>
+      </div>
+      <div className="border-t border-white/10">
+        <div className="container-x flex flex-col gap-3 py-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} The Worship Convocation LBG. All rights reserved.</p>
+          <ul className="flex gap-5">
+            <li><Link href="/privacy" className="hover:text-white">Privacy</Link></li>
+            <li><Link href="/terms" className="hover:text-white">Terms</Link></li>
+            <li><Link href="/refunds" className="hover:text-white">Refunds</Link></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  );
+}

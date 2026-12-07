@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+build/
+.netlify/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+npm-debug.log*
+
+# secrets: never commit real keys
+.env
+.env*.local
+.env.production

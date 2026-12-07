@@ -1,0 +1,23 @@
+import type { Metadata } from "next";
+import { GalleryGrid } from "@/components/GalleryGrid";
+import { PageHero } from "@/components/PageHero";
+import { gallery, galleryTags } from "@/data/gallery";
+
+export const metadata: Metadata = {
+  title: "Gallery",
+  description: "Photos and videos from The Worship Convocation: The Altar (2026), El Bethel (2025), earlier editions and our outreach.",
+  alternates: { canonical: "/gallery" },
+};
+
+export default function GalleryPage() {
+  return (
+    <>
+      <PageHero eyebrow="Gallery" title="Moments of worship & surrender" intro="Photos and videos from our convocations and outreach. Tap any picture to view it full screen." image="/images/gallery/2025/hands-raised-in-worship.jpg" />
+      <section className="py-12 sm:py-16">
+        <div className="container-x">
+          <GalleryGrid items={gallery} tags={galleryTags} />
+        </div>
+      </section>
+    </>
+  );
+}

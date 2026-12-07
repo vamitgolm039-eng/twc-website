@@ -1,0 +1,218 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Countdown } from "@/components/Countdown";
+import { NewsletterForm } from "@/components/NewsletterForm";
+import { SectionHeading } from "@/components/PageHero";
+import { editions, ordinal } from "@/data/editions";
+import { getNextEvent } from "@/data/events";
+import { gallery } from "@/data/gallery";
+import { conviction, partners, site } from "@/data/site";
+
+export const revalidate = 3600;
+
+// TODO (Phase 3): featured testimonies come from the approved testimonies in Supabase.
+const testimonies: { quote: string; name: string; edition: string }[] = [];
+
+const fmtDate = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" }).format(new Date(iso));
+
+export default function Home() {
+  const next = getNextEvent();
+  const latest = editions[0];
+  const preview = gallery.filter((g) => g.type === "image" && g.tag === "2025").slice(0, 8);
+
+  return (
+    <>
+      {/* HERO */}
+      <section className="smoke relative isolate overflow-hidden">
+        <Image src="/images/hero/worship-crowd.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover object-bottom opacity-40" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/30 via-navy-950/60 to-navy-950" />
+        <div className="container-x grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1.15fr_0.85fr] lg:py-28">
+          <div>
+            <p className="eyebrow">{next ? "Next convocation" : "The Worship Convocation"}</p>
+            <h1 className="mt-4 text-4xl leading-[1.05] font-black text-white sm:text-6xl">
+              {next?.title ?? site.name}
+            </h1>
+            <p className="mt-5 max-w-xl text-lg text-white/80">
+              {next?.startsAt
+                ? `${fmtDate(next.startsAt)} · ${next.venue}`
+                : "An all-night gathering of worship and prayer. The date, venue and ministers for the next convocation will be announced soon. Register your interest to be the first to know."}
+            </p>
+            {next?.startsAt && (
+              <div className="mt-8">
+                <Countdown to={next.startsAt} />
+              </div>
+            )}
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/events#register" className="btn-primary">
+                {next?.startsAt ? "Register free" : "Register your interest"}
+              </Link>
+              <Link href="/give" className="btn-outline">
+                Give
+              </Link>
+            </div>
+          </div>
+          <div className="relative mx-auto hidden w-full max-w-sm lg:block">
+            <div className="absolute -inset-4 rounded-[2rem] bg-sky-400/20 blur-2xl" aria-hidden="true" />
+            <Image src="/images/brand/logo.png" alt="" width={696} height={461} className="relative w-full" />
+          </div>
+        </div>
+      </section>
+
+      {/* CONVICTION */}
+      <section className="py-16 sm:py-24">
+        <div className="container-x grid gap-12 lg:grid-cols-2 lg:items-center">
+          <div>
+            <SectionHeading eyebrow="Our conviction" title="Raising the banner of Christ through worship" />
+            <p className="mt-5 text-lg leading-relaxed text-slate-600">{conviction.mission.text}</p>
+            <blockquote className="mt-6 border-l-4 border-gold-500 pl-5 text-lg text-navy-900 italic">
+              “{conviction.vision.text}”
+              <span className="mt-1 block text-sm font-semibold text-sky-400 not-italic">{conviction.vision.ref}</span>
+            </blockquote>
+            <dl className="mt-8 grid grid-cols-3 gap-4 text-center">
+              {[
+                [String(editions.length), "Convocations"],
+                ["2,000+", "Worshippers"],
+                [String(site.founded), "Founded"],
+              ].map(([n, l]) => (
+                <div key={l} className="rounded-2xl bg-mist p-4">
+                  <dt className="sr-only">{l}</dt>
+                  <dd className="font-display text-2xl font-black text-royal-700 sm:text-3xl">{n}</dd>
+                  <dd className="mt-1 text-xs font-semibold text-slate-600 uppercase">{l}</dd>
+                </div>
+              ))}
+            </dl>
+            <Link href="/about" className="btn-ghost mt-8">
+              About us
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Image src="/images/gallery/2025/kneeling-woman-surrender.jpg" alt="A young woman kneeling in surrender" width={267} height={389} className="row-span-2 h-full w-full rounded-2xl object-cover" />
+            <Image src="/images/gallery/2025/praise-with-handkerchiefs.jpg" alt="Worshippers singing with handkerchiefs raised" width={481} height={316} className="h-full w-full rounded-2xl object-cover" />
+            <Image src="/images/gallery/2025/stage-lights-wide.jpg" alt="The stage lit in blue" width={592} height={382} className="h-full w-full rounded-2xl object-cover" />
+          </div>
+        </div>
+      </section>
+
+      {/* LATEST EDITION */}
+      <section className="smoke py-16 text-white sm:py-24">
+        <div className="container-x grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+          <Image src={latest.flyer} alt={`${latest.theme} flyer`} width={1200} height={2133} sizes="(min-width:1024px) 35vw, 90vw" className="mx-auto w-full max-w-xs rounded-2xl shadow-2xl shadow-black/40" />
+          <div>
+            <p className="eyebrow">Latest edition · {ordinal(latest.number)} convocation</p>
+            <h2 className="mt-3 text-4xl font-black text-white sm:text-5xl">{latest.theme}</h2>
+            <p className="mt-2 font-display text-lg font-bold text-sky-300">
+              {latest.scripture} · {latest.tagline}
+            </p>
+            <p className="mt-5 text-lg text-white/80">{latest.summary}</p>
+            <p className="mt-6 text-sm font-semibold tracking-wide text-white/60 uppercase">Ministers</p>
+            <p className="mt-2 text-white/90">{latest.ministers.join(" · ")}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href={`/editions/${latest.year}`} className="btn-primary">
+                Relive {latest.theme}
+              </Link>
+              <Link href="/editions" className="btn-outline">
+                All editions
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* GALLERY PREVIEW */}
+      <section className="py-16 sm:py-24">
+        <div className="container-x">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeading eyebrow="Gallery" title="Moments at the altar" />
+            <Link href="/gallery" className="btn-ghost">View gallery</Link>
+          </div>
+          <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {preview.map((g, i) => (
+              <li key={g.src} className={i === 0 ? "col-span-2 row-span-2" : ""}>
+                <Image src={g.src} alt={g.alt} width={g.w} height={g.h} sizes="(min-width:640px) 25vw, 50vw" className="aspect-square h-full w-full rounded-xl object-cover" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* YOUTUBE */}
+      {site.latestYoutubeId && (
+        <section className="bg-mist py-16 sm:py-24">
+          <div className="container-x">
+            <SectionHeading eyebrow="Watch" title="Latest from our YouTube channel" center />
+            <div className="mx-auto mt-10 aspect-video max-w-4xl overflow-hidden rounded-2xl shadow-xl">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${site.latestYoutubeId}`}
+                title="Latest video from The Worship Convocation"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="size-full"
+              />
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* TESTIMONIES */}
+      {testimonies.length > 0 && (
+        <section className="bg-mist py-16 sm:py-24">
+          <div className="container-x">
+            <SectionHeading eyebrow="Testimonies" title="What God has done" center />
+            <ul className="mt-10 grid gap-5 md:grid-cols-3">
+              {testimonies.map((t) => (
+                <li key={t.name} className="rounded-2xl bg-white p-6 shadow-sm">
+                  <p className="text-slate-700">“{t.quote}”</p>
+                  <p className="mt-4 font-bold text-navy-950">{t.name}</p>
+                  <p className="text-sm text-slate-500">{t.edition}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* PARTNERS */}
+      <section className="border-y border-slate-100 py-14">
+        <div className="container-x">
+          <p className="text-center font-display text-xs font-bold tracking-[0.25em] text-slate-500 uppercase">Our partners</p>
+          <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
+            {partners.media.map((p) => (
+              <li key={p.name}>
+                <Image src={p.logo} alt={p.name} width={480} height={300} className="h-12 w-auto object-contain sm:h-14" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* GIVE CTA */}
+      <section className="py-16 sm:py-24">
+        <div className="container-x">
+          <div className="smoke relative overflow-hidden rounded-3xl px-6 py-12 text-center sm:px-12 sm:py-16">
+            <p className="eyebrow">Partner with us</p>
+            <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-black text-white sm:text-4xl">Help us keep the altar burning</h2>
+            <p className="mx-auto mt-4 max-w-xl text-white/80">
+              Your giving keeps the convocation free for everyone and supports our outreach to orphans, widows and the less privileged (James 1:27).
+            </p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link href="/give" className="btn-gold">Give now</Link>
+              <Link href="/contact" className="btn-outline">Become a sponsor</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* NEWSLETTER */}
+      <section className="pb-20">
+        <div className="container-x">
+          <div className="mx-auto max-w-2xl text-center">
+            <SectionHeading eyebrow="Newsletter" title="Be the first to know" intro="Dates, ministers and updates for the next convocation, straight to your inbox." center />
+            <NewsletterForm className="mx-auto mt-8 max-w-lg text-left" />
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

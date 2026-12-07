@@ -1,0 +1,35 @@
+"use client";
+
+import { useState } from "react";
+
+export function useSubmit(endpoint: string) {
+  const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [error, setError] = useState("");
+
+  async function submit(e: React.FormEvent<HTMLFormElement>, extra: Record<string, unknown> = {}) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const data: Record<string, unknown> = { ...extra };
+    fd.forEach((v, k) => (data[k] = v));
+    form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((c) => (data[c.name] = c.checked));
+    setState("loading");
+    setError("");
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error ?? "Something went wrong. Please try again.");
+      setState("done");
+      form.reset();
+    } catch (err) {
+      setState("error");
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    }
+  }
+
+  return { state, error, submit, reset: () => setState("idle") };
+}

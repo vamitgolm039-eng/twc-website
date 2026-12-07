@@ -1,0 +1,156 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { Countdown } from "@/components/Countdown";
+import { PageHero, SectionHeading } from "@/components/PageHero";
+import { RegistrationForm } from "@/components/RegistrationForm";
+import { editions } from "@/data/editions";
+import { experience, getNextEvent } from "@/data/events";
+import { site } from "@/data/site";
+
+export const revalidate = 3600;
+
+export const metadata: Metadata = {
+  title: "Upcoming Events",
+  description: "Register free for the next Worship Convocation: an all-night gathering of worship and prayer in Accra, Ghana.",
+  alternates: { canonical: "/events" },
+};
+
+const fmt = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" }).format(new Date(iso));
+
+export default function EventsPage() {
+  const ev = getNextEvent();
+  const last = editions[0];
+
+  const jsonLd = ev?.startsAt
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Event",
+        name: ev.title,
+        description: ev.description,
+        startDate: ev.startsAt,
+        endDate: ev.endsAt ?? undefined,
+        eventStatus: "https://schema.org/EventScheduled",
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        location: { "@type": "Place", name: ev.venue, address: ev.venueMapQuery },
+        image: ev.flyer ? [`${site.url}${ev.flyer}`] : undefined,
+        organizer: { "@type": "Organization", name: site.name, url: site.url },
+        offers: { "@type": "Offer", price: ev.fee ?? 0, priceCurrency: "GHS", availability: "https://schema.org/InStock", url: `${site.url}/events` },
+        performer: ev.ministers.map((m) => ({ "@type": "Person", name: m })),
+      }
+    : null;
+
+  return (
+    <>
+      {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
+      <PageHero eyebrow="Upcoming events" title={ev?.title ?? "Next convocation coming soon"} image="/images/gallery/2025/night-of-worship.jpg" intro={ev?.description}>
+        {ev?.startsAt && (
+          <div className="mt-8">
+            <Countdown to={ev.startsAt} />
+          </div>
+        )}
+        <div className="mt-8 flex flex-wrap gap-3">
+          <a href="#register" className="btn-primary">{ev?.startsAt ? "Register free" : "Register your interest"}</a>
+          <a href="#experience" className="btn-outline">What to expect</a>
+        </div>
+      </PageHero>
+
+      {ev && (
+        <section className="py-16 sm:py-24">
+          <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.1fr]">
+            <div>
+              <SectionHeading eyebrow="Event details" title={ev.theme} />
+              {ev.scripture && <p className="mt-2 font-display font-bold text-sky-400">{ev.scripture}</p>}
+              <dl className="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200">
+                {[
+                  ["Date", ev.startsAt ? fmt(ev.startsAt) : "To be announced"],
+                  ["Time", ev.timeLabel],
+                  ["Venue", ev.venue],
+                  ["Entry", ev.fee ? `GH₵ ${ev.fee}` : "Free"],
+                  ["Ministers", ev.ministers.length ? ev.ministers.join(", ") : "To be announced"],
+                ].map(([k, v]) => (
+                  <div key={k} className="grid grid-cols-[6.5rem_1fr] gap-4 p-4">
+                    <dt className="text-sm font-bold text-slate-500 uppercase">{k}</dt>
+                    <dd className="text-navy-950">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+              {ev.flyer && <Image src={ev.flyer} alt={`${ev.title} flyer`} width={1200} height={1500} className="mt-8 w-full max-w-sm rounded-2xl" />}
+            </div>
+
+            <div id="register" className="scroll-mt-24 rounded-3xl border border-slate-200 p-6 shadow-sm sm:p-8">
+              <p className="eyebrow">Registration · free</p>
+              <h2 className="mt-2 text-2xl font-extrabold">{ev.startsAt ? "Register for the convocation" : "Register your interest"}</h2>
+              <p className="mt-2 mb-6 text-slate-600">It takes less than a minute. We&apos;ll email you a confirmation and any updates.</p>
+              {ev.registrationOpen ? (
+                <RegistrationForm eventSlug={ev.slug} eventTitle={ev.title} />
+              ) : (
+                <p className="rounded-xl bg-mist p-4 text-navy-950">Registration is closed for this event.</p>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section id="experience" className="smoke scroll-mt-20 py-16 text-white sm:py-24">
+        <div className="container-x">
+          <p className="eyebrow">Experience &amp; expectations</p>
+          <h2 className="mt-3 text-3xl font-black text-white sm:text-4xl">A night at the altar</h2>
+          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+            <div className="rounded-3xl bg-white/5 p-7">
+              <h3 className="text-xl font-bold text-white">What to expect</h3>
+              <ul className="mt-4 space-y-3 text-white/85">
+                {experience.expect.map((x) => <li key={x}>{x}</li>)}
+              </ul>
+            </div>
+            <div className="rounded-3xl bg-white/5 p-7">
+              <h3 className="text-xl font-bold text-white">Schedule</h3>
+              <ol className="mt-4 space-y-3">
+                {experience.schedule.map((s) => (
+                  <li key={s.time} className="grid grid-cols-[5rem_1fr] gap-3">
+                    <span className="font-display font-bold text-sky-300">{s.time}</span>
+                    <span className="text-white/85">{s.item}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="rounded-3xl bg-white/5 p-7">
+              <h3 className="text-xl font-bold text-white">What to bring</h3>
+              <ul className="mt-4 space-y-3 text-white/85">
+                {experience.bring.map((x) => <li key={x}>{x}</li>)}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-16 sm:py-24">
+        <div className="container-x grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+          <SectionHeading eyebrow="FAQs" title="Questions people ask" />
+          <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200">
+            {experience.faqs.map((f) => (
+              <details key={f.q} className="group p-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-bold text-navy-950">
+                  {f.q}
+                  <span className="text-xl text-sky-400 transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                </summary>
+                <p className="mt-3 text-slate-600">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-mist py-14">
+        <div className="container-x flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+          <div>
+            <p className="eyebrow">Missed the last one?</p>
+            <p className="mt-2 text-2xl font-extrabold text-navy-950">Relive {last.theme} ({last.year})</p>
+          </div>
+          <Link href={`/editions/${last.year}`} className="btn-ghost">See photos &amp; videos</Link>
+        </div>
+      </section>
+    </>
+  );
+}

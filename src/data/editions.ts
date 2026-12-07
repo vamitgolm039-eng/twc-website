@@ -1,0 +1,132 @@
+// Past convocations. Source: proposal ("The journey so far 2023, 2024 & 2025") and 2026 flyers.
+// In Phase 2 this moves into Supabase and is managed from /admin.
+
+export type Edition = {
+  year: number;
+  number: number; // 1st, 2nd, ...
+  theme: string;
+  scripture: string;
+  tagline?: string;
+  date: string; // ISO date
+  time: string;
+  venue: string;
+  ministers: string[];
+  alsoMinistering: string[];
+  flyer: string;
+  summary: string;
+  highlights: string[]; // TODO per edition
+  videos: { title: string; src: string; poster: string }[];
+  youtube: string[]; // YouTube video IDs of messages / sets. TODO
+};
+
+export const editions: Edition[] = [
+  {
+    year: 2026,
+    number: 4,
+    theme: "The Altar",
+    scripture: "Genesis 22:9-14",
+    tagline: "Where worship becomes surrender",
+    date: "2026-11-06",
+    time: "Friday, 8 PM – 5 AM",
+    venue: "Trinity Baptist Church – The Oasis",
+    ministers: [
+      "Ps. Isaiah Fosu-Kwakye Jnr",
+      "Ps. Newton",
+      "Kofi Owusu Peprah",
+      "Kweku Teye",
+      "Enuonyam",
+      "JOA",
+      "Team Eternity Ghana",
+    ],
+    alsoMinistering: ["Stevebryte Makafui"],
+    flyer: "/images/editions/2026-flyer.jpg",
+    summary:
+      "The fourth edition gathered worshippers at Trinity Baptist Church, The Oasis, for an all-night altar of worship and surrender. Entry was free.",
+    highlights: ["TODO: add 2–4 highlights from the night (testimonies, moments, attendance)."],
+    videos: [
+      { title: "POV: Gen Z's take over The Altar", src: "/videos/2026/gen-z-take-over-the-altar.mp4", poster: "/videos/2026/gen-z-take-over-the-altar.jpg" },
+      { title: "Stevebryte Makafui invites you", src: "/videos/2026/invitation-stevebryte-makafui.mp4", poster: "/videos/2026/invitation-stevebryte-makafui.jpg" },
+      { title: "An invitation to The Altar", src: "/videos/2026/invitation-1.mp4", poster: "/videos/2026/invitation-1.jpg" },
+      { title: "Jacquelyn Oforiwaa-Amanfo invites you", src: "/videos/2026/invitation-2.mp4", poster: "/videos/2026/invitation-2.jpg" },
+      { title: "The Altar – promo", src: "/videos/2026/promo-5.mp4", poster: "/videos/2026/promo-5.jpg" },
+      { title: "The Altar – promo", src: "/videos/2026/promo-6.mp4", poster: "/videos/2026/promo-6.jpg" },
+    ],
+    youtube: [],
+  },
+  {
+    year: 2025,
+    number: 3,
+    theme: "El Bethel",
+    scripture: "Genesis 35:1-7",
+    date: "2025-11-07",
+    time: "Friday, 8 PM – 5 AM",
+    venue: "Victory Presbyterian Church, Adenta (GPS: GD-017-1473)",
+    ministers: [
+      "Ps. Isaiah Fosu-Kwakye Jnr",
+      "Brian Kuffour",
+      "Rose Makafui",
+      "Perez Musik",
+      "Efe Grace",
+      "Sandra Boakye-Duah",
+      "Luigi Maclean",
+      "Elvis Bentil",
+      "Stevebryte Makafui",
+    ],
+    alsoMinistering: ["Sarah Blay", "Shelter Elinam Adeti", "Jaydex", "The Lifted Music (TLM)"],
+    flyer: "/images/editions/2025-flyer.jpg",
+    summary:
+      "El Bethel called worshippers back to the house of God for a night of worship, prayer and surrender at Victory Presbyterian Church, Adenta.",
+    highlights: ["TODO: add highlights from El Bethel."],
+    videos: [],
+    youtube: [],
+  },
+  {
+    year: 2024,
+    number: 2,
+    theme: "Dunamis",
+    scripture: "Acts 16:25",
+    date: "2024-11-01",
+    time: "Friday, 8 PM – 4 AM",
+    venue: "Victory Presbyterian Church, Adenta Frafraha (GPS: GD-017-1473)",
+    ministers: ["Kweku Teye", "Brian Kuffour", "Efe Grace", "Siisi Baidoo", "Sandra Boakye-Duah", "Ama Glow", "Perez Musik"],
+    alsoMinistering: ["Vivi Adjei", "Angela Hayford", "Victory Voices", "Rose Makafui", "Ekow-Theophilus Acquah"],
+    flyer: "/images/editions/2024-flyer.jpg",
+    summary:
+      "Dunamis, the power of God, was our first all-night convocation: a night of praise in the spirit of Paul and Silas at midnight.",
+    highlights: ["TODO: add highlights from Dunamis."],
+    videos: [],
+    youtube: [],
+  },
+  {
+    year: 2023,
+    number: 1,
+    theme: "More than Worship",
+    scripture: "Ephesians 5:18-21",
+    date: "2023-06-23",
+    time: "10 AM – 4 PM",
+    venue: "Kinship Chapel International, Rowi Junction, Adenta",
+    ministers: [
+      "Siisi Baidoo",
+      "Philip Adzole",
+      "Sandra Boakye-Duah",
+      "Kwabena Awuku",
+      "Jason Anim Nyamekye",
+      "Ama Glow",
+      "Brian Kuffour",
+    ],
+    alsoMinistering: ["Prince Nana Olu", "Stevebryte Makafui"],
+    flyer: "/images/editions/2023-flyer.jpg",
+    summary: "Where it all began: the first Worship Convocation, More than Worship, at Kinship Chapel International.",
+    highlights: ["TODO: add highlights from the first convocation."],
+    videos: [],
+    youtube: [],
+  },
+];
+
+export const getEdition = (year: number) => editions.find((e) => e.year === year);
+
+export const ordinal = (n: number) => {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+};
