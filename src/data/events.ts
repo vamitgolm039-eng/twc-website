@@ -14,30 +14,21 @@ export type EventItem = {
   venueMapQuery: string;
   ministers: string[];
   description: string;
-  fee: number | null; // null = free
+  fee: number | null; // in GHS; null = free
   registrationOpen: boolean;
   flyer: string | null;
 };
 
-export const events: EventItem[] = [
-  {
-    slug: "twc-2027",
-    title: "The Worship Convocation 2027",
-    theme: "TODO: Theme to be announced",
-    scripture: "",
-    startsAt: null, // TODO: e.g. "2027-11-05T20:00:00Z"
-    endsAt: null,
-    timeLabel: "All-night · 8 PM – 5 AM (TODO confirm)",
-    venue: "TODO: Venue to be announced",
-    venueMapQuery: "Accra, Ghana",
-    ministers: [],
-    description:
-      "The fifth edition of The Worship Convocation. A night where Christians from every denomination gather to tarry in worship and prayer until morning. Register your interest and we will send you the date, venue and ministers as soon as they are announced.",
-    fee: null,
-    registrationOpen: true,
-    flyer: null,
-  },
-];
+// Empty until the next convocation is announced. From Phase 2 the admin dashboard fills this in;
+// until then the site shows a "details coming soon" state with a notify-me signup.
+// Example of a filled-in event (prices are in GHS):
+// {
+//   slug: "twc-2027", title: "The Worship Convocation 2027", theme: "…", scripture: "…",
+//   startsAt: "2027-11-05T20:00:00Z", endsAt: "2027-11-06T05:00:00Z", timeLabel: "Friday, 8 PM – 5 AM",
+//   venue: "…", venueMapQuery: "…, Accra", ministers: ["…"], description: "…",
+//   fee: null, registrationOpen: true, flyer: "/images/editions/2027-flyer.jpg",
+// }
+export const events: EventItem[] = [];
 
 export function getNextEvent(now = new Date()): EventItem | null {
   const upcoming = events.filter((e) => !e.startsAt || new Date(e.endsAt ?? e.startsAt) > now);
@@ -57,7 +48,6 @@ export const experience = {
     "Free entry. Registration simply helps us plan seats, security and refreshments.",
   ],
   schedule: [
-    { time: "7:30 PM", item: "Doors open · TODO confirm" },
     { time: "8:00 PM", item: "Opening prayer & praise" },
     { time: "Night", item: "Worship ministrations, the Word, prayer" },
     { time: "5:00 AM", item: "Closing prayer & benediction" },
@@ -72,7 +62,7 @@ export const experience = {
     { q: "Is it free?", a: "Yes. Entry to The Worship Convocation is free. If a special event ever carries a fee, it will be shown clearly on the registration form." },
     { q: "Do I need to register?", a: "Registration is not compulsory but it helps us plan. You will also receive reminders and any venue updates by email." },
     { q: "Can I come if I don't belong to a church?", a: "Absolutely. TWC is interdenominational and open to everyone." },
-    { q: "Can I leave before 5 AM?", a: "Yes. Please plan safe transport. TODO: add any transport/parking guidance." },
+    { q: "Can I leave before 5 AM?", a: "Yes, you're free to leave whenever you need to. Please plan safe transport home, especially late at night." },
     { q: "How can I support?", a: "You can give, volunteer, or partner with us as a sponsor. See the Give and Volunteer pages, or call 053 885 0032." },
   ],
 };

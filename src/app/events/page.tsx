@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Countdown } from "@/components/Countdown";
 import { PageHero, SectionHeading } from "@/components/PageHero";
+import { NewsletterForm } from "@/components/NewsletterForm";
 import { RegistrationForm } from "@/components/RegistrationForm";
 import { editions } from "@/data/editions";
 import { experience, getNextEvent } from "@/data/events";
@@ -44,14 +45,22 @@ export default function EventsPage() {
   return (
     <>
       {jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />}
-      <PageHero eyebrow="Upcoming events" title={ev?.title ?? "Next convocation coming soon"} image="/images/gallery/2025/night-of-worship.jpg" intro={ev?.description}>
+      <PageHero
+        eyebrow="Upcoming events"
+        title={ev?.title ?? "The next convocation is coming"}
+        image="/images/gallery/2025/night-of-worship.jpg"
+        intro={
+          ev?.description ??
+          "The date, theme, venue and ministers for the next Worship Convocation will be announced here. Leave your email and we'll tell you first."
+        }
+      >
         {ev?.startsAt && (
           <div className="mt-8">
             <Countdown to={ev.startsAt} />
           </div>
         )}
         <div className="mt-8 flex flex-wrap gap-3">
-          <a href="#register" className="btn-primary">{ev?.startsAt ? "Register free" : "Register your interest"}</a>
+          <a href="#register" className="btn-primary">{ev ? (ev.startsAt ? "Register free" : "Register your interest") : "Get notified"}</a>
           <a href="#experience" className="btn-outline">What to expect</a>
         </div>
       </PageHero>
@@ -88,6 +97,24 @@ export default function EventsPage() {
               ) : (
                 <p className="rounded-xl bg-mist p-4 text-navy-950">Registration is closed for this event.</p>
               )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {!ev && (
+        <section id="register" className="scroll-mt-24 py-16 sm:py-24">
+          <div className="container-x">
+            <div className="mx-auto max-w-2xl rounded-3xl border border-slate-200 p-6 text-center shadow-sm sm:p-10">
+              <p className="eyebrow">Details coming soon</p>
+              <h2 className="mt-2 text-3xl font-extrabold">Be the first to know</h2>
+              <p className="mx-auto mt-3 max-w-md text-slate-600">
+                We&apos;ll email you the date, venue and ministers as soon as registration opens. Entry is always free.
+              </p>
+              <NewsletterForm className="mx-auto mt-6 max-w-md text-left" />
+              <p className="mt-2 text-sm text-slate-500">
+                Or follow <a href={site.socials.instagram} target="_blank" rel="noopener noreferrer" className="font-semibold text-royal-700">{site.handle}</a> for updates.
+              </p>
             </div>
           </div>
         </section>

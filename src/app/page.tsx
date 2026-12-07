@@ -5,7 +5,8 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 import { SectionHeading } from "@/components/PageHero";
 import { editions, ordinal } from "@/data/editions";
 import { getNextEvent } from "@/data/events";
-import { gallery } from "@/data/gallery";
+import { GalleryGrid } from "@/components/GalleryGrid";
+import { altarLivestream, gallery } from "@/data/gallery";
 import { conviction, partners, site } from "@/data/site";
 
 export const revalidate = 3600;
@@ -19,7 +20,8 @@ const fmtDate = (iso: string) =>
 export default function Home() {
   const next = getNextEvent();
   const latest = editions[0];
-  const preview = gallery.filter((g) => g.type === "image" && g.tag === "2025").slice(0, 8);
+  const preview = gallery.filter((g) => g.type === "image" && (g.tag === "2025" || g.tag === "journey")).slice(0, 8);
+  const shorts = gallery.filter((g) => g.type === "youtube" && g.w < g.h).filter((_, i) => i % 2 === 0).slice(0, 12);
 
   return (
     <>
@@ -29,14 +31,20 @@ export default function Home() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/30 via-navy-950/60 to-navy-950" />
         <div className="container-x grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1.15fr_0.85fr] lg:py-28">
           <div>
-            <p className="eyebrow">{next ? "Next convocation" : "The Worship Convocation"}</p>
+            <p className="eyebrow">{next ? "Next convocation" : "Where worship becomes surrender"}</p>
             <h1 className="mt-4 text-4xl leading-[1.05] font-black text-white sm:text-6xl">
               {next?.title ?? site.name}
             </h1>
+            {!next && (
+              <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold-500/40 bg-gold-500/10 px-4 py-1.5 text-sm font-semibold text-gold-400">
+                <span className="size-2 animate-pulse rounded-full bg-gold-500" aria-hidden="true" />
+                Next convocation: details coming soon
+              </p>
+            )}
             <p className="mt-5 max-w-xl text-lg text-white/80">
               {next?.startsAt
                 ? `${fmtDate(next.startsAt)} · ${next.venue}`
-                : "An all-night gathering of worship and prayer. The date, venue and ministers for the next convocation will be announced soon. Register your interest to be the first to know."}
+                : "An interdenominational all-night gathering of worship and prayer in Accra, Ghana. Four convocations since 2023, and the altar is still burning. Get notified the moment the next date is announced."}
             </p>
             {next?.startsAt && (
               <div className="mt-8">
@@ -44,12 +52,18 @@ export default function Home() {
               </div>
             )}
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/events#register" className="btn-primary">
-                {next?.startsAt ? "Register free" : "Register your interest"}
-              </Link>
-              <Link href="/give" className="btn-outline">
-                Give
-              </Link>
+              {next ? (
+                <Link href="/events#register" className="btn-primary">
+                  Register free
+                </Link>
+              ) : (
+                <a href="#newsletter" className="btn-primary">
+                  Get notified
+                </a>
+              )}
+              <a href="#watch" className="btn-outline">
+                Watch The Altar
+              </a>
             </div>
           </div>
           <div className="relative mx-auto hidden w-full max-w-sm lg:block">
@@ -89,7 +103,7 @@ export default function Home() {
           <div className="grid grid-cols-2 gap-3">
             <Image src="/images/gallery/2025/kneeling-woman-surrender.jpg" alt="A young woman kneeling in surrender" width={267} height={389} className="row-span-2 h-full w-full rounded-2xl object-cover" />
             <Image src="/images/gallery/2025/praise-with-handkerchiefs.jpg" alt="Worshippers singing with handkerchiefs raised" width={481} height={316} className="h-full w-full rounded-2xl object-cover" />
-            <Image src="/images/gallery/2025/stage-lights-wide.jpg" alt="The stage lit in blue" width={592} height={382} className="h-full w-full rounded-2xl object-cover" />
+            <Image src="/images/gallery/journey/stage-lights-wide.jpg" alt="The stage lit in blue" width={592} height={382} className="h-full w-full rounded-2xl object-cover" />
           </div>
         </div>
       </section>
@@ -136,24 +150,30 @@ export default function Home() {
         </div>
       </section>
 
-      {/* YOUTUBE */}
-      {site.latestYoutubeId && (
-        <section className="bg-mist py-16 sm:py-24">
-          <div className="container-x">
-            <SectionHeading eyebrow="Watch" title="Latest from our YouTube channel" center />
-            <div className="mx-auto mt-10 aspect-video max-w-4xl overflow-hidden rounded-2xl shadow-xl">
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${site.latestYoutubeId}`}
-                title="Latest video from The Worship Convocation"
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="size-full"
-              />
-            </div>
+      {/* WATCH */}
+      <section id="watch" className="scroll-mt-20 bg-mist py-16 sm:py-24">
+        <div className="container-x">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeading eyebrow="Watch" title="Relive The Altar" intro="The full livestream of TWC'26, plus clips from our convocations." />
+            <a href={site.socials.youtube} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+              Subscribe on YouTube
+            </a>
           </div>
-        </section>
-      )}
+          <div className="mt-10 aspect-video overflow-hidden rounded-2xl bg-navy-950 shadow-xl">
+            <iframe
+              src={`https://www.youtube-nocookie.com/embed/${site.latestYoutubeId || altarLivestream.youtubeId}`}
+              title={altarLivestream.title}
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="size-full"
+            />
+          </div>
+          <div className="mt-10">
+            <GalleryGrid items={shorts} layout="strip" />
+          </div>
+        </div>
+      </section>
 
       {/* TESTIMONIES */}
       {testimonies.length > 0 && (
@@ -205,7 +225,7 @@ export default function Home() {
       </section>
 
       {/* NEWSLETTER */}
-      <section className="pb-20">
+      <section id="newsletter" className="scroll-mt-20 pb-20">
         <div className="container-x">
           <div className="mx-auto max-w-2xl text-center">
             <SectionHeading eyebrow="Newsletter" title="Be the first to know" intro="Dates, ministers and updates for the next convocation, straight to your inbox." center />

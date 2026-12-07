@@ -37,7 +37,9 @@ export default async function EditionPage({ params }: Props) {
   const e = getEdition(Number((await params).year));
   if (!e) notFound();
 
-  const photos = gallery.filter((g) => g.type === "image" && g.tag === String(e.year) && !g.src.includes("/editions/"));
+  const photos = gallery.filter(
+    (g) => g.tag === String(e.year) && g.type !== "video" && !g.src.includes("/editions/") && !e.youtube.includes(g.youtubeId ?? ""),
+  );
   const idx = editions.indexOf(e);
   const newer = editions[idx - 1];
   const older = editions[idx + 1];
@@ -90,10 +92,14 @@ export default async function EditionPage({ params }: Props) {
               </p>
             )}
 
-            <h2 className="mt-10 text-2xl font-extrabold">Highlights</h2>
-            <ul className="mt-4 list-disc space-y-2 pl-5 text-slate-700">
-              {e.highlights.map((h) => <li key={h}>{h}</li>)}
-            </ul>
+            {e.highlights.length > 0 && (
+              <>
+                <h2 className="mt-10 text-2xl font-extrabold">Highlights</h2>
+                <ul className="mt-4 list-disc space-y-2 pl-5 text-slate-700">
+                  {e.highlights.map((h) => <li key={h}>{h}</li>)}
+                </ul>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -117,8 +123,8 @@ export default async function EditionPage({ params }: Props) {
       {e.youtube.length > 0 && (
         <section className="py-16">
           <div className="container-x">
-            <h2 className="text-3xl font-black">Messages</h2>
-            <div className="mt-8 grid gap-6 md:grid-cols-2">
+            <h2 className="text-3xl font-black">{e.year === 2026 ? "Full livestream" : "Watch"}</h2>
+            <div className="mt-8 grid gap-6">
               {e.youtube.map((id) => (
                 <iframe key={id} src={`https://www.youtube-nocookie.com/embed/${id}`} title={`${e.theme} message`} loading="lazy" allowFullScreen className="aspect-video w-full rounded-2xl" />
               ))}
@@ -127,16 +133,16 @@ export default async function EditionPage({ params }: Props) {
         </section>
       )}
 
-      <section className="py-16 sm:py-20">
-        <div className="container-x">
-          <h2 className="text-3xl font-black">Photos</h2>
-          {photos.length > 0 ? (
-            <div className="mt-8"><GalleryGrid items={photos} /></div>
-          ) : (
-            <p className="mt-4 rounded-2xl bg-mist p-6 text-slate-600">TODO: photos from {e.theme} ({e.year}) will appear here once uploaded.</p>
-          )}
-        </div>
-      </section>
+      {photos.length > 0 && (
+        <section className="py-16 sm:py-20">
+          <div className="container-x">
+            <h2 className="text-3xl font-black">Photos &amp; clips</h2>
+            <div className="mt-8">
+              <GalleryGrid items={photos} />
+            </div>
+          </div>
+        </section>
+      )}
 
       <nav aria-label="Other editions" className="border-t border-slate-200">
         <div className="container-x flex justify-between gap-4 py-8 text-sm font-bold">

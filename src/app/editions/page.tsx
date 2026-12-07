@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function EditionsPage() {
   return (
     <>
-      <PageHero eyebrow="The journey so far" title="Past editions" intro={`${editions.length} convocations since 2023, and over 2,000 worshippers gathered at the altar.`} image="/images/gallery/2025/crowd-before-the-stage.jpg" />
+      <PageHero eyebrow="The journey so far" title="Past editions" intro={`${editions.length} convocations since 2023, and over 2,000 worshippers gathered at the altar.`} image="/images/gallery/journey/crowd-before-the-stage.jpg" />
       <section className="py-16 sm:py-24">
         <div className="container-x">
           <ol className="grid gap-8 md:grid-cols-2">

@@ -11,6 +11,27 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
 };
 
+const icons: Record<string, string> = {
+  music: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+  sliders: "M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6",
+  shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z",
+  users: "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm14 10v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+  heart: "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z",
+  camera: "M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2ZM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z",
+  megaphone: "M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1Zm13-3a5 5 0 0 1 0 8m3-11a9 9 0 0 1 0 14",
+  hands: "M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8a8 8 0 0 0 16 0v-3a2 2 0 0 0-4 0",
+  flame: "M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.4 1.3 1.4 2.3 2.5 2.8Z",
+  message: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z",
+};
+
+function TeamIcon({ name }: { name: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={icons[name] ?? icons.users} />
+    </svg>
+  );
+}
+
 export default function AboutPage() {
   return (
     <>
@@ -18,7 +39,7 @@ export default function AboutPage() {
         eyebrow="About us"
         title="A convocation of worshippers"
         intro="An interdenominational team of young people with one vision: periodic revivals in word and worship, and love in action for the less privileged."
-        image="/images/gallery/2025/stage-lights-wide.jpg"
+        image="/images/gallery/journey/stage-lights-wide.jpg"
       />
 
       <section className="py-16 sm:py-24">
@@ -75,6 +96,7 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {founder.name && founder.story.length > 0 && (
       <section className="bg-mist py-16 sm:py-24">
         <div className="container-x grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
           <div className="flex aspect-[4/5] w-full max-w-sm items-center justify-center rounded-3xl bg-navy-900 text-center text-sm text-white/60">
@@ -95,18 +117,31 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      )}
 
       <section className="py-16 sm:py-24">
         <div className="container-x">
-          <SectionHeading eyebrow="The team" title="The people behind TWC" />
-          <ul className="mt-10 grid grid-cols-2 gap-6 md:grid-cols-4">
-            {team.map((m, i) => (
-              <li key={i}>
-                <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-navy-900 text-xs text-white/50">
-                  {m.photo ? <Image src={m.photo} alt={m.name} width={400} height={400} className="size-full object-cover" /> : "TODO: photo"}
+          <SectionHeading
+            eyebrow="The team"
+            title="The people behind TWC"
+            intro="An interdenominational family of young people serving in ten units. Heads and photos will be added soon."
+          />
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {team.map((t, i) => (
+              <li key={t.name} className="flex gap-4 rounded-2xl border border-slate-200 p-5 transition-shadow hover:shadow-md">
+                <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-navy-950 text-sky-300">
+                  {t.photo ? (
+                    <Image src={t.photo} alt={t.head || t.name} width={112} height={112} className="size-full object-cover" />
+                  ) : (
+                    <TeamIcon name={t.icon} />
+                  )}
                 </div>
-                <p className="mt-3 font-bold text-navy-950">{m.name}</p>
-                <p className="text-sm text-slate-500">{m.role}</p>
+                <div>
+                  <p className="text-xs font-bold text-slate-400">{String(i + 1).padStart(2, "0")}</p>
+                  <h3 className="text-lg font-extrabold">{t.name}</h3>
+                  <p className="mt-1 text-sm text-slate-600">{t.description}</p>
+                  <p className="mt-2 text-sm font-semibold text-royal-700">{t.head ? `Head: ${t.head}` : "Head: to be announced"}</p>
+                </div>
               </li>
             ))}
           </ul>

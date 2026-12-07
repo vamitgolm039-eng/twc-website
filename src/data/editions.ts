@@ -14,9 +14,9 @@ export type Edition = {
   alsoMinistering: string[];
   flyer: string;
   summary: string;
-  highlights: string[]; // TODO per edition
+  highlights: string[]; // filled in from /admin; hidden when empty
   videos: { title: string; src: string; poster: string }[];
-  youtube: string[]; // YouTube video IDs of messages / sets. TODO
+  youtube: string[]; // YouTube video IDs (livestreams, full sets, messages)
 };
 
 export const editions: Edition[] = [
@@ -28,7 +28,7 @@ export const editions: Edition[] = [
     tagline: "Where worship becomes surrender",
     date: "2026-11-06",
     time: "Friday, 8 PM – 5 AM",
-    venue: "Trinity Baptist Church – The Oasis",
+    venue: "Trinity Baptist Church – The Oasis (opposite UPSA), Accra",
     ministers: [
       "Ps. Isaiah Fosu-Kwakye Jnr",
       "Ps. Newton",
@@ -38,11 +38,12 @@ export const editions: Edition[] = [
       "JOA",
       "Team Eternity Ghana",
     ],
-    alsoMinistering: ["Stevebryte Makafui"],
+    // Ministers: main TWC'26 flyer. Also ministering: second TWC'26 flyer and "Guest Minister" promos on YouTube.
+    alsoMinistering: ["AJ Arjarquah", "Brian Kuffour", "Elvis Bentil", "Chris Appau", "Stevebryte Makafui", "Fruits of the Spirit (Impact Choir)"],
     flyer: "/images/editions/2026-flyer.jpg",
     summary:
-      "The fourth edition gathered worshippers at Trinity Baptist Church, The Oasis, for an all-night altar of worship and surrender. Entry was free.",
-    highlights: ["TODO: add 2–4 highlights from the night (testimonies, moments, attendance)."],
+      "The fourth edition gathered worshippers at Trinity Baptist Church, The Oasis, opposite UPSA, for an all-night altar of worship, prayer and surrender. Entry was free, and the night was streamed live on YouTube.",
+    highlights: [],
     videos: [
       { title: "POV: Gen Z's take over The Altar", src: "/videos/2026/gen-z-take-over-the-altar.mp4", poster: "/videos/2026/gen-z-take-over-the-altar.jpg" },
       { title: "Stevebryte Makafui invites you", src: "/videos/2026/invitation-stevebryte-makafui.mp4", poster: "/videos/2026/invitation-stevebryte-makafui.jpg" },
@@ -51,7 +52,7 @@ export const editions: Edition[] = [
       { title: "The Altar – promo", src: "/videos/2026/promo-5.mp4", poster: "/videos/2026/promo-5.jpg" },
       { title: "The Altar – promo", src: "/videos/2026/promo-6.mp4", poster: "/videos/2026/promo-6.jpg" },
     ],
-    youtube: [],
+    youtube: ["aRdu6I8Tb5I"],
   },
   {
     year: 2025,
@@ -76,7 +77,7 @@ export const editions: Edition[] = [
     flyer: "/images/editions/2025-flyer.jpg",
     summary:
       "El Bethel called worshippers back to the house of God for a night of worship, prayer and surrender at Victory Presbyterian Church, Adenta.",
-    highlights: ["TODO: add highlights from El Bethel."],
+    highlights: [],
     videos: [],
     youtube: [],
   },
@@ -93,7 +94,7 @@ export const editions: Edition[] = [
     flyer: "/images/editions/2024-flyer.jpg",
     summary:
       "Dunamis, the power of God, was our first all-night convocation: a night of praise in the spirit of Paul and Silas at midnight.",
-    highlights: ["TODO: add highlights from Dunamis."],
+    highlights: [],
     videos: [],
     youtube: [],
   },
@@ -117,7 +118,7 @@ export const editions: Edition[] = [
     alsoMinistering: ["Prince Nana Olu", "Stevebryte Makafui"],
     flyer: "/images/editions/2023-flyer.jpg",
     summary: "Where it all began: the first Worship Convocation, More than Worship, at Kinship Chapel International.",
-    highlights: ["TODO: add highlights from the first convocation."],
+    highlights: [],
     videos: [],
     youtube: [],
   },

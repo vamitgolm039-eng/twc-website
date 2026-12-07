@@ -15,14 +15,13 @@ export const site = {
   handle: "@theworshipconvocation",
   location: "Accra, Ghana",
   founded: 2023,
-  // TODO: confirm each link. Handles are from the proposal ("@theworshipconvocation").
   socials: {
-    youtube: "https://www.youtube.com/@theworshipconvocation", // TODO confirm
-    instagram: "https://www.instagram.com/theworshipconvocation", // TODO confirm
-    tiktok: "https://www.tiktok.com/@theworshipconvocation", // TODO confirm
-    facebook: "", // TODO: add if you have one
+    youtube: "https://www.youtube.com/@theworshipconvocation",
+    instagram: "https://www.instagram.com/theworshipconvocation",
+    tiktok: "https://www.tiktok.com/@theworshipconvocation",
+    facebook: "https://www.facebook.com/868830169644816",
   },
-  // TODO: paste the ID of your latest YouTube video (the part after watch?v=) to embed it on Home.
+  // YouTube video shown in the Watch section on Home. Empty = The Altar livestream.
   latestYoutubeId: "",
   bank: {
     bank: "Fidelity Bank",
@@ -44,7 +43,7 @@ export const conviction = {
     ref: "",
   },
   about: [
-    "The Worship Convocation (TWC) is a ministry made up of a team of interdenominational young people with a common vision: to hold periodic Christian revivals through worship events. The ministry began in 2023 and has organised three events with over 2,000 worshippers taking part (Colossians 3:16).",
+    "The Worship Convocation (TWC) is a ministry made up of a team of interdenominational young people with a common vision: to hold periodic Christian revivals through worship events. The ministry began in 2023 and has since hosted four convocations, gathering over 2,000 worshippers (Colossians 3:16).",
     "As part of our responsibility to society, we mobilise funds and resources for the deprived and less privileged in our community: orphans, widows, the aged, unemployed youth and others (James 1:27).",
   ],
   // What we believe / what the event is for (proposal, "The Worship Convocation Event")
@@ -67,22 +66,28 @@ export const conviction = {
   ],
 };
 
-// TODO: the documents do not include the founder's story. Replace this text.
-export const founder = {
-  name: "TODO: Founder's name",
+// Founder's story: hidden on the About page until name and story are filled in.
+export const founder: { name: string; role: string; photo: string; story: string[] } = {
+  name: "",
   role: "Founder & Convener",
-  photo: "",
-  story: [
-    "TODO: Tell the story of how The Worship Convocation began in 2023: the burden, the first gathering at Kinship Chapel International, and the vision for the years ahead.",
-  ],
+  photo: "", // e.g. "/images/team/founder.jpg"
+  story: [],
 };
 
-// TODO: the documents do not include the team. Add names, roles and photos (put photos in /public/images/team/).
-export const team: { name: string; role: string; photo: string }[] = [
-  { name: "TODO: Name", role: "TODO: Role", photo: "" },
-  { name: "TODO: Name", role: "TODO: Role", photo: "" },
-  { name: "TODO: Name", role: "TODO: Role", photo: "" },
-  { name: "TODO: Name", role: "TODO: Role", photo: "" },
+// Teams in order of priority for the night itself. Names and photos are added later
+// (from Phase 2 through the admin dashboard) once heads are appointed.
+export type TeamUnit = { name: string; description: string; head: string; photo: string; icon: string };
+export const team: TeamUnit[] = [
+  { name: "Band & BVs", icon: "music", description: "Instrumentalists and backing vocalists who carry the sound of worship through the night.", head: "", photo: "" },
+  { name: "Production", icon: "sliders", description: "Sound, lights, stage and live stream: the technical backbone of every convocation.", head: "", photo: "" },
+  { name: "Protocol", icon: "shield", description: "Welcomes and looks after ministers, guests and partners from arrival to departure.", head: "", photo: "" },
+  { name: "TWC Ushering", icon: "users", description: "Seats, guides and serves every worshipper so the house stays in order.", head: "", photo: "" },
+  { name: "Health", icon: "heart", description: "First aid and medical support on the night, and our health outreaches.", head: "", photo: "" },
+  { name: "Graphics & Media", icon: "camera", description: "Photography, video and design that capture and share what God does.", head: "", photo: "" },
+  { name: "Publicity", icon: "megaphone", description: "Gets the word out on campuses, churches, radio and social media.", head: "", photo: "" },
+  { name: "Main Volunteer Group", icon: "hands", description: "The wider family of volunteers who serve wherever they're needed.", head: "", photo: "" },
+  { name: "Prayer", icon: "flame", description: "Prayer lead: covers the convocation in prayer before, during and after.", head: "", photo: "" },
+  { name: "Communications", icon: "message", description: "Official announcements, enquiries and correspondence.", head: "", photo: "" },
 ];
 
 export const initiatives = [
