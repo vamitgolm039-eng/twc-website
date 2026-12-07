@@ -1,5 +1,7 @@
 # The Worship Convocation website
 
+Before launch, work through [docs/LAUNCH-CHECKLIST.md](docs/LAUNCH-CHECKLIST.md).
+
 Next.js (App Router) + TypeScript + Tailwind CSS, hosted on Netlify, with Supabase, Paystack and Brevo.
 
 ## Where content lives
@@ -16,6 +18,7 @@ Most content is edited in the **admin dashboard** at `/admin` (sign in with a te
 | Gallery photos + YouTube clips, which photos show on Home | Admin → **Gallery** |
 | Testimonies (approve before they appear, feature the best) | Admin → **Testimonies** |
 | Contact messages, partnership enquiries, volunteers, feedback | Admin → **Inbox** |
+| Newsletter emails to subscribers (admins send) | Admin → **Newsletter** |
 | Who can sign in (Admin / Editor) | Admin → **Team access** (admins only) |
 
 Still in code (rarely changes): contact details, socials, bank/MoMo, vision & mission and partners in `src/data/site.ts`;
@@ -51,6 +54,7 @@ npm run dev                  # http://localhost:3000
 6. **Project Settings → API**: copy the Project URL, the `anon` key and the `service_role` key into Netlify (below).
 
 7. **SQL Editor** → paste `supabase/03_content.sql` → **Run** (gallery, testimonies, inbox).
+   Then the same for `supabase/04_newsletter.sql` (newsletter emails and unsubscribe links).
 8. **Authentication → Sign In / Providers → Email**: turn off **Allow new users to sign up**. Team members are added from
    Admin → Team access instead, so nobody else can create an account.
 

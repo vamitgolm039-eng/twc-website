@@ -30,6 +30,7 @@ export function ActionForm({
   resetOnSuccess = false,
   submitClassName,
   footer,
+  confirm,
 }: {
   action: Action;
   children: React.ReactNode;
@@ -39,6 +40,8 @@ export function ActionForm({
   resetOnSuccess?: boolean;
   submitClassName?: string;
   footer?: React.ReactNode;
+  /** Asks "are you sure?" before submitting. */
+  confirm?: string;
 }) {
   const [state, dispatch, isPending] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
@@ -51,6 +54,7 @@ export function ActionForm({
       ref={ref}
       onSubmit={(e) => {
         e.preventDefault();
+        if (confirm && !window.confirm(confirm)) return;
         const fd = new FormData(e.currentTarget);
         startTransition(() => dispatch(fd));
       }}

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { PageHero } from "@/components/PageHero";
 import { ordinal } from "@/data/editions";
+import { site } from "@/data/site";
 import { getEdition, getEditions, getGallery } from "@/lib/content";
 
 type Props = { params: Promise<{ year: string }> };
@@ -42,8 +43,24 @@ export default async function EditionPage({ params }: Props) {
   const newer = editions[idx - 1];
   const older = editions[idx + 1];
 
+  const eventJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name: `The Worship Convocation ${e.year}: ${e.theme}`,
+    description: e.summary,
+    startDate: e.date,
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    location: { "@type": "Place", name: e.venue, address: { "@type": "PostalAddress", addressLocality: "Accra", addressCountry: "GH" } },
+    image: e.flyer ? [e.flyer.startsWith("http") ? e.flyer : `${site.url}${e.flyer}`] : undefined,
+    organizer: { "@type": "Organization", name: site.name, url: site.url },
+    performer: e.ministers.map((m) => ({ "@type": "Person", name: m })),
+    isAccessibleForFree: true,
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }} />
       <PageHero eyebrow={`${ordinal(e.number)} convocation · ${e.year}`} title={e.theme} intro={e.summary}>
         <p className="mt-4 font-display text-lg font-bold text-sky-300">
           {e.scripture}

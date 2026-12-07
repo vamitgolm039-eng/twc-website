@@ -2,6 +2,7 @@ import { z } from "zod";
 import { fail, notConfigured, ok, parseBody } from "@/lib/api";
 import { escapeHtml, layout, sendEmail } from "@/lib/email";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { subscribe } from "@/lib/subscribe";
 import { getEventBySlug } from "@/lib/content";
 
 const schema = z.object({
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
   }
 
   if (d.newsletter) {
-    await db.from("subscribers").upsert({ email: d.email, name: d.name, source: "registration" }, { onConflict: "email", ignoreDuplicates: true });
+    await subscribe(db, d.email, { name: d.name, source: "registration" });
   }
 
   const when = ev.startsAt

@@ -1,6 +1,28 @@
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { site } from "@/data/site";
 import { getActiveAnnouncement } from "@/lib/content";
+
+// Tells search engines who we are (name, logo, contact, social profiles).
+const orgJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${site.url}/#organization`,
+      name: site.name,
+      alternateName: site.shortName,
+      url: site.url,
+      logo: `${site.url}/images/brand/logo.png`,
+      email: site.email,
+      telephone: site.phoneIntl,
+      foundingDate: String(site.founded),
+      address: { "@type": "PostalAddress", addressLocality: "Accra", addressCountry: "GH" },
+      sameAs: Object.values(site.socials),
+    },
+    { "@type": "WebSite", "@id": `${site.url}/#website`, url: site.url, name: site.name, publisher: { "@id": `${site.url}/#organization` } },
+  ],
+};
 
 // Public pages are static and refresh at least every 10 minutes. Saving in the admin refreshes them straight away.
 export const revalidate = 600;
@@ -9,6 +31,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const announcement = await getActiveAnnouncement();
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
       <a href="#main" className="sr-only z-50 rounded bg-white px-4 py-2 text-navy-950 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to content
       </a>

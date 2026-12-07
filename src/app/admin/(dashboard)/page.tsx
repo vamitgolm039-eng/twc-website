@@ -82,7 +82,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
         <div className="grid gap-6 sm:grid-cols-2">
           {[
             { n: regAll.count ?? 0, label: "Registrations (all events)", href: "/admin/registrations" },
-            { n: subs.count ?? 0, label: "Newsletter subscribers", href: "/admin/subscribers/export", cta: "Download list" },
+            { n: subs.count ?? 0, label: "Newsletter subscribers", href: "/admin/newsletter", cta: "Write an email" },
             { n: inbox.count ?? 0, label: "Unread in Inbox", href: "/admin/inbox" },
             { n: pendingT.count ?? 0, label: "Testimonies to review", href: "/admin/testimonies" },
           ].map((s) => (

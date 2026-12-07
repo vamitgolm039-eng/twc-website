@@ -7,12 +7,16 @@ export const metadata: Metadata = { title: "Refund Policy", description: "Refund
 export default function Refunds() {
   return (
     <LegalPage title="Refund Policy">
-      <h2>Donations</h2>
-      <p>Donations are generally non-refundable. If you gave in error (for example, the wrong amount), contact us within 7 days and we will review your request.</p>
-      <h2>Shop orders</h2>
-      <p>Our policy for exchanges and returns on shop items will be published here when the shop opens.</p>
-      <h2>Paid event registrations</h2>
-      <p>If a paid event is cancelled, registrants will be refunded in full.</p>
+      <h2>Gifts and donations</h2>
+      <p>
+        Gifts to The Worship Convocation, by bank transfer or Mobile Money, are generally non-refundable because they are used straight away for our
+        convocations and outreach. If you gave in error (for example the wrong amount, or a payment sent twice), contact us within 7 days with the
+        transaction reference and we&apos;ll review your request and, where appropriate, return the money to the account it came from.
+      </p>
+      <h2>Event registration</h2>
+      <p>Registration for our convocations is free. If we ever hold a paid event and it&apos;s cancelled, everyone who paid will be refunded in full.</p>
+      <h2>Merchandise</h2>
+      <p>If we sell merchandise in future, our exchange and return policy will be published here before sales open.</p>
       <h2>Contact</h2>
       <p>Email <a href={`mailto:${site.email}`} className="font-semibold text-royal-700">{site.email}</a> or call {site.phoneDisplay}.</p>
     </LegalPage>

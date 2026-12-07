@@ -23,6 +23,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/admin/gallery", label: "Gallery" },
     { href: "/admin/testimonies", label: withCount("Testimonies", pending.count) },
     { href: "/admin/announcements", label: "Announcements" },
+    { href: "/admin/newsletter", label: "Newsletter" },
     { href: "/admin/content", label: "Site content" },
     ...(profile.role === "admin" ? [{ href: "/admin/team", label: "Team access" }] : []),
     { href: "/admin/account", label: "My account" },
