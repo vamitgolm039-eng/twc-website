@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Countdown } from "@/components/Countdown";
@@ -8,6 +9,8 @@ import { getEditions, getGallery, getNextEvent, getTestimonies, getWatch } from 
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { altarLivestream } from "@/data/gallery";
 import { conviction, partners, site } from "@/data/site";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const fmtDate = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" }).format(new Date(iso));

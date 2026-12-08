@@ -19,6 +19,8 @@ export const metadata: Metadata = {
     images: [{ url: "/images/hero/worship-crowd.jpg", width: 1973, height: 870, alt: "Worshippers at The Worship Convocation" }],
   },
   twitter: { card: "summary_large_image" },
+  // Google Search Console: paste the code from its "HTML tag" option into Vercel as GOOGLE_SITE_VERIFICATION.
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
 };
 
 export const viewport: Viewport = { themeColor: "#06123f" };
