@@ -1,6 +1,6 @@
 import { ActionForm, QuickAction } from "@/components/admin/ActionForm";
 import { AdminHeader, Badge, Card, Field } from "@/components/admin/ui";
-import { requireStaff, type Profile } from "@/lib/auth";
+import { requireStaff, twoStepRequired, type Profile } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { addMember, changeRole, removeMember, resetTwoStep } from "./actions";
 
@@ -11,7 +11,7 @@ export default async function TeamAccess() {
   const { data } = await supabase.from("profiles").select("id, email, full_name, role, created_at").order("created_at");
   const members = (data ?? []) as (Profile & { created_at: string })[];
   // Who has set up two-step login (an authenticator app on their phone).
-  const db = getSupabaseAdmin();
+  const db = twoStepRequired() ? getSupabaseAdmin() : null;
   const twoStep = new Map<string, boolean>(
     await Promise.all(
       members.map(async (m) => {
@@ -25,7 +25,7 @@ export default async function TeamAccess() {
     <>
       <AdminHeader
         title="Team access"
-        intro="Who can sign in to this dashboard. Only admins see this page. Everyone signs in with their password and a 6-digit code from an authenticator app on their phone; new members set it up the first time they sign in."
+        intro="Who can sign in to this dashboard. Only admins see this page."
       />
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
         <Card className="p-0! overflow-hidden">
@@ -41,7 +41,7 @@ export default async function TeamAccess() {
                     <p className="truncate text-sm text-slate-600">{m.email}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-4">
-                    <Badge tone={twoStep.get(m.id) ? "green" : "gray"}>{twoStep.get(m.id) ? "Two-step on" : "Two-step not set up"}</Badge>
+                    {db && <Badge tone={twoStep.get(m.id) ? "green" : "gray"}>{twoStep.get(m.id) ? "Two-step on" : "Two-step not set up"}</Badge>}
                     <Badge tone={m.role === "admin" ? "gold" : "blue"}>{m.role === "admin" ? "Admin" : "Editor"}</Badge>
                     {!me && (
                       <>

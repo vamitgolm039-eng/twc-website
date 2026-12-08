@@ -1,24 +1,11 @@
--- The Worship Convocation: security (two-step login, form limits, activity log)
+-- The Worship Convocation: security (form limits, activity log)
 -- Run this AFTER 04_newsletter.sql: Supabase Dashboard > SQL Editor > New query > paste > Run.
 -- It is safe to run more than once.
 --
--- IMPORTANT: deploy the website update first, then run this file. After it runs, the database only
--- lets staff in once they have entered their two-step code, even if someone used their password elsewhere.
+-- Two-step login is in a separate file, 06_two_step.sql, for when TWC switches it on.
 
 -- ---------------------------------------------------------------------------
--- 1. Two-step login is required for every staff permission
--- ---------------------------------------------------------------------------
--- staff_role() is used by every staff policy (is_staff / is_admin). It now returns nothing unless this
--- session has passed two-step login (Supabase marks that as aal2 in the login token).
-create or replace function public.staff_role() returns text
-language sql stable security definer set search_path = public as $$
-  select role from public.profiles
-  where id = auth.uid()
-    and coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2'
-$$;
-
--- ---------------------------------------------------------------------------
--- 2. Form limits (stops people flooding the forms, the inbox or the email allowance)
+-- 1. Form limits (stops people flooding the forms, the inbox or the email allowance)
 -- ---------------------------------------------------------------------------
 create table if not exists public.rate_limits (
   id bigint generated always as identity primary key,
@@ -48,7 +35,7 @@ revoke all on function public.rate_limit_hit(text, int, int) from public, anon, 
 grant execute on function public.rate_limit_hit(text, int, int) to service_role;
 
 -- ---------------------------------------------------------------------------
--- 3. Activity log: who changed what, and when. Only admins can read it; nobody can edit or delete it.
+-- 2. Activity log: who changed what, and when. Only admins can read it; nobody can edit or delete it.
 -- ---------------------------------------------------------------------------
 create table if not exists public.activity_log (
   id bigint generated always as identity primary key,

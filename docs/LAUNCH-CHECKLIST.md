@@ -4,7 +4,7 @@ Tick these off before announcing the website. Most take a few minutes.
 
 ## 1. Supabase
 - [ ] All five SQL files have been run, in order: `schema.sql`, `02_admin.sql`, `03_content.sql`, `04_newsletter.sql`, `05_security.sql`.
-- [ ] Every team member has set up two-step login (Admin → Team access shows "Two-step on").
+- [ ] Later: switch on two-step login for the dashboard (see README), then run `06_two_step.sql`.
 - [ ] Two-step login is on for the Vercel, Supabase, GitHub, Brevo and Gmail accounts.
 - [ ] Vercel: the secret keys are marked **Sensitive**.
 - [ ] **Authentication → Sign In / Providers → Email**: "Allow new users to sign up" is **off**.

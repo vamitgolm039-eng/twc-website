@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { ActionState } from "@/lib/admin";
 import { site } from "@/data/site";
 import { getSupabaseServer, supabaseConfigured } from "@/lib/supabase/server";
-import { staffForAction } from "@/lib/auth";
+import { staffForAction, twoStepRequired } from "@/lib/auth";
 import { withinLimit } from "@/lib/rate-limit";
 import { logActivity } from "@/lib/activity";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
@@ -37,7 +37,13 @@ export async function signIn(_: ActionState, fd: FormData): Promise<ActionState>
     return { error: "This account doesn't have dashboard access yet. Ask a TWC admin to add you under Team access." };
   }
   // Next: the 6-digit code from their authenticator app.
-  redirect(`/admin/two-step?next=${encodeURIComponent(safeNext(String(fd.get("next") ?? "")))}`);
+  const next = safeNext(String(fd.get("next") ?? ""));
+  if (!twoStepRequired()) {
+    const { data: p } = await supabase.from("profiles").select("full_name, email").eq("id", data.user.id).maybeSingle();
+    await logActivity({ id: data.user.id, name: p?.full_name || p?.email || parsed.data.email }, "signed in", "Account");
+    redirect(next);
+  }
+  redirect(`/admin/two-step?next=${encodeURIComponent(next)}`);
 }
 
 export async function sendReset(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -49,7 +55,7 @@ export async function sendReset(_: ActionState, fd: FormData): Promise<ActionSta
   const origin = h.get("origin") ?? site.url;
   const supabase = await getSupabaseServer();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(`/admin/two-step?next=${encodeURIComponent("/admin/account?reset=1")}`)}`,
+    redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(twoStepRequired() ? `/admin/two-step?next=${encodeURIComponent("/admin/account?reset=1")}` : "/admin/account?reset=1")}`,
   });
   if (error && error.status === 429) return { error: "Too many requests. Please wait a few minutes and try again." };
   // Same message whether or not the account exists, so the form can't be used to check emails.

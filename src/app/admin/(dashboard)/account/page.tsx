@@ -1,6 +1,6 @@
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminHeader, Card } from "@/components/admin/ui";
-import { requireStaff } from "@/lib/auth";
+import { requireStaff, twoStepRequired } from "@/lib/auth";
 import { resetMyTwoStep, signOut, updatePassword } from "../../auth-actions";
 
 export const metadata = { title: "My account" };
@@ -50,6 +50,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             </div>
           </ActionForm>
         </Card>
+        {twoStepRequired() && (
         <Card className="lg:col-span-2">
           <h2 className="text-xl font-extrabold">Two-step login</h2>
           <p className="mt-1 text-sm text-slate-600">
@@ -60,6 +61,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <button type="submit" className="btn-ghost">Set up on a new phone</button>
           </form>
         </Card>
+        )}
       </div>
     </>
   );

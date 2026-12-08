@@ -15,6 +15,13 @@ export type Staff = { supabase: SupabaseClient; user: User; profile: Profile };
  */
 export type TwoStep = "setup" | "verify" | "ok";
 
+/**
+ * Two-step login is built but switched off until TWC decides to use it.
+ * To switch it on: Vercel → Settings → Environment Variables → REQUIRE_TWO_STEP = true, redeploy,
+ * then run supabase/06_two_step.sql.
+ */
+export const twoStepRequired = () => process.env.REQUIRE_TWO_STEP === "true";
+
 /** Who is signed in, their staff profile, and whether they've passed two-step login. */
 export async function loadSession(): Promise<
   { state: "signed-out" } | { state: "no-role"; supabase: SupabaseClient } | { state: "staff"; staff: Staff; twoStep: TwoStep }
@@ -28,7 +35,7 @@ export async function loadSession(): Promise<
 
   const hasApp = (data.user.factors ?? []).some((f) => f.factor_type === "totp" && f.status === "verified");
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  const twoStep: TwoStep = !hasApp ? "setup" : aal?.currentLevel === "aal2" ? "ok" : "verify";
+  const twoStep: TwoStep = !twoStepRequired() ? "ok" : !hasApp ? "setup" : aal?.currentLevel === "aal2" ? "ok" : "verify";
   return { state: "staff", staff: { supabase, user: data.user, profile: profile as Profile }, twoStep };
 }
 

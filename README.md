@@ -55,9 +55,10 @@ npm run dev                  # http://localhost:3000
 
 7. **SQL Editor** → paste `supabase/03_content.sql` → **Run** (gallery, testimonies, inbox).
    Then the same for `supabase/04_newsletter.sql` (newsletter emails and unsubscribe links),
-   and `supabase/05_security.sql` (two-step login for staff, form limits, activity log).
+   and `supabase/05_security.sql` (form limits, activity log).
 
-   **Two-step login:** every team member signs in with their password and a 6-digit code from an authenticator app
+   **Two-step login (built, switched off for now):** to switch it on, add `REQUIRE_TWO_STEP=true` in Vercel and redeploy;
+   everyone sets up an authenticator app at their next sign-in; then run `supabase/06_two_step.sql`. Once on, every team member signs in with their password and a 6-digit code from an authenticator app
    (Google or Microsoft Authenticator); they scan a QR code the first time. If someone loses their phone, an admin
    clicks **Reset two-step** under Team access. If the only admin loses theirs: Supabase → Authentication → Users →
    open the user → remove the MFA factor.
