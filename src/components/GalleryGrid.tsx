@@ -302,42 +302,36 @@ function Lightbox({ item, index, total, onClose, onStep }: { item: GalleryItem; 
         </button>
       </div>
 
-      <div className="relative flex min-h-0 flex-1 items-center justify-center px-2 pb-6 sm:px-20">
-        <div onClick={(e) => e.stopPropagation()} className="flex max-h-full max-w-full items-center justify-center">
-          {item.type === "youtube" ? (
-            <iframe
-              key={item.youtubeId}
-              src={`https://www.youtube-nocookie.com/embed/${item.youtubeId}?autoplay=1&rel=0&playsinline=1`}
-              title={item.alt}
-              allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-              allowFullScreen
-              className={`rounded-xl bg-black shadow-2xl ${item.w > item.h ? "aspect-video w-[min(92vw,64rem)]" : "aspect-[9/16] h-[min(80dvh,56rem)]"}`}
-            />
-          ) : item.type === "video" ? (
-            <video key={item.src} src={item.src} poster={item.poster} controls autoPlay playsInline className="max-h-[80dvh] max-w-full rounded-xl bg-black shadow-2xl" />
-          ) : (
-            // Shown no larger than the photo can handle, so it stays crisp.
-            <Image
-              key={item.src}
-              src={item.src}
-              alt={item.alt}
-              width={item.w * 2}
-              height={item.h * 2}
-              quality={90}
-              sizes="(min-width:1024px) 60vw, 100vw"
-              className="h-auto max-h-[80dvh] w-auto max-w-full rounded-xl object-contain shadow-2xl"
-              style={{ maxWidth: `min(100%, ${Math.max(item.w * 2, 480)}px)` }}
-            />
-          )}
-        </div>
+      <div className="relative flex min-h-0 flex-1 items-center justify-center pb-2 sm:px-20 sm:pb-6">
+        {item.type === "image" ? (
+          // The photo fills the whole screen (keeping its shape), on phones and computers.
+          <div className="absolute inset-0 sm:inset-x-20 sm:bottom-6">
+            <Image key={item.src} src={item.src} alt={item.alt} fill quality={90} sizes="100vw" className="object-contain" onClick={(e) => e.stopPropagation()} />
+          </div>
+        ) : (
+          <div onClick={(e) => e.stopPropagation()} className="flex max-h-full w-full max-w-full items-center justify-center px-2 sm:px-0">
+            {item.type === "youtube" ? (
+              <iframe
+                key={item.youtubeId}
+                src={`https://www.youtube-nocookie.com/embed/${item.youtubeId}?autoplay=1&rel=0&playsinline=1`}
+                title={item.alt}
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                allowFullScreen
+                className={`rounded-xl bg-black shadow-2xl ${item.w > item.h ? "aspect-video w-full max-w-6xl" : "aspect-[9/16] h-[min(86dvh,60rem)] max-w-full"}`}
+              />
+            ) : (
+              <video key={item.src} src={item.src} poster={item.poster} controls autoPlay playsInline className="max-h-[86dvh] max-w-full rounded-xl bg-black shadow-2xl" />
+            )}
+          </div>
+        )}
         {total > 1 && (
           <>
-            <button type="button" onClick={(e) => (e.stopPropagation(), onStep(-1))} aria-label="Previous" className="absolute top-1/2 left-1 hidden size-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/25 sm:left-5 sm:flex">
+            <button type="button" onClick={(e) => (e.stopPropagation(), onStep(-1))} aria-label="Previous" className="absolute z-10 top-1/2 left-1 hidden size-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/25 sm:left-5 sm:flex">
               <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M15 18l-6-6 6-6" />
               </svg>
             </button>
-            <button type="button" onClick={(e) => (e.stopPropagation(), onStep(1))} aria-label="Next" className="absolute top-1/2 right-1 hidden size-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/25 sm:right-5 sm:flex">
+            <button type="button" onClick={(e) => (e.stopPropagation(), onStep(1))} aria-label="Next" className="absolute z-10 top-1/2 right-1 hidden size-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/25 sm:right-5 sm:flex">
               <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M9 18l6-6-6-6" />
               </svg>
