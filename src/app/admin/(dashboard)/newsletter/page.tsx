@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { AdminHeader, Badge, Card, Flash } from "@/components/admin/ui";
 import { fmtDateTime } from "@/lib/admin";
 import { requireStaff } from "@/lib/auth";
@@ -29,6 +30,7 @@ export default async function NewsletterAdmin({ searchParams }: { searchParams: 
         intro={<>Email everyone who signed up on the website ({subs.count ?? 0} subscriber{subs.count === 1 ? "" : "s"}). Every email has an unsubscribe link. <a href="/admin/subscribers/export" className="font-semibold text-royal-700 hover:underline">Download the list</a></>}
         actions={<Link href="/admin/newsletter/new" className="btn-primary">+ New email</Link>}
       />
+      <AutoRefresh seconds={20} />
       <Flash code={msg} />
       {error && (
         <Card className="mb-6">
@@ -61,7 +63,7 @@ export default async function NewsletterAdmin({ searchParams }: { searchParams: 
       <Card className="mt-8">
         <h2 className="text-xl font-extrabold">Unsubscribed ({unsubscribed.length})</h2>
         <p className="mt-1 mb-4 text-sm text-slate-600">
-          People who used the unsubscribe link, Gmail&apos;s own &quot;Unsubscribe&quot; button, or marked an email as spam. They won&apos;t get newsletters unless they sign up again.
+          People who used the unsubscribe link, Gmail&apos;s own &quot;Unsubscribe&quot; button, or marked an email as spam. They won&apos;t get newsletters unless they sign up again. This list updates by itself every 20 seconds.
         </p>
         {unsubscribed.length === 0 ? (
           <p className="text-slate-500">Nobody has unsubscribed.</p>
