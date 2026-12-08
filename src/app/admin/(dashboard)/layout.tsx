@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { AutoRefresh } from "@/components/admin/AutoRefresh";
 import { requireStaff } from "@/lib/auth";
+import { syncBrevoUnsubscribes } from "@/lib/brevo-sync";
 import { signOut } from "../auth-actions";
 
 export const metadata: Metadata = { title: { default: "Dashboard", template: "%s | TWC Dashboard" }, robots: { index: false, follow: false } };
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { supabase, profile } = await requireStaff();
+  await syncBrevoUnsubscribes(); // people who left using Gmail's own "Unsubscribe" button
   const [unread, pending] = await Promise.all([
     supabase.from("inbox").select("id", { count: "exact", head: true }).eq("read", false),
     supabase.from("testimonies").select("id", { count: "exact", head: true }).eq("status", "pending"),
@@ -61,6 +64,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           </div>
         </div>
       </aside>
+      <AutoRefresh seconds={20} />
       <main id="main" className="min-w-0 flex-1 px-4 py-8 sm:px-8 lg:px-12 lg:py-12">
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>

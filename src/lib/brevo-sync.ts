@@ -10,10 +10,15 @@ type Blocked = { email: string; blockedAt: string; reason?: { code?: string } };
  * That goes to Brevo, not to the website, so we copy Brevo's blocked list into our subscribers table.
  * Safe to call often; does nothing if Brevo or Supabase isn't configured. Returns how many were newly marked.
  */
+let lastSync = 0;
+
 export async function syncBrevoUnsubscribes(): Promise<number> {
   const key = process.env.BREVO_API_KEY;
   const db = getSupabaseAdmin();
   if (!key || !db) return 0;
+  // Several dashboard tabs refresh every 20 seconds; asking Brevo more than every 10 seconds adds nothing.
+  if (Date.now() - lastSync < 10_000) return 0;
+  lastSync = Date.now();
 
   const blocked: Blocked[] = [];
   try {

@@ -1,7 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
+
+// Pages that show live numbers and lists. Editing pages are left alone so nothing moves while someone types.
+const LIVE = new Set(["/admin", "/admin/newsletter", "/admin/registrations", "/admin/inbox", "/admin/testimonies"]);
 
 /**
  * Re-loads the page's data every `seconds` while the tab is open and visible,
@@ -9,7 +12,10 @@ import { useEffect } from "react";
  */
 export function AutoRefresh({ seconds = 20 }: { seconds?: number }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const live = LIVE.has(pathname);
   useEffect(() => {
+    if (!live) return;
     const tick = () => {
       if (document.visibilityState === "visible") router.refresh();
     };
@@ -19,6 +25,6 @@ export function AutoRefresh({ seconds = 20 }: { seconds?: number }) {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [router, seconds]);
+  }, [router, seconds, live]);
   return null;
 }
