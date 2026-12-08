@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fail, notConfigured, ok, parseBody } from "@/lib/api";
+import { fail, notConfigured, ok, parseBody, tooMany } from "@/lib/api";
 import { contactEmail, escapeHtml, layout, sendEmail } from "@/lib/email";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { site, team } from "@/data/site";
@@ -19,6 +19,8 @@ export async function POST(req: Request) {
   const parsed = await parseBody(req, schema);
   if ("res" in parsed) return parsed.res;
   const d = parsed.data;
+  const limited = await tooMany("volunteer", 3, 10, d.email);
+  if (limited) return limited;
   const units = d.units.filter((u) => unitNames.includes(u));
   if (units.length === 0) return fail("Please choose at least one team you'd like to serve in.");
 

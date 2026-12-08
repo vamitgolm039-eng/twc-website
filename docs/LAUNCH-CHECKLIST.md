@@ -3,7 +3,10 @@
 Tick these off before announcing the website. Most take a few minutes.
 
 ## 1. Supabase
-- [ ] All four SQL files have been run, in order: `schema.sql`, `02_admin.sql`, `03_content.sql`, `04_newsletter.sql`.
+- [ ] All five SQL files have been run, in order: `schema.sql`, `02_admin.sql`, `03_content.sql`, `04_newsletter.sql`, `05_security.sql`.
+- [ ] Every team member has set up two-step login (Admin → Team access shows "Two-step on").
+- [ ] Two-step login is on for the Vercel, Supabase, GitHub, Brevo and Gmail accounts.
+- [ ] Vercel: the secret keys are marked **Sensitive**.
 - [ ] **Authentication → Sign In / Providers → Email**: "Allow new users to sign up" is **off**.
 - [ ] **Authentication → URL Configuration**: Site URL is the live address; `https://<live address>/auth/callback` is in Redirect URLs.
 - [ ] **Authentication → Users**: only TWC team members are listed. Remove any test accounts.

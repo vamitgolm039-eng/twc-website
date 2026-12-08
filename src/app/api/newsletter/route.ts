@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fail, notConfigured, ok, parseBody } from "@/lib/api";
+import { fail, notConfigured, ok, parseBody, tooMany } from "@/lib/api";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { subscribe } from "@/lib/subscribe";
 
@@ -11,6 +11,8 @@ const schema = z.object({
 export async function POST(req: Request) {
   const parsed = await parseBody(req, schema);
   if ("res" in parsed) return parsed.res;
+  const limited = await tooMany("newsletter", 5, 10, parsed.data.email);
+  if (limited) return limited;
 
   const db = getSupabaseAdmin();
   if (!db) return notConfigured();

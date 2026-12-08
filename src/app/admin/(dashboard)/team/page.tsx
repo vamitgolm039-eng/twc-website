@@ -1,7 +1,8 @@
 import { ActionForm, QuickAction } from "@/components/admin/ActionForm";
 import { AdminHeader, Badge, Card, Field } from "@/components/admin/ui";
 import { requireStaff, type Profile } from "@/lib/auth";
-import { addMember, changeRole, removeMember } from "./actions";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { addMember, changeRole, removeMember, resetTwoStep } from "./actions";
 
 export const metadata = { title: "Team access" };
 
@@ -9,10 +10,23 @@ export default async function TeamAccess() {
   const { supabase, user } = await requireStaff("admin");
   const { data } = await supabase.from("profiles").select("id, email, full_name, role, created_at").order("created_at");
   const members = (data ?? []) as (Profile & { created_at: string })[];
+  // Who has set up two-step login (an authenticator app on their phone).
+  const db = getSupabaseAdmin();
+  const twoStep = new Map<string, boolean>(
+    await Promise.all(
+      members.map(async (m) => {
+        const res = db ? await db.auth.admin.mfa.listFactors({ userId: m.id }) : null;
+        return [m.id, Boolean(res?.data?.factors?.some((f) => f.status === "verified"))] as [string, boolean];
+      }),
+    ),
+  );
 
   return (
     <>
-      <AdminHeader title="Team access" intro="Who can sign in to this dashboard. Only admins see this page." />
+      <AdminHeader
+        title="Team access"
+        intro="Who can sign in to this dashboard. Only admins see this page. Everyone signs in with their password and a 6-digit code from an authenticator app on their phone; new members set it up the first time they sign in."
+      />
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] lg:items-start">
         <Card className="p-0! overflow-hidden">
           <ul className="divide-y divide-slate-100">
@@ -27,6 +41,7 @@ export default async function TeamAccess() {
                     <p className="truncate text-sm text-slate-600">{m.email}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-4">
+                    <Badge tone={twoStep.get(m.id) ? "green" : "gray"}>{twoStep.get(m.id) ? "Two-step on" : "Two-step not set up"}</Badge>
                     <Badge tone={m.role === "admin" ? "gold" : "blue"}>{m.role === "admin" ? "Admin" : "Editor"}</Badge>
                     {!me && (
                       <>
@@ -36,6 +51,14 @@ export default async function TeamAccess() {
                           label={m.role === "admin" ? "Make editor" : "Make admin"}
                           confirm={m.role === "admin" ? `Change ${m.email} to editor?` : `Give ${m.email} full admin access?`}
                         />
+                        {twoStep.get(m.id) && (
+                          <QuickAction
+                            action={resetTwoStep}
+                            fields={{ id: m.id }}
+                            label="Reset two-step"
+                            confirm={`Reset two-step login for ${m.email}? Use this if they lost or changed their phone. They'll scan a new QR code the next time they sign in.`}
+                          />
+                        )}
                         <QuickAction
                           action={removeMember}
                           fields={{ id: m.id }}

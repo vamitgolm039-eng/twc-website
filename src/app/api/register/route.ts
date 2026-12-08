@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { fail, notConfigured, ok, parseBody } from "@/lib/api";
+import { fail, notConfigured, ok, parseBody, tooMany } from "@/lib/api";
 import { escapeHtml, layout, sendEmail } from "@/lib/email";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { subscribe } from "@/lib/subscribe";
@@ -19,6 +19,8 @@ export async function POST(req: Request) {
   const parsed = await parseBody(req, schema);
   if ("res" in parsed) return parsed.res;
   const d = parsed.data;
+  const limited = await tooMany("register", 5, 10, d.email);
+  if (limited) return limited;
 
   const ev = await getEventBySlug(d.eventSlug);
   if (!ev || !ev.registrationOpen) return fail("Registration for this event is closed.");

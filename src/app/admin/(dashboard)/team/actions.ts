@@ -5,6 +5,7 @@ import { str, type ActionState } from "@/lib/admin";
 import { staffForAction } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
+import { logActivity } from "@/lib/activity";
 
 const roleSchema = z.enum(["admin", "editor"]);
 
@@ -47,6 +48,7 @@ export async function addMember(_: ActionState, fd: FormData): Promise<ActionSta
 
   const { error } = await db.from("profiles").upsert({ id: userId, email: d.email, full_name: d.full_name, role: d.role }, { onConflict: "id" });
   if (error) return { error: `Couldn't give access: ${error.message}` };
+  await logActivity(staff, "gave access to", "Team access", `${d.full_name} (${d.email})`, `role: ${d.role}`);
   revalidatePath("/admin/team");
   return {
     ok: created.data.user
@@ -62,7 +64,8 @@ export async function changeRole(fd: FormData) {
   const role = roleSchema.safeParse(fd.get("role"));
   if (!role.success) return;
   if (id === staff.user.id) return; // can't demote yourself
-  await getSupabaseAdmin()?.from("profiles").update({ role: role.data }).eq("id", id);
+  const { data: target } = (await getSupabaseAdmin()?.from("profiles").update({ role: role.data }).eq("id", id).select("email").maybeSingle()) ?? {};
+  await logActivity(staff, "changed the role of", "Team access", target?.email ?? id, `role: ${role.data}`);
   revalidatePath("/admin/team");
 }
 
@@ -72,9 +75,24 @@ export async function removeMember(fd: FormData) {
   const id = String(fd.get("id"));
   const db = getSupabaseAdmin();
   if (!db || id === staff.user.id) return;
-  const { data: target } = await db.from("profiles").select("role").eq("id", id).maybeSingle();
+  const { data: target } = await db.from("profiles").select("role, email").eq("id", id).maybeSingle();
   if (target?.role === "admin" && (await adminCount()) <= 1) return;
   // Deleting the login also removes their profile, so they can no longer sign in.
   await db.auth.admin.deleteUser(id);
+  await logActivity(staff, "removed", "Team access", target?.email ?? id);
+  revalidatePath("/admin/team");
+}
+
+/** For a team member who lost or changed their phone: removes their authenticator so they set it up again at next sign-in. */
+export async function resetTwoStep(fd: FormData) {
+  const staff = await staffForAction("admin");
+  if ("error" in staff) return;
+  const id = String(fd.get("id"));
+  const db = getSupabaseAdmin();
+  if (!db || id === staff.user.id) return;
+  const { data } = await db.auth.admin.mfa.listFactors({ userId: id });
+  for (const f of data?.factors ?? []) await db.auth.admin.mfa.deleteFactor({ userId: id, id: f.id });
+  const { data: target } = await db.from("profiles").select("email").eq("id", id).maybeSingle();
+  await logActivity(staff, "reset two-step login for", "Team access", target?.email ?? id);
   revalidatePath("/admin/team");
 }

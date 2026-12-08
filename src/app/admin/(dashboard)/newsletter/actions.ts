@@ -7,6 +7,7 @@ import { str, type ActionState } from "@/lib/admin";
 import { staffForAction } from "@/lib/auth";
 import { sendNewsletter, sendTest, type Newsletter } from "@/lib/newsletter";
 import { syncBrevoUnsubscribes } from "@/lib/brevo-sync";
+import { logActivity } from "@/lib/activity";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 const schema = z.object({
@@ -99,6 +100,7 @@ export async function sendToAll(id: string): Promise<ActionState> {
       error: result.errors.length ? result.errors.join(" | ").slice(0, 1000) : null,
     })
     .eq("id", id);
+  await logActivity(staff, result.sent > 0 ? "sent" : "tried to send", "Newsletter", (claimed as Newsletter).subject, `${result.sent} recipient${result.sent === 1 ? "" : "s"}`);
   revalidatePath("/admin/newsletter");
   revalidatePath(`/admin/newsletter/${id}`);
   if (result.sent === 0) return { error: `Brevo didn't accept the email: ${result.errors[0] ?? "unknown error"}` };

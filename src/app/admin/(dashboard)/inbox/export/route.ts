@@ -1,3 +1,4 @@
+import { logActivity } from "@/lib/activity";
 import { getStaff } from "@/lib/auth";
 import { csvResponse, toCsv } from "@/lib/csv";
 import type { InboxRow } from "../shared";
@@ -18,6 +19,7 @@ export async function GET(request: Request) {
     m.message,
     m.created_at.slice(0, 10),
   ]);
+  await logActivity(staff, "downloaded", "Inbox", `${rows.length} ${kind} message${rows.length === 1 ? "" : "s"}`);
   const header = ["Name", "Email", "Phone", kind === "volunteer" ? "Teams" : "Subject", kind === "volunteer" ? "Church" : "", kind === "volunteer" ? "Skills / experience" : "Message", "Date"];
   return csvResponse(toCsv(header, rows), `twc-${kind}-${new Date().toISOString().slice(0, 10)}.csv`);
 }

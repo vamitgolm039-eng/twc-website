@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 // Pages that show live numbers and lists. Editing pages are left alone so nothing moves while someone types.
-const LIVE = new Set(["/admin", "/admin/newsletter", "/admin/registrations", "/admin/inbox", "/admin/testimonies"]);
+const LIVE = new Set(["/admin", "/admin/newsletter", "/admin/registrations", "/admin/inbox", "/admin/testimonies", "/admin/activity"]);
 
 /**
  * Re-loads the page's data every `seconds` while the tab is open and visible,

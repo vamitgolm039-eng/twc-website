@@ -1,3 +1,4 @@
+import { logActivity } from "@/lib/activity";
 import { getStaff } from "@/lib/auth";
 import { csvResponse, toCsv } from "@/lib/csv";
 
@@ -17,5 +18,6 @@ export async function GET() {
     s.source,
     s.created_at.slice(0, 10),
   ]);
+  await logActivity(staff, "downloaded", "Newsletter", `${rows.length} subscriber${rows.length === 1 ? "" : "s"}`);
   return csvResponse(toCsv(["Email", "Name", "Signed up from", "Date"], rows), `twc-subscribers-${new Date().toISOString().slice(0, 10)}.csv`);
 }

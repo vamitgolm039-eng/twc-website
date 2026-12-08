@@ -1,7 +1,7 @@
 import { ActionForm } from "@/components/admin/ActionForm";
 import { AdminHeader, Card } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/auth";
-import { signOut, updatePassword } from "../../auth-actions";
+import { resetMyTwoStep, signOut, updatePassword } from "../../auth-actions";
 
 export const metadata = { title: "My account" };
 
@@ -49,6 +49,16 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <input id="confirm" name="confirm" type="password" required minLength={10} autoComplete="new-password" className="field" />
             </div>
           </ActionForm>
+        </Card>
+        <Card className="lg:col-span-2">
+          <h2 className="text-xl font-extrabold">Two-step login</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            <strong className="text-emerald-700">On.</strong> You sign in with your password and a 6-digit code from the authenticator app on your phone. Got a new phone? Set it up again here
+            while you still have this session.
+          </p>
+          <form action={resetMyTwoStep} className="mt-4">
+            <button type="submit" className="btn-ghost">Set up on a new phone</button>
+          </form>
         </Card>
       </div>
     </>

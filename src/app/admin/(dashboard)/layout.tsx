@@ -28,7 +28,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/admin/announcements", label: "Announcements" },
     { href: "/admin/newsletter", label: "Newsletter" },
     { href: "/admin/content", label: "Site content" },
-    ...(profile.role === "admin" ? [{ href: "/admin/team", label: "Team access" }] : []),
+    ...(profile.role === "admin" ? [{ href: "/admin/team", label: "Team access" }, { href: "/admin/activity", label: "Activity" }] : []),
     { href: "/admin/account", label: "My account" },
   ];
 

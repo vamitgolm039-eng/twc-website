@@ -1,3 +1,4 @@
+import { logActivity } from "@/lib/activity";
 import { getStaff } from "@/lib/auth";
 import { csvResponse, toCsv } from "@/lib/csv";
 import { queryRegistrations, statusLabel, type Registration } from "@/lib/registrations";
@@ -22,6 +23,7 @@ export async function GET(request: Request) {
     new Date(r.created_at).toISOString().replace("T", " ").slice(0, 16),
   ]);
   const csv = toCsv(["Name", "Email", "Phone", "Church", "Heard via", "Wants updates", "Status", "Event", "Registered (GMT)"], rows);
+  await logActivity(staff, "downloaded", "Registrations", `${rows.length} registration${rows.length === 1 ? "" : "s"}${f.event ? ` for ${f.event}` : ""}`);
   const date = new Date().toISOString().slice(0, 10);
   return csvResponse(csv, `twc-registrations${f.event ? `-${f.event}` : ""}-${date}.csv`);
 }

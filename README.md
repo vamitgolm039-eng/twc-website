@@ -54,7 +54,13 @@ npm run dev                  # http://localhost:3000
 6. **Project Settings → API**: copy the Project URL, the `anon` key and the `service_role` key into Vercel (below).
 
 7. **SQL Editor** → paste `supabase/03_content.sql` → **Run** (gallery, testimonies, inbox).
-   Then the same for `supabase/04_newsletter.sql` (newsletter emails and unsubscribe links).
+   Then the same for `supabase/04_newsletter.sql` (newsletter emails and unsubscribe links),
+   and `supabase/05_security.sql` (two-step login for staff, form limits, activity log).
+
+   **Two-step login:** every team member signs in with their password and a 6-digit code from an authenticator app
+   (Google or Microsoft Authenticator); they scan a QR code the first time. If someone loses their phone, an admin
+   clicks **Reset two-step** under Team access. If the only admin loses theirs: Supabase → Authentication → Users →
+   open the user → remove the MFA factor.
 8. **Authentication → Sign In / Providers → Email**: turn off **Allow new users to sign up**. Team members are added from
    Admin → Team access instead, so nobody else can create an account.
 
