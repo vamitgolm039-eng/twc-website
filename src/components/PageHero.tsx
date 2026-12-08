@@ -17,7 +17,7 @@ export function PageHero({
     <section className="smoke relative isolate overflow-hidden">
       {image && (
         <>
-          <Image src={image} alt="" fill priority sizes="100vw" className="-z-20 object-cover opacity-35" />
+          <Image src={image} alt="" fill priority sizes="100vw" className="-z-20 scale-105 object-cover opacity-35 blur-[3px]" />
           <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/40 via-navy-950/70 to-navy-950" />
         </>
       )}
