@@ -1,5 +1,6 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { unblockInBrevo } from "@/lib/brevo-sync";
 
 /** Adds a subscriber, or re-subscribes someone who unsubscribed earlier. Never duplicates an email. */
 export async function subscribe(db: SupabaseClient, email: string, opts: { name?: string; source: string }) {
@@ -8,6 +9,7 @@ export async function subscribe(db: SupabaseClient, email: string, opts: { name?
   if (existing) {
     if (!existing.unsubscribed_at) return null;
     const { error } = await db.from("subscribers").update({ unsubscribed_at: null }).eq("id", existing.id);
+    if (!error) await unblockInBrevo(email);
     return error;
   }
   const { error } = await db.from("subscribers").insert({ email, name: opts.name ?? null, source: opts.source });

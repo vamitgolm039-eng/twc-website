@@ -6,6 +6,7 @@ import { z } from "zod";
 import { str, type ActionState } from "@/lib/admin";
 import { staffForAction } from "@/lib/auth";
 import { sendNewsletter, sendTest, type Newsletter } from "@/lib/newsletter";
+import { syncBrevoUnsubscribes } from "@/lib/brevo-sync";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 const schema = z.object({
@@ -71,6 +72,7 @@ export async function sendToAll(id: string): Promise<ActionState> {
   const { data: claimed } = await db.from("newsletters").update({ status: "sending" }).eq("id", id).eq("status", "draft").select("*").maybeSingle();
   if (!claimed) return { error: "This email has already been sent (or is sending)." };
 
+  await syncBrevoUnsubscribes();
   const { data: subs, error: subErr } = await db
     .from("subscribers")
     .select("email, name, unsubscribe_token")

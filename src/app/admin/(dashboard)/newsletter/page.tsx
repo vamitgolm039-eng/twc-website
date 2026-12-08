@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AdminHeader, Badge, Card, Flash } from "@/components/admin/ui";
 import { fmtDateTime } from "@/lib/admin";
 import { requireStaff } from "@/lib/auth";
+import { syncBrevoUnsubscribes } from "@/lib/brevo-sync";
 import type { Newsletter } from "@/lib/newsletter";
 
 export const metadata = { title: "Newsletter" };
@@ -12,10 +13,13 @@ const label = { draft: "Draft", sending: "Sending…", sent: "Sent", failed: "Fa
 export default async function NewsletterAdmin({ searchParams }: { searchParams: Promise<{ msg?: string }> }) {
   const { supabase } = await requireStaff();
   const { msg } = await searchParams;
-  const [{ data, error }, subs] = await Promise.all([
+  await syncBrevoUnsubscribes(); // picks up people who used Gmail's own "Unsubscribe" button
+  const [{ data, error }, subs, gone] = await Promise.all([
     supabase.from("newsletters").select("*").order("created_at", { ascending: false }).limit(200),
     supabase.from("subscribers").select("id", { count: "exact", head: true }).is("unsubscribed_at", null),
+    supabase.from("subscribers").select("email, unsubscribed_at").not("unsubscribed_at", "is", null).order("unsubscribed_at", { ascending: false }).limit(100),
   ]);
+  const unsubscribed = (gone.data ?? []) as { email: string; unsubscribed_at: string }[];
   const rows = (data ?? []) as Newsletter[];
 
   return (
@@ -54,6 +58,24 @@ export default async function NewsletterAdmin({ searchParams }: { searchParams: 
           ))}
         </ul>
       )}
+      <Card className="mt-8">
+        <h2 className="text-xl font-extrabold">Unsubscribed ({unsubscribed.length})</h2>
+        <p className="mt-1 mb-4 text-sm text-slate-600">
+          People who used the unsubscribe link, Gmail&apos;s own &quot;Unsubscribe&quot; button, or marked an email as spam. They won&apos;t get newsletters unless they sign up again.
+        </p>
+        {unsubscribed.length === 0 ? (
+          <p className="text-slate-500">Nobody has unsubscribed.</p>
+        ) : (
+          <ul className="divide-y divide-slate-100 text-sm">
+            {unsubscribed.map((u) => (
+              <li key={u.email} className="flex flex-wrap justify-between gap-2 py-2">
+                <span className="font-semibold text-navy-950">{u.email}</span>
+                <span className="text-slate-500">{fmtDateTime(u.unsubscribed_at)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
     </>
   );
 }
