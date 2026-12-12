@@ -44,8 +44,13 @@ export const editions: Edition[] = [
       "Ps. Isaiah Fosu-Kwakye Jnr": "/images/ministers/2026/isaiah-fosu-kwakye-jnr.jpg",
       "Kofi Owusu Peprah": "/images/ministers/2026/kofi-owusu-peprah.jpg",
       "Team Eternity Ghana": "/images/ministers/2026/team-eternity-ghana.jpg",
-      // Cut from TWC's own "Guest Minister" YouTube Shorts for TWC'26; replace with proper portraits when supplied.
+      // Official portraits supplied by the team (December 2026).
+      "Ps. Newton": "/images/ministers/2026/ps-newton.jpg",
+      "Kweku Teye": "/images/ministers/2026/kweku-teye.jpg",
+      "Enuonyam": "/images/ministers/2026/enuonyam.jpg",
+      "JOA": "/images/ministers/2026/joa.jpg",
       "Brian Kuffour": "/images/ministers/2026/brian-kuffour.jpg",
+      // Cut from TWC's own "Guest Minister" YouTube Shorts for TWC'26; replace with proper portraits when supplied.
       "Elvis Bentil": "/images/ministers/2026/elvis-bentil.jpg",
       "AJ Arjarquah": "/images/ministers/2026/aj-arjarquah.jpg",
       "Chris Appau": "/images/ministers/2026/chris-appau.jpg",
