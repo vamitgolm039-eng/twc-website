@@ -32,7 +32,7 @@ export default async function Home() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/30 via-navy-950/60 to-navy-950" />
         <div className="container-x grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1.15fr_0.85fr] lg:py-28">
           <div>
-            <p className="eyebrow">{next ? "Next convocation" : "Where worship becomes surrender"}</p>
+            <p className="eyebrow">{next ? "Next convocation" : "Interdenominational worship & prayer · Accra"}</p>
             <h1 className="mt-4 text-4xl leading-[1.05] font-black text-white sm:text-6xl">
               {next?.title ?? site.name}
             </h1>
@@ -90,10 +90,10 @@ export default async function Home() {
                 ["2,000+", "Worshippers"],
                 [String(site.founded), "Founded"],
               ].map(([n, l]) => (
-                <div key={l} className="rounded-2xl bg-mist p-4">
+                <div key={l} className="rounded-2xl bg-mist px-1.5 py-4 sm:p-4">
                   <dt className="sr-only">{l}</dt>
                   <dd className="font-display text-2xl font-black text-royal-700 sm:text-3xl">{n}</dd>
-                  <dd className="mt-1 text-xs font-semibold text-slate-600 uppercase">{l}</dd>
+                  <dd className="mt-1 text-[10px] font-semibold tracking-normal text-slate-600 uppercase sm:text-xs">{l}</dd>
                 </div>
               ))}
             </dl>
@@ -121,7 +121,7 @@ export default async function Home() {
             </p>
             <p className="mt-5 text-lg text-white/80">{latest.summary}</p>
             <p className="mt-6 text-sm font-semibold tracking-wide text-white/60 uppercase">Ministers</p>
-            <p className="mt-2 text-white/90">{latest.ministers.join(" · ")}</p>
+            <p className="mt-2 text-white/90">{[...latest.ministers, ...latest.alsoMinistering].join(" · ")}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href={`/editions/${latest.year}`} className="btn-primary">
                 Relive {latest.theme}
@@ -148,6 +148,29 @@ export default async function Home() {
               </li>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* OUTREACH */}
+      <section className="smoke py-16 text-white sm:py-24">
+        <div className="container-x grid gap-10 lg:grid-cols-2 lg:items-center">
+          <div>
+            <p className="eyebrow">Outreach · James 1:27</p>
+            <h2 className="mt-3 text-3xl font-black text-white sm:text-4xl">Worship that reaches the community</h2>
+            <p className="mt-5 text-lg text-white/80">
+              Beyond the altar, we serve the less privileged: orphans, widows, the aged, children with disabilities and young people in need.
+              School fees, donations, blood drives and medical screening are part of who we are.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/outreach" className="btn-gold">See our outreach</Link>
+              <Link href="/give" className="btn-outline">Support an outreach</Link>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Image src="/images/gallery/outreach/potters-village-group.jpg" alt="TWC team with the children of The Potter's Village" width={390} height={257} sizes="(min-width:1024px) 45vw, 100vw" className="col-span-2 w-full rounded-2xl object-cover" />
+            <Image src="/images/gallery/outreach/children-with-gifts.jpg" alt="Children receiving gifts" width={386} height={257} sizes="(min-width:1024px) 22vw, 50vw" className="h-full w-full rounded-2xl object-cover" />
+            <Image src="/images/gallery/outreach/presenting-donations.jpg" alt="Presenting donations at The Potter's Village" width={387} height={258} sizes="(min-width:1024px) 22vw, 50vw" className="h-full w-full rounded-2xl object-cover" />
+          </div>
         </div>
       </section>
 

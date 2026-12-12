@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
 import { PageHero } from "@/components/PageHero";
 import { SocialIcons } from "@/components/SocialIcons";
@@ -6,14 +7,14 @@ import { site } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Get in touch with The Worship Convocation for enquiries, sponsorship, ministry or volunteering. Call 053 885 0032.",
+  description: "Get in touch with The Worship Convocation for enquiries, ministry, volunteering, feedback, media or prayer. Call 053 885 0032.",
   alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {
   return (
     <>
-      <PageHero eyebrow="Contact" title="We'd love to hear from you" intro="Questions, sponsorship, ministry, volunteering or prayer. Send us a message and we'll respond as soon as we can." />
+      <PageHero eyebrow="Contact" title="We'd love to hear from you" intro="Questions, ministry, volunteering, feedback, media or prayer. Send us a message and we'll respond as soon as we can." />
       <section className="py-16 sm:py-24">
         <div className="container-x grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="rounded-3xl border border-slate-200 p-6 shadow-sm sm:p-8">
@@ -29,7 +30,7 @@ export default function ContactPage() {
                   <dd><a href={`mailto:${site.email}`} className="break-all hover:underline">{site.email}</a></dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-bold tracking-widest text-sky-300 uppercase">Phone / sponsorship</dt>
+                  <dt className="text-xs font-bold tracking-widest text-sky-300 uppercase">Phone</dt>
                   <dd><a href={`tel:${site.phoneIntl}`} className="hover:underline">{site.phoneDisplay}</a></dd>
                 </div>
                 <div>
@@ -43,15 +44,10 @@ export default function ContactPage() {
                 </div>
               </dl>
             </div>
-            <div className="overflow-hidden rounded-3xl border border-slate-200">
-              {/* TODO: replace with your office/meeting address if you have one */}
-              <iframe
-                title="Map: Accra, Ghana"
-                src="https://www.google.com/maps?q=Oyarifa,+Accra,+Ghana&output=embed"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="h-64 w-full"
-              />
+            <div className="rounded-3xl border border-slate-200 p-7">
+              <h2 className="text-xl font-bold">Want to partner with us?</h2>
+              <p className="mt-2 text-slate-600">Partnership in cash or in kind has its own form.</p>
+              <Link href="/partners#enquire" className="btn-ghost mt-5">Partner with us</Link>
             </div>
           </aside>
         </div>

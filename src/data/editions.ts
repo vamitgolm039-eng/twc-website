@@ -44,8 +44,14 @@ export const editions: Edition[] = [
       "Ps. Isaiah Fosu-Kwakye Jnr": "/images/ministers/2026/isaiah-fosu-kwakye-jnr.jpg",
       "Kofi Owusu Peprah": "/images/ministers/2026/kofi-owusu-peprah.jpg",
       "Team Eternity Ghana": "/images/ministers/2026/team-eternity-ghana.jpg",
+      // Cut from TWC's own "Guest Minister" YouTube Shorts for TWC'26; replace with proper portraits when supplied.
+      "Brian Kuffour": "/images/ministers/2026/brian-kuffour.jpg",
+      "Elvis Bentil": "/images/ministers/2026/elvis-bentil.jpg",
+      "AJ Arjarquah": "/images/ministers/2026/aj-arjarquah.jpg",
+      "Chris Appau": "/images/ministers/2026/chris-appau.jpg",
+      "Stevebryte Makafui": "/images/ministers/2026/stevebryte-makafui.jpg",
     },
-    alsoMinistering: ["AJ Arjarquah", "Brian Kuffour", "Elvis Bentil", "Chris Appau", "Stevebryte Makafui", "Fruits of the Spirit (Impact Choir)"],
+    alsoMinistering: ["AJ Arjarquah", "Brian Kuffour", "Elvis Bentil", "Chris Appau", "Stevebryte Makafui", "Fruit of the Spirit Choir"],
     flyer: "/images/editions/2026-flyer.jpg",
     summary:
       "The fourth edition gathered worshippers at Trinity Baptist Church, The Oasis, opposite UPSA, for an all-night altar of worship, prayer and surrender. Entry was free, and the night was streamed live on YouTube.",

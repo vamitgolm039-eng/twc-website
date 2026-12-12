@@ -30,8 +30,8 @@ export function VolunteerForm({ units }: { units: { name: string; description: s
         <input id="v-phone" name="phone" type="tel" required autoComplete="tel" className="field" />
       </div>
       <div className="sm:col-span-2">
-        <label htmlFor="v-church" className="label">Church <span className="font-normal text-slate-500">(optional)</span></label>
-        <input id="v-church" name="church" className="field" />
+        <label htmlFor="v-church" className="label">Church *</label>
+        <input id="v-church" name="church" required minLength={2} className="field" />
       </div>
       <fieldset className="sm:col-span-2">
         <legend className="label">Where would you like to serve? * <span className="font-normal text-slate-500">Choose one or more</span></legend>

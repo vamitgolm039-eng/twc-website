@@ -7,10 +7,11 @@ import { useEffect, useState } from "react";
 
 const nav = [
   { href: "/", label: "Home", mobileOnly: true },
-  { href: "/about", label: "About" },
+  { href: "/about", label: "About Us" },
   { href: "/events", label: "Events" },
   { href: "/editions", label: "Editions" },
   { href: "/gallery", label: "Gallery" },
+  { href: "/outreach", label: "Outreach" },
   { href: "/testimonies", label: "Testimonies" },
   { href: "/volunteer", label: "Volunteer" },
   { href: "/partners", label: "Partners", mobileOnly: true },
@@ -32,7 +33,7 @@ export function Header() {
       <div className="container-x flex h-16 items-center justify-between gap-4 lg:h-20">
         <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="The Worship Convocation – home">
           <Image src="/images/brand/logo.png" alt="" width={696} height={461} priority className="h-10 w-auto lg:h-12" />
-          <span className="hidden font-display text-sm leading-tight font-extrabold tracking-wide text-white sm:block">
+          <span className="hidden font-display text-sm leading-tight font-extrabold tracking-wide text-white sm:block lg:hidden xl:block">
             THE WORSHIP
             <br />
             <span className="text-sky-300">CONVOCATION</span>
@@ -46,7 +47,7 @@ export function Header() {
                 <Link
                   href={n.href}
                   aria-current={isActive(n.href) ? "page" : undefined}
-                  className={`rounded-full px-2.5 py-2 text-sm font-semibold transition-colors xl:px-3.5 ${
+                  className={`rounded-full px-2 py-2 text-sm font-semibold whitespace-nowrap transition-colors xl:px-3 ${
                     isActive(n.href) ? "bg-white/10 text-white" : "text-white/75 hover:text-white"
                   }`}
                 >

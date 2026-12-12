@@ -10,7 +10,7 @@ const schema = z.object({
   name: z.string().trim().min(2, "Please enter your full name.").max(120),
   email: z.email("Please enter a valid email address.").trim().toLowerCase(),
   phone: z.string().trim().min(7, "Please enter a valid phone number.").max(30),
-  church: z.string().trim().max(160).optional().default(""),
+  church: z.string().trim().min(2, "Please enter the church you attend.").max(160),
   units: z.array(z.string()).optional().default([]),
   experience: z.string().trim().max(2000).optional().default(""),
 });

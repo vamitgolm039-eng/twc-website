@@ -4,7 +4,7 @@
 export const site = {
   name: "The Worship Convocation",
   shortName: "TWC",
-  tagline: "Where worship becomes surrender",
+  tagline: "A convocation of worshippers",
   description:
     "The Worship Convocation (TWC) is an interdenominational ministry of young people hosting all-night revivals of worship and prayer in Accra, Ghana, and serving the less privileged in our community.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",

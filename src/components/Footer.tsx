@@ -8,10 +8,11 @@ const cols = [
   {
     title: "Explore",
     links: [
-      { href: "/about", label: "About us" },
+      { href: "/about", label: "About Us" },
       { href: "/events", label: "Upcoming events" },
       { href: "/editions", label: "Past editions" },
       { href: "/gallery", label: "Gallery" },
+      { href: "/outreach", label: "Outreach" },
       { href: "/testimonies", label: "Testimonies" },
     ],
   },

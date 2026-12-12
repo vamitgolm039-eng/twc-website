@@ -15,6 +15,10 @@ export async function POST(req: Request) {
   const parsed = await parseBody(req, schema);
   if ("res" in parsed) return parsed.res;
   const d = parsed.data;
+  // Partnership enquiries (cash or in kind, from the partners page) must include a phone number.
+  if (d.subject.startsWith("Partnership") && d.phone.replace(/\D/g, "").length < 7) {
+    return fail("Please enter a phone number so the partnership team can call you.");
+  }
   const limited = await tooMany("contact", 5, 10, d.email);
   if (limited) return limited;
 

@@ -8,16 +8,22 @@ import { getEditions } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Partner with us",
-  description: "Sponsor, support in kind, or become a media or ministry partner of The Worship Convocation, an all-night gathering of worship and prayer in Accra.",
+  description: "Partner with The Worship Convocation in cash or in kind, and help keep our all-night gatherings of worship and prayer in Accra free for everyone.",
   alternates: { canonical: "/partners" },
 };
 
+// Partnership is strictly giving, in cash or in kind. Media, ministry and other enquiries go through the contact page.
 const ways = [
-  { title: "Sponsorship", text: "Fund the venue, sound, lights, stage and livestream that keep entry free for every worshipper." },
-  { title: "In-kind support", text: "Provide equipment, printing, refreshments, transport or medical supplies for the night." },
-  { title: "Media partnership", text: "Give airtime, coverage or promotion on TV, radio and social media before and after each convocation." },
-  { title: "Ministry & church partners", text: "Mobilise your church, choir or fellowship, and pray with us for each convocation." },
-  { title: "Outreach partners", text: "Join our social responsibility work with orphanages, widows, the aged and young people in need." },
+  {
+    title: "Partner in cash",
+    text: "A one-off or regular gift towards the venue, sound, lights, stage, livestream and our outreach to the less privileged, so entry stays free for every worshipper.",
+    points: ["Bank transfer or MTN Mobile Money", "One-off or monthly", "Sponsor a convocation or an outreach"],
+  },
+  {
+    title: "Partner in kind",
+    text: "Items and services instead of money: whatever the night or an outreach needs.",
+    points: ["Equipment, printing and branding", "Refreshments, water and transport", "Medical supplies, food and items for outreaches"],
+  },
 ];
 
 export default async function PartnersPage() {
@@ -53,12 +59,20 @@ export default async function PartnersPage() {
 
           <div className="mt-16 grid gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
             <div>
-              <SectionHeading eyebrow="Ways to partner" title="Stand with us" />
+              <SectionHeading eyebrow="Ways to partner" title="In cash or in kind" />
               <ul className="mt-8 grid gap-4 sm:grid-cols-2">
                 {ways.map((w) => (
-                  <li key={w.title} className="rounded-2xl border border-slate-200 p-5">
-                    <h3 className="text-lg font-extrabold">{w.title}</h3>
-                    <p className="mt-1 text-sm text-slate-600">{w.text}</p>
+                  <li key={w.title} className="rounded-2xl border border-slate-200 p-6">
+                    <h3 className="text-xl font-extrabold">{w.title}</h3>
+                    <p className="mt-2 text-sm text-slate-600">{w.text}</p>
+                    <ul className="mt-4 space-y-2 text-sm text-slate-700">
+                      {w.points.map((pt) => (
+                        <li key={pt} className="flex gap-2">
+                          <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-gold-500" aria-hidden="true" />
+                          {pt}
+                        </li>
+                      ))}
+                    </ul>
                   </li>
                 ))}
               </ul>
@@ -91,8 +105,11 @@ export default async function PartnersPage() {
         <div className="container-x grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="rounded-3xl border border-slate-200 p-6 shadow-sm sm:p-8">
             <h2 className="text-2xl font-extrabold">Partnership enquiry</h2>
-            <p className="mt-2 mb-6 text-slate-600">Tell us a little about you or your organisation and how you&apos;d like to partner. We&apos;ll be in touch.</p>
-            <ContactForm defaultSubject="Sponsorship / partnership" />
+            <p className="mt-2 mb-6 text-slate-600">
+              Tell us about you or your organisation and what you&apos;d like to give, in cash or in kind. We&apos;ll call you.
+              For anything else, please use the <Link href="/contact" className="font-semibold text-royal-700 underline">contact page</Link>.
+            </p>
+            <ContactForm variant="partner" />
           </div>
           <aside className="smoke self-start rounded-3xl p-7 text-white">
             <h2 className="text-xl font-bold text-white">Give directly</h2>

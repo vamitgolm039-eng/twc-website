@@ -36,9 +36,11 @@ export default async function EditionPage({ params }: Props) {
   const minPhotos = e.ministerPhotos;
   const gallery = await getGallery();
 
-  const photos = gallery.filter(
-    (g) => g.tag === String(e.year) && g.type !== "video" && !g.src.includes("/editions/") && !e.youtube.includes(g.youtubeId ?? ""),
-  );
+  // Order on the page (as the board asked): ministers, then ministration videos, then photos of the event.
+  const allMinisters = [...e.ministers, ...e.alsoMinistering];
+  const yearItems = gallery.filter((g) => g.tag === String(e.year));
+  const clips = yearItems.filter((g) => g.type === "youtube" && !e.youtube.includes(g.youtubeId ?? ""));
+  const photos = yearItems.filter((g) => g.type === "image" && !g.src.includes("/editions/"));
   const idx = editions.indexOf(e);
   const newer = editions[idx - 1];
   const older = editions[idx + 1];
@@ -69,7 +71,7 @@ export default async function EditionPage({ params }: Props) {
       </PageHero>
 
       <section className="py-16 sm:py-24">
-        <div className="container-x grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+        <div className="container-x grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
           {e.flyer && <Image src={e.flyer} alt={`${e.theme} flyer`} width={1200} height={1500} sizes="(min-width:1024px) 35vw, 100vw" className="mx-auto h-auto w-full max-w-sm rounded-2xl shadow-lg lg:max-w-none" />}
           <div>
             <dl className="divide-y divide-slate-200 rounded-2xl border border-slate-200">
@@ -85,28 +87,6 @@ export default async function EditionPage({ params }: Props) {
               ))}
             </dl>
 
-            <h2 className="mt-10 text-2xl font-extrabold">Ministers</h2>
-            {e.ministers.some((m) => minPhotos[m]) && (
-              <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {e.ministers.filter((m) => minPhotos[m]).map((m) => (
-                  <li key={m} className="overflow-hidden rounded-2xl bg-mist">
-                    <Image src={minPhotos[m]} alt={m} width={300} height={360} className="aspect-[5/6] w-full object-cover object-top" />
-                    <p className="p-3 text-sm font-bold text-navy-950">{m}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {e.ministers.filter((m) => !minPhotos[m]).map((m) => (
-                <li key={m} className="rounded-full bg-mist px-4 py-2 text-sm font-bold text-navy-950">{m}</li>
-              ))}
-            </ul>
-            {e.alsoMinistering.length > 0 && (
-              <p className="mt-4 text-slate-600">
-                <span className="font-semibold text-navy-950">Also ministering:</span> {e.alsoMinistering.join(", ")}
-              </p>
-            )}
-
             {e.highlights.length > 0 && (
               <>
                 <h2 className="mt-10 text-2xl font-extrabold">Highlights</h2>
@@ -119,45 +99,77 @@ export default async function EditionPage({ params }: Props) {
         </div>
       </section>
 
-      {e.videos.length > 0 && (
-        <section className="smoke py-16 sm:py-20">
-          <div className="container-x">
-            <h2 className="text-3xl font-black text-white">Videos</h2>
-            <ul className="-mx-4 mt-8 flex snap-x gap-4 overflow-x-auto px-4 pb-4">
-              {e.videos.map((v) => (
-                <li key={v.src} className="w-60 shrink-0 snap-start">
-                  <video src={v.src} poster={v.poster} controls preload="none" playsInline className="aspect-[9/16] w-full rounded-2xl bg-black object-cover" />
-                  <p className="mt-2 text-sm font-semibold text-white/85">{v.title}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      )}
+      {/* 1. MINISTERS */}
+      <section className="bg-mist py-16 sm:py-20">
+        <div className="container-x">
+          <p className="eyebrow">Who ministered</p>
+          <h2 className="mt-2 text-3xl font-black">Ministers</h2>
+          <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {allMinisters.map((m) => (
+              <li key={m} className="overflow-hidden rounded-2xl bg-white shadow-sm">
+                {minPhotos[m] ? (
+                  <Image src={minPhotos[m]} alt={m} width={400} height={480} sizes="(min-width:1024px) 22vw, (min-width:640px) 30vw, 45vw" className="aspect-[5/6] w-full object-cover object-top" />
+                ) : (
+                  <div className="flex aspect-[5/6] w-full items-center justify-center bg-navy-950 font-display text-4xl font-black text-sky-300" aria-hidden="true">
+                    {m.replace(/^(Ps|Min|Rev|Dr)\.\s*/i, "").split(/\s+/).filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("")}
+                  </div>
+                )}
+                <p className="p-3 text-sm font-bold text-navy-950">{m}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
 
-      {e.youtube.length > 0 && (
-        <section className="py-16">
-          <div className="container-x">
-            <h2 className="text-3xl font-black">{e.youtube.length > 1 ? "Watch" : "Full livestream"}</h2>
-            <div className="mt-8 grid gap-6">
-              {e.youtube.map((id) => (
-                <iframe key={id} src={`https://www.youtube-nocookie.com/embed/${id}`} title={`${e.theme} message`} loading="lazy" allowFullScreen className="aspect-video w-full rounded-2xl" />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {photos.length > 0 && (
+      {/* 2. MINISTRATIONS */}
+      {(e.youtube.length > 0 || clips.length > 0 || e.videos.length > 0) && (
         <section className="py-16 sm:py-20">
           <div className="container-x">
-            <h2 className="text-3xl font-black">Photos &amp; clips</h2>
+            <p className="eyebrow">Watch</p>
+            <h2 className="mt-2 text-3xl font-black">Ministrations</h2>
+            {e.youtube.length > 0 && (
+              <div className="mt-8 grid gap-6">
+                {e.youtube.map((id) => (
+                  <iframe key={id} src={`https://www.youtube-nocookie.com/embed/${id}`} title={`${e.theme}: full ministration`} loading="lazy" allowFullScreen className="aspect-video w-full rounded-2xl bg-navy-950" />
+                ))}
+              </div>
+            )}
+            {clips.length > 0 && (
+              <div className="mt-10">
+                <GalleryGrid items={clips} layout="strip" />
+              </div>
+            )}
+            {e.videos.length > 0 && (
+              <>
+                <h3 className="mt-12 text-xl font-extrabold">Promos &amp; invitations</h3>
+                <ul className="-mx-4 mt-6 flex snap-x gap-4 overflow-x-auto px-4 pb-4">
+                  {e.videos.map((v) => (
+                    <li key={v.src} className="w-60 shrink-0 snap-start">
+                      <video src={v.src} poster={v.poster} controls preload="none" playsInline className="aspect-[9/16] w-full rounded-2xl bg-black object-cover" />
+                      <p className="mt-2 text-sm font-semibold text-slate-700">{v.title}</p>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* 3. PHOTOS OF THE EVENT */}
+      <section className="border-t border-slate-100 py-16 sm:py-20">
+        <div className="container-x">
+          <p className="eyebrow">On the night</p>
+          <h2 className="mt-2 text-3xl font-black">Photos</h2>
+          {photos.length > 0 ? (
             <div className="mt-8">
               <GalleryGrid items={photos} />
             </div>
-          </div>
-        </section>
-      )}
+          ) : (
+            <p className="mt-6 rounded-2xl bg-mist p-6 text-slate-600">Photos from {e.theme} are coming soon.</p>
+          )}
+        </div>
+      </section>
 
       <nav aria-label="Other editions" className="border-t border-slate-200">
         <div className="container-x flex justify-between gap-4 py-8 text-sm font-bold">
