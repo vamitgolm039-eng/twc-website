@@ -5,13 +5,13 @@ import { Countdown } from "@/components/Countdown";
 import { PageHero, SectionHeading } from "@/components/PageHero";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { RegistrationForm } from "@/components/RegistrationForm";
-import { experience } from "@/data/events";
+import { activities, experience } from "@/data/events";
 import { getEditions, getNextEvent } from "@/lib/content";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
-  title: "Upcoming Events",
-  description: "Register free for the next Worship Convocation: an all-night gathering of worship and prayer in Accra, Ghana.",
+  title: "Events & Activities",
+  description: "Register free for the next Worship Convocation, and see everything TWC does: worship convocations, outreaches and donations across Accra, Ghana.",
   alternates: { canonical: "/events" },
 };
 
@@ -21,6 +21,21 @@ const fmt = (iso: string) =>
 export default async function EventsPage() {
   const [ev, editions] = await Promise.all([getNextEvent(), getEditions()]);
   const last = editions[0];
+  const timeline = [
+    ...editions.map((e) => ({
+      kind: "Worship convocation",
+      title: `${e.theme} (TWC'${String(e.year).slice(2)})`,
+      date: e.date,
+      place: e.venue,
+      summary: e.summary,
+      image: e.flyer,
+      href: `/editions/${e.year}`,
+      worship: true,
+    })),
+    ...activities.map((a) => ({ ...a, worship: false })),
+  ].sort((a, b) => b.date.localeCompare(a.date));
+  const day = (iso: string) =>
+    new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" }).format(new Date(iso));
 
   const jsonLd = ev?.startsAt
     ? {
@@ -59,7 +74,7 @@ export default async function EventsPage() {
         )}
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#register" className="btn-primary">{ev ? (ev.startsAt ? "Register free" : "Register your interest") : "Get notified"}</a>
-          <a href="#experience" className="btn-outline">What to expect</a>
+          <a href="#activities" className="btn-outline">All our activities</a>
         </div>
       </PageHero>
 
@@ -164,6 +179,38 @@ export default async function EventsPage() {
               </details>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section id="activities" className="scroll-mt-24 border-t border-slate-100 py-16 sm:py-24">
+        <div className="container-x">
+          <SectionHeading eyebrow="All our activities" title="Worship, outreach and giving" />
+          <p className="mt-3 max-w-2xl text-slate-600">
+            Every convocation, outreach and donation TWC has held, newest first.
+          </p>
+          <ul className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {timeline.map((t) => (
+              <li key={t.title + t.date} className="flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white">
+                <div className="relative aspect-[4/3] bg-mist">
+                  <Image src={t.image} alt={t.title} fill sizes="(min-width:1024px) 30vw, (min-width:640px) 45vw, 100vw" className={t.worship ? "object-contain" : "object-cover"} />
+                  <span className={`absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-bold ${t.worship ? "bg-navy-950 text-white" : "bg-gold-500 text-navy-950"}`}>
+                    {t.kind}
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                  <p className="text-sm font-semibold text-sky-400">{day(t.date)}</p>
+                  <h3 className="mt-1 text-xl font-extrabold text-navy-950">{t.title}</h3>
+                  <p className="mt-1 text-sm text-slate-500">{t.place}</p>
+                  <p className="mt-3 line-clamp-3 flex-1 text-slate-600">{t.summary}</p>
+                  {t.href && (
+                    <Link href={t.href} className="mt-5 self-start font-bold text-royal-700">
+                      {t.worship ? "Ministers, videos & photos" : "See the outreach"} →
+                    </Link>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 

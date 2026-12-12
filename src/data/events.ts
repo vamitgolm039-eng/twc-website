@@ -48,3 +48,27 @@ export const experience = {
     { q: "How can I support?", a: "You can give, volunteer, or partner with us as a sponsor. See the Give and Volunteer pages, or call 053 885 0032." },
   ],
 };
+
+// Everything TWC does besides the convocations: outreaches, donations, visits.
+// Convocations come from editions.ts; both are listed together under "All our activities" on /events.
+export type Activity = {
+  kind: "Outreach" | "Donation" | "Visit" | "Programme";
+  title: string;
+  date: string; // ISO date
+  place: string;
+  summary: string;
+  image: string;
+  href?: string;
+};
+
+export const activities: Activity[] = [
+  {
+    kind: "Outreach",
+    title: "Donation to The Potter's Village",
+    date: "2025-12-26",
+    place: "The Potter's Village (Home) – Ghana",
+    summary: "The team visited the children with gifts and donations, and was honoured with a certificate of appreciation.",
+    image: "/images/gallery/outreach/potters-village-group.jpg",
+    href: "/outreach",
+  },
+];
