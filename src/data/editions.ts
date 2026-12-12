@@ -91,7 +91,13 @@ export const editions: Edition[] = [
       "Stevebryte Makafui",
     ],
     alsoMinistering: ["Sarah Blay", "Shelter Elinam Adeti", "Jaydex", "The Lifted Music (TLM)"],
-    ministerPhotos: {},
+    // Reusing their TWC'26 portraits until photos from this edition are supplied.
+    ministerPhotos: {
+      "Ps. Isaiah Fosu-Kwakye Jnr": "/images/ministers/2026/isaiah-fosu-kwakye-jnr.jpg",
+      "Brian Kuffour": "/images/ministers/2026/brian-kuffour.jpg",
+      "Elvis Bentil": "/images/ministers/2026/elvis-bentil.jpg",
+      "Stevebryte Makafui": "/images/ministers/2026/stevebryte-makafui.jpg",
+    },
     flyer: "/images/editions/2025-flyer.jpg",
     summary:
       "El Bethel called worshippers back to the house of God for a night of worship, prayer and surrender at Victory Presbyterian Church, Adenta.",
@@ -109,7 +115,11 @@ export const editions: Edition[] = [
     venue: "Victory Presbyterian Church, Adenta Frafraha (GPS: GD-017-1473)",
     ministers: ["Kweku Teye", "Brian Kuffour", "Efe Grace", "Siisi Baidoo", "Sandra Boakye-Duah", "Ama Glow", "Perez Musik"],
     alsoMinistering: ["Vivi Adjei", "Angela Hayford", "Victory Voices", "Rose Makafui", "Ekow-Theophilus Acquah"],
-    ministerPhotos: {},
+    // Reusing their TWC'26 portraits until photos from this edition are supplied.
+    ministerPhotos: {
+      "Kweku Teye": "/images/ministers/2026/kweku-teye.jpg",
+      "Brian Kuffour": "/images/ministers/2026/brian-kuffour.jpg",
+    },
     flyer: "/images/editions/2024-flyer.jpg",
     summary:
       "Dunamis, the power of God, was our first all-night convocation: a night of praise in the spirit of Paul and Silas at midnight.",
@@ -135,7 +145,11 @@ export const editions: Edition[] = [
       "Brian Kuffour",
     ],
     alsoMinistering: ["Prince Nana Olu", "Stevebryte Makafui"],
-    ministerPhotos: {},
+    // Reusing their TWC'26 portraits until photos from this edition are supplied.
+    ministerPhotos: {
+      "Brian Kuffour": "/images/ministers/2026/brian-kuffour.jpg",
+      "Stevebryte Makafui": "/images/ministers/2026/stevebryte-makafui.jpg",
+    },
     flyer: "/images/editions/2023-flyer.jpg",
     summary: "Where it all began: the first Worship Convocation, More than Worship, at Kinship Chapel International.",
     highlights: [],
