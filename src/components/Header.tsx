@@ -54,6 +54,7 @@ export function Header() {
 
   // Close everything when the page changes.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only state after the page loads
     setOpen(false);
     setMenu(null);
   }, [pathname]);

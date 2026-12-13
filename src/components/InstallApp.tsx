@@ -13,6 +13,7 @@ export function InstallApp() {
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only state after the page loads
     setInstalled(window.matchMedia("(display-mode: standalone)").matches);
     setIos(/iphone|ipad|ipod/i.test(navigator.userAgent));
     const onPrompt = (e: Event) => {

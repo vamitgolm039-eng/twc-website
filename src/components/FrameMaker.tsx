@@ -35,6 +35,7 @@ export function FrameMaker({ editions }: { editions: FrameEdition[] }) {
   useEffect(() => {
     try {
       const f = new File([new Blob(["x"], { type: "image/png" })], "x.png", { type: "image/png" });
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only state after the page loads
       setCanShare(!!navigator.canShare?.({ files: [f] }));
     } catch {}
   }, []);

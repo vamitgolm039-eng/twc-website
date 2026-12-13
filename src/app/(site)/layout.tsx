@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
 import { BackToTop } from "@/components/BackToTop";
 import { Footer } from "@/components/Footer";
@@ -39,10 +40,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         Skip to content
       </a>
       {watch.live && watch.youtubeId && (
-        <a href="/#live" className="flex items-center justify-center gap-2 bg-red-600 px-4 py-2 text-center text-sm font-bold text-white hover:bg-red-700">
+        <Link href="/#live" className="flex items-center justify-center gap-2 bg-red-600 px-4 py-2 text-center text-sm font-bold text-white hover:bg-red-700">
           <span className="size-2 animate-pulse rounded-full bg-white" aria-hidden="true" />
           We&apos;re live now: {watch.title || "join the convocation"} →
-        </a>
+        </Link>
       )}
       {announcement && (
         <div className="bg-gold-500 px-4 py-2 text-center text-sm font-semibold text-navy-950">

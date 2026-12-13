@@ -16,6 +16,7 @@ export function PrayerWall({ prayers, limit }: { prayers: Prayer[]; limit?: numb
 
   useEffect(() => {
     try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only state after the page loads
       setPrayed(JSON.parse(localStorage.getItem(KEY) ?? "[]"));
     } catch {}
   }, []);

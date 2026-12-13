@@ -26,6 +26,7 @@ export function Intro() {
   useEffect(() => {
     const el = document.getElementById("twc-intro");
     if (!el || getComputedStyle(el).display === "none") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only state after the page loads
       setState("gone");
       return;
     }

@@ -13,6 +13,7 @@ const blank = (): Row => ({ key: nextKey++, kind: "Outreach", title: "", date: "
 export function OutreachRows({ initial }: { initial: Activity[] }) {
   const [rows, setRows] = useState<Row[]>(() => initial.map((r) => ({ ...r, key: nextKey++ })));
   const update = (key: number, patch: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- drop the on-screen key before saving
   const value = rows.filter((r) => r.title.trim()).map(({ key: _key, ...r }) => ({ ...r, title: r.title.trim() }));
 
   return (

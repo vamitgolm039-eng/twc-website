@@ -52,6 +52,7 @@ export function InviteMaker({ event, url }: { event: InviteEvent; url: string })
   useEffect(() => {
     try {
       const f = new File([new Blob(["x"], { type: "image/png" })], "x.png", { type: "image/png" });
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only state after the page loads
       setCanShareFiles(!!navigator.canShare?.({ files: [f] }));
     } catch {}
   }, []);
