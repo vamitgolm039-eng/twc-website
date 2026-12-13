@@ -9,7 +9,7 @@ const cols = (showFeedback: boolean) => [
   {
     title: "Explore",
     links: [
-      { href: "/about", label: "About Us" },
+      { href: "/about", label: "Our story" },
       { href: "/events", label: "Events & activities" },
       { href: "/editions", label: "Past editions" },
       { href: "/gallery", label: "Gallery" },
@@ -89,6 +89,9 @@ export function Footer({ showFeedback = false }: { showFeedback?: boolean }) {
             <li><Link href="/refunds" className="hover:text-white">Refunds</Link></li>
           </ul>
         </div>
+        <p aria-hidden="true" className="accent mt-10 pb-4 text-center text-4xl leading-tight text-white/90 sm:text-6xl lg:text-7xl">
+          A convocation of <span className="text-sky-300">worshippers.</span>
+        </p>
       </div>
     </footer>
   );

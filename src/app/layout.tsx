@@ -4,7 +4,7 @@ import { site } from "@/data/site";
 import "./globals.css";
 
 // Font F, chosen by the TWC lead: EB Garamond for headings, DM Sans for text, buttons and labels.
-const ebGaramond = EB_Garamond({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-eb-garamond", display: "swap" });
+const ebGaramond = EB_Garamond({ subsets: ["latin"], weight: ["500", "600"], style: ["normal", "italic"], variable: "--font-eb-garamond", display: "swap" });
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
 
 export const metadata: Metadata = {

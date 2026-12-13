@@ -10,7 +10,7 @@ type Entry = Item | { label: string; items: Item[] };
 
 // Main menu: a few clear choices, with related pages grouped so nothing is more than two clicks away.
 const nav: Entry[] = [
-  { href: "/about", label: "About Us" },
+  { href: "/about", label: "Our story" },
   {
     label: "Convocations",
     items: [

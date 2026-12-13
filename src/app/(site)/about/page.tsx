@@ -6,7 +6,7 @@ import { conviction, initiatives } from "@/data/site";
 import { getFounder, getTeam } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "About Us",
+  title: "Our story",
   description:
     "Our vision, mission and beliefs: The Worship Convocation is an interdenominational ministry of young people hosting revivals of worship and prayer in Accra, Ghana, since 2023.",
   alternates: { canonical: "/about" },
@@ -39,7 +39,7 @@ export default async function AboutPage() {
   return (
     <>
       <PageHero
-        eyebrow="About us"
+        eyebrow="Our story"
         title="A convocation of worshippers"
         intro="An interdenominational team of young people with one vision: periodic revivals in word and worship, and love in action for the less privileged."
         image="/images/gallery/journey/stage-lights-wide.jpg"
