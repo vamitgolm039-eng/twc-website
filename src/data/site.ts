@@ -118,7 +118,7 @@ export const partners = {
 // Update `given` as items or money come in. Set `active: false` to hide it.
 // SAMPLE NUMBERS: replace with the real target from the outreach team before going live.
 export const outreachGoal = {
-  active: true,
+  active: false, // hidden until the real target is in
   title: "Back-to-school bags for 200 children",
   description: "Each bag holds exercise books, pens, a mathematical set, a water bottle and a uniform voucher, for children in a community school in Greater Accra.",
   target: 200,

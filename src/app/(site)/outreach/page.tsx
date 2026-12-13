@@ -4,7 +4,7 @@ import Link from "next/link";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { GoalTracker } from "@/components/GoalTracker";
 import { PageHero, SectionHeading } from "@/components/PageHero";
-import { initiatives } from "@/data/site";
+import { initiatives, outreachGoal } from "@/data/site";
 import { getGallery } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -73,6 +73,7 @@ export default async function OutreachPage() {
         </div>
       </section>
 
+      {outreachGoal.active && (
       <section id="goal" className="scroll-mt-24 bg-mist py-16 sm:py-20">
         <div className="container-x">
           <SectionHeading eyebrow="Help us get there" title="Our current outreach goal" />
@@ -81,6 +82,7 @@ export default async function OutreachPage() {
           </div>
         </div>
       </section>
+      )}
 
       {photos.length > 0 && (
         <section className="border-t border-slate-100 py-16 sm:py-20">
