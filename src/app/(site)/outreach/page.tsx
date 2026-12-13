@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { GalleryGrid } from "@/components/GalleryGrid";
+import { GoalTracker } from "@/components/GoalTracker";
 import { PageHero, SectionHeading } from "@/components/PageHero";
 import { initiatives } from "@/data/site";
 import { getGallery } from "@/lib/content";
@@ -68,6 +69,15 @@ export default async function OutreachPage() {
               sizes="(min-width:1024px) 40vw, 100vw"
               className="mt-6 w-full rounded-2xl border border-slate-200"
             />
+          </div>
+        </div>
+      </section>
+
+      <section id="goal" className="scroll-mt-24 bg-mist py-16 sm:py-20">
+        <div className="container-x">
+          <SectionHeading eyebrow="Help us get there" title="Our current outreach goal" />
+          <div className="mt-8">
+            <GoalTracker />
           </div>
         </div>
       </section>

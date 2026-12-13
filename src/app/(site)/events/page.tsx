@@ -133,6 +133,9 @@ export default async function EventsPage() {
           <a href="#outreach" className="btn-outline">
             Outreach &amp; donations
           </a>
+          <Link href="/invite" className="btn-outline">
+            Invite a friend
+          </Link>
         </div>
       </PageHero>
 

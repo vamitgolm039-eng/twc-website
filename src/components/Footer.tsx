@@ -20,6 +20,7 @@ const cols = [
     title: "Get involved",
     links: [
       { href: "/events#register", label: "Register" },
+      { href: "/invite", label: "Invite a friend" },
       { href: "/volunteer", label: "Volunteer" },
       { href: "/partners", label: "Partner with us" },
       { href: "/testimonies#share", label: "Share a testimony" },

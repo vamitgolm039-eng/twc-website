@@ -113,3 +113,18 @@ export const partners = {
   // Named in the proposal as past media partners (no logos supplied yet)
   pastMedia: ["Praise TV", "Footprint TV", "Dominion TV", "Homebase TV", "Sunny FM"],
 };
+
+// The current outreach goal, shown as a progress bar on Home and /outreach.
+// Update `given` as items or money come in. Set `active: false` to hide it.
+// SAMPLE NUMBERS: replace with the real target from the outreach team before going live.
+export const outreachGoal = {
+  active: true,
+  title: "Back-to-school bags for 200 children",
+  description: "Each bag holds exercise books, pens, a mathematical set, a water bottle and a uniform voucher, for children in a community school in Greater Accra.",
+  target: 200,
+  given: 73,
+  unit: "bags",
+  costPerUnit: 150, // GH₵ per bag, shown as "GH₵ 150 fills one bag"
+  deadline: "2027-01-31",
+  image: "/images/gallery/outreach/children-with-gifts.jpg",
+};

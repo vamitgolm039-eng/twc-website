@@ -7,6 +7,8 @@ import { SectionHeading } from "@/components/PageHero";
 import { ordinal } from "@/data/editions";
 import { getEditions, getGallery, getNextEvent, getTestimonies, getWatch } from "@/lib/content";
 import { GalleryGrid } from "@/components/GalleryGrid";
+import { Intro } from "@/components/Intro";
+import { GoalTracker } from "@/components/GoalTracker";
 import { altarLivestream } from "@/data/gallery";
 import { conviction, partners, site } from "@/data/site";
 
@@ -26,6 +28,7 @@ export default async function Home() {
 
   return (
     <>
+      <Intro />
       {/* HERO */}
       <section className="smoke relative isolate overflow-hidden">
         <Image src="/images/hero/worship-crowd.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover object-bottom opacity-40" />
@@ -65,6 +68,9 @@ export default async function Home() {
               <a href="#watch" className="btn-outline">
                 Watch The Altar
               </a>
+              <Link href="/invite" className="btn-outline">
+                Invite a friend
+              </Link>
             </div>
           </div>
           <div className="relative mx-auto hidden w-full max-w-sm lg:block">
@@ -171,6 +177,9 @@ export default async function Home() {
             <Image src="/images/gallery/outreach/children-with-gifts.jpg" alt="Children receiving gifts" width={386} height={257} sizes="(min-width:1024px) 22vw, 50vw" className="h-full w-full rounded-2xl object-cover" />
             <Image src="/images/gallery/outreach/presenting-donations.jpg" alt="Presenting donations at The Potter's Village" width={387} height={258} sizes="(min-width:1024px) 22vw, 50vw" className="h-full w-full rounded-2xl object-cover" />
           </div>
+        </div>
+        <div className="container-x mt-12">
+          <GoalTracker tone="dark" />
         </div>
       </section>
 
