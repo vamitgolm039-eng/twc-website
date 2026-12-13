@@ -8,7 +8,7 @@ import { recordTwoStep } from "./actions";
 type Setup = { factorId: string; qr: string; secret: string };
 
 /**
- * Setting up: shows a QR code for an authenticator app (Google Authenticator, Microsoft Authenticator…), then checks the first code.
+ * Setting up: shows a QR code for an authenticator app (Duo Mobile, Google Authenticator, Microsoft Authenticator…), then checks the first code.
  * Signing in: asks for the current 6-digit code.
  * Talks to Supabase directly from the browser so the session is upgraded in place.
  */
@@ -76,10 +76,10 @@ export function TwoStepForm({ mode, next, email }: { mode: "setup" | "verify"; n
           </p>
           <ol className="mt-4 grid gap-3 text-sm text-slate-700">
             <li>
-              <strong>1.</strong> Install <strong>Google Authenticator</strong> or <strong>Microsoft Authenticator</strong> from your phone&apos;s app store.
+              <strong>1.</strong> Install an authenticator app from your phone&apos;s app store: <strong>Duo Mobile</strong>, <strong>Google Authenticator</strong> or <strong>Microsoft Authenticator</strong>. Already have one? Use it.
             </li>
             <li>
-              <strong>2.</strong> In the app, tap <strong>+</strong> and <strong>Scan a QR code</strong>, then scan this:
+              <strong>2.</strong> In the app, tap <strong>+</strong> (in Duo Mobile: <strong>Add</strong> → <strong>Use QR code</strong>), then scan this:
             </li>
           </ol>
           <div className="mt-4 flex justify-center">
