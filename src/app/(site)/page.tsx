@@ -6,15 +6,15 @@ import { Countdown } from "@/components/Countdown";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { SectionHeading } from "@/components/PageHero";
 import { ordinal } from "@/data/editions";
-import { getEditions, getGallery, getImpact, getNextEvent, getOutreach, getOutreachGoal, getPlaylist, getPrayers, getTestimonies, getWatch } from "@/lib/content";
+import { getEditions, getGallery, getImpact, getNextEvent, getOutreach, getOutreachGoal, getPrayers, getTestimonies, getWatch } from "@/lib/content";
 import { ImpactBand } from "@/components/ImpactBand";
 import { QuickActions } from "@/components/QuickActions";
-import { PrayerWall } from "@/components/PrayerWall";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { Intro } from "@/components/Intro";
 import { GoalTracker } from "@/components/GoalTracker";
 import { altarLivestream } from "@/data/gallery";
 import { conviction, partners, site } from "@/data/site";
+import { verseOfTheDay } from "@/data/verses";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -22,7 +22,7 @@ const fmtDate = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" }).format(new Date(iso));
 
 export default async function Home() {
-  const [next, editions, watch, gallery, allTestimonies, goal, impact, outreach, prayers, playlist] = await Promise.all([
+  const [next, editions, watch, gallery, allTestimonies, goal, impact, outreach, prayers] = await Promise.all([
     getNextEvent(),
     getEditions(),
     getWatch(),
@@ -32,8 +32,8 @@ export default async function Home() {
     getImpact(),
     getOutreach(),
     getPrayers(),
-    getPlaylist(),
   ]);
+  const verse = verseOfTheDay();
   const prayed = prayers.reduce((n, p) => n + p.prayed_count, 0);
   const latest = editions[0];
   // Photos ticked "Show on Home" in the admin; otherwise a selection from the latest years.
@@ -135,19 +135,6 @@ export default async function Home() {
               “{conviction.vision.text}”
               <span className="mt-1 block text-sm font-semibold text-sky-400 not-italic">{conviction.vision.ref}</span>
             </blockquote>
-            <dl className="mt-8 grid grid-cols-3 gap-4 text-center">
-              {[
-                [String(editions.length), "Convocations"],
-                [impact.worshippers || "–", "Worshippers"],
-                [String(site.founded), "Founded"],
-              ].map(([n, l]) => (
-                <div key={l} className="rounded-2xl bg-mist px-1.5 py-4 sm:p-4">
-                  <dt className="sr-only">{l}</dt>
-                  <dd className="font-display text-2xl font-black text-royal-700 sm:text-3xl">{n}</dd>
-                  <dd className="mt-1 text-[10px] font-semibold tracking-normal text-slate-600 uppercase sm:text-xs">{l}</dd>
-                </div>
-              ))}
-            </dl>
             <Link href="/about" className="btn-ghost mt-8">
               About us
             </Link>
@@ -258,34 +245,6 @@ export default async function Home() {
           <div className="mt-10">
             <GalleryGrid items={shorts} layout="strip" />
           </div>
-          {(playlist.youtubeList || playlist.spotify) && (
-            <div className="mt-14">
-              <SectionHeading eyebrow="Worship playlist" title={playlist.title || "Keep the altar burning all week"} intro="Songs from our convocations, to worship with at home, on the road or at work." />
-              <div className="mt-8 grid gap-6 lg:grid-cols-2">
-                {playlist.youtubeList && (
-                  <div className="aspect-video overflow-hidden rounded-2xl bg-navy-950 shadow-xl">
-                    <iframe
-                      src={`https://www.youtube-nocookie.com/embed/videoseries?list=${playlist.youtubeList}`}
-                      title="TWC worship playlist on YouTube"
-                      loading="lazy"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      className="size-full"
-                    />
-                  </div>
-                )}
-                {playlist.spotify && (
-                  <iframe
-                    src={playlist.spotify}
-                    title="TWC worship playlist on Spotify"
-                    loading="lazy"
-                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                    className="h-[352px] w-full rounded-2xl lg:h-full lg:min-h-[352px]"
-                  />
-                )}
-              </div>
-            </div>
-          )}
         </div>
       </section>
 
@@ -311,21 +270,18 @@ export default async function Home() {
         </section>
       )}
 
-      {/* PRAYER WALL */}
-      <section className="bg-mist py-16 sm:py-24">
-        <div className="container-x">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading eyebrow="Prayer Wall" title="Pray with someone today" intro="Share what you're trusting God for, and stand with others in prayer." />
+      {/* VERSE OF THE DAY + PRAYER WALL */}
+      <section className="py-16 sm:py-20">
+        <div className="container-x mx-auto max-w-3xl text-center">
+          <p className="eyebrow">Verse of the day</p>
+          <blockquote className="mt-4">
+            <p className="font-serif text-2xl leading-snug text-navy-950 sm:text-3xl">“{verse.text}”</p>
+            <footer className="mt-4 font-display text-sm font-bold text-sky-500">{verse.ref} (KJV)</footer>
+          </blockquote>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/prayer#ask" className="btn-primary">Share a prayer request</Link>
+            <Link href="/prayer#wall" className="btn-ghost">Pray for others</Link>
           </div>
-          <div className="mt-10">
-            <PrayerWall prayers={prayers} limit={3} />
-          </div>
-          {prayers.length > 3 && (
-            <div className="mt-4 text-center">
-              <Link href="/prayer#wall" className="btn-ghost">See the whole wall</Link>
-            </div>
-          )}
         </div>
       </section>
 

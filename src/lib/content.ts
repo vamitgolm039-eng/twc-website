@@ -1,4 +1,6 @@
 import "server-only";
+import { groupChurches } from "@/lib/churches";
+import { publicName, watchSlots, type WatchSlot } from "@/lib/prayer-watch";
 import { cache } from "react";
 import { editions as starterEditions, type Edition } from "@/data/editions";
 import { activities as starterActivities, events as starterEvents, type Activity, type EventItem } from "@/data/events";
@@ -137,6 +139,23 @@ const getPublishedEvents = cache(async (): Promise<EventItem[]> => {
 
 /** The next upcoming published event (an event with no date yet counts as upcoming). */
 export const getNextEvent = cache(async () => pickNext(await getPublishedEvents()));
+
+/** When an event is over: its end time, or 9 hours after it starts (8 PM to 5 AM). */
+export const eventEnd = (e: EventItem) => new Date(e.endsAt ?? new Date(new Date(e.startsAt!).getTime() + 9 * 3600 * 1000).toISOString());
+
+/** True from when an event has a date until it starts: the prayer watch is open. */
+export const watchIsOpen = (e: EventItem | null): e is EventItem => !!e?.startsAt && new Date(e.startsAt).getTime() > Date.now();
+
+/** True for `days` days after an event finishes. */
+export const endedWithin = (e: EventItem | null, days: number) => !!e?.startsAt && Date.now() - eventEnd(e).getTime() < days * 24 * 3600 * 1000;
+
+/** The most recent published event that has already finished. */
+export const getLastEvent = cache(async () => {
+  const now = Date.now();
+  const past = (await getPublishedEvents()).filter((e) => e.startsAt && eventEnd(e).getTime() <= now);
+  past.sort((a, b) => eventEnd(b).getTime() - eventEnd(a).getTime());
+  return past[0] ?? null;
+});
 
 export async function getEventBySlug(slug: string) {
   return (await getPublishedEvents()).find((e) => e.slug === slug) ?? null;
@@ -374,4 +393,38 @@ export const getRegionCounts = cache(async (eventSlug: string): Promise<Record<s
   const counts: Record<string, number> = {};
   for (const r of data as { region: string | null }[]) if (r.region) counts[r.region] = (counts[r.region] ?? 0) + 1;
   return counts;
+});
+
+/* ---------- prayer watch ---------- */
+
+/** Who has signed up for each 30-minute slot before the event (first names only). */
+export const getPrayerWatch = cache(async (ev: EventItem): Promise<WatchSlot[]> => {
+  if (!ev.startsAt) return [];
+  const slots = watchSlots(ev.startsAt).map((start) => ({ start, names: [] as string[], count: 0 }));
+  const db = getSupabaseAdmin();
+  if (!db) return slots;
+  const { data, error } = await db.from("prayer_watch").select("slot_start, name").eq("event_slug", ev.slug).order("created_at").limit(5000);
+  if (error || !data) return slots;
+  const byTime = new Map(slots.map((s) => [new Date(s.start).getTime(), s]));
+  for (const r of data as { slot_start: string; name: string }[]) {
+    const slot = byTime.get(new Date(r.slot_start).getTime());
+    if (!slot) continue;
+    slot.count++;
+    if (slot.names.length < 3) slot.names.push(publicName(r.name));
+  }
+  return slots;
+});
+
+/* ---------- churches in the house ---------- */
+
+/**
+ * The churches people registered from. Only the number is public for small churches:
+ * a name is shown once two or more people typed it (so one person's typo or joke never appears).
+ */
+export const getChurches = cache(async (eventSlug: string): Promise<{ total: number; named: { name: string; count: number }[] }> => {
+  const db = getSupabaseAdmin();
+  if (!db) return { total: 0, named: [] };
+  const { data, error } = await db.from("registrations").select("church").eq("event_slug", eventSlug).neq("status", "cancelled").not("church", "is", null).limit(20000);
+  if (error || !data) return { total: 0, named: [] };
+  return groupChurches((data as { church: string }[]).map((r) => r.church));
 });

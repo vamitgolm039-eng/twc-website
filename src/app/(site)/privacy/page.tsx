@@ -21,17 +21,23 @@ export default function Privacy() {
 
       <h2>What we collect</h2>
       <ul className="list-disc space-y-2 pl-5">
-        <li><strong>Event registration:</strong> your name, email, phone number, church (optional) and how you heard about us.</li>
+        <li><strong>Event registration:</strong> your name, email, phone number, church (optional), the region you are travelling from (optional) and how you heard about us.</li>
         <li><strong>Newsletter:</strong> your email address, and your name if you registered for an event.</li>
         <li><strong>Contact and partnership messages:</strong> your name, email, phone (optional) and your message.</li>
         <li><strong>Volunteering:</strong> your name, email, phone, church (optional), the teams you chose and anything you tell us about your skills.</li>
-        <li><strong>Testimonies:</strong> your name, email, the convocation you attended and your testimony.</li>
+        <li><strong>Testimonies:</strong> your name, email, the convocation you attended, your testimony and a video link (optional).</li>
+        <li><strong>Prayer requests:</strong> the name you give (or &ldquo;Anonymous&rdquo;) and your request.</li>
+        <li><strong>Prayer watch:</strong> your name and the half-hour you chose to pray.</li>
+        <li><strong>Feedback:</strong> your ratings and comments, and your name and email only if you choose to give them.</li>
       </ul>
       <p>We only collect what you type into our forms. We don&apos;t use advertising or tracking cookies.</p>
 
       <h2>How we use it</h2>
       <ul className="list-disc space-y-2 pl-5">
         <li>To plan each convocation (seating, security, refreshments) and send you confirmations and any changes to the date or venue.</li>
+        <li>If you registered for a convocation: to send you a reminder a week before and the day before, and a thank-you email the morning after.</li>
+        <li>To show totals on the Events page: how many people are coming from each region, and the names of churches that two or more people registered from. Never your name.</li>
+        <li>To show prayer requests on the Prayer Wall after our team has read them, and the first names of people on the prayer watch.</li>
         <li>To reply to your messages and to contact you about volunteering or partnership.</li>
         <li>To send our newsletter, only if you subscribed or ticked the box when registering.</li>
         <li>To publish your testimony on this website and our social media, only after you agreed and our team approved it. We show your name and testimony, never your email.</li>

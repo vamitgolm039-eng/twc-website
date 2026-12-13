@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { PageHero, SectionHeading } from "@/components/PageHero";
 import { PrayerForm } from "@/components/PrayerForm";
 import { PrayerWall } from "@/components/PrayerWall";
-import { getPrayers } from "@/lib/content";
+import { PrayerWatch } from "@/components/PrayerWatch";
+import { watchIsOpen, getNextEvent, getPrayers, getPrayerWatch } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Prayer Wall",
@@ -11,7 +12,10 @@ export const metadata: Metadata = {
 };
 
 export default async function PrayerPage() {
-  const prayers = await getPrayers();
+  const [prayers, next] = await Promise.all([getPrayers(), getNextEvent()]);
+  // The prayer watch shows from when the next convocation has a date until it starts.
+  const watchOpen = watchIsOpen(next);
+  const slots = watchOpen ? await getPrayerWatch(next) : [];
   const total = prayers.reduce((n, p) => n + p.prayed_count, 0);
 
   return (
@@ -25,9 +29,25 @@ export default async function PrayerPage() {
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#ask" className="btn-primary">Share a prayer request</a>
           <a href="#wall" className="btn-outline">Pray for others</a>
+          {watchOpen && <a href="#watch" className="btn-gold">Join the prayer watch</a>}
         </div>
         {total > 0 && <p className="mt-6 text-sm font-semibold text-white/80">{total.toLocaleString("en-GB")} prayers prayed on this wall so far.</p>}
       </PageHero>
+
+      {watchOpen && next && (
+        <section id="watch" className="scroll-mt-24 py-16 sm:py-24">
+          <div className="container-x">
+            <SectionHeading
+              eyebrow="Prayer watch"
+              title="Cover the convocation in prayer"
+              intro="For the 24 hours before the night, we pray in turns, so the altar is never without prayer. Pick a half-hour that suits you, and pray wherever you are. (Luke 18:1)"
+            />
+            <div className="mt-10">
+              <PrayerWatch slots={slots} title={next.title} />
+            </div>
+          </div>
+        </section>
+      )}
 
       <section id="wall" className="scroll-mt-24 bg-mist py-16 sm:py-24">
         <div className="container-x">

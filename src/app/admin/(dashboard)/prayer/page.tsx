@@ -3,7 +3,7 @@ import { QuickAction } from "@/components/admin/ActionForm";
 import { AdminHeader, Badge, Card } from "@/components/admin/ui";
 import { fmtDateTime } from "@/lib/admin";
 import { requireStaff } from "@/lib/auth";
-import { deletePrayer, setPrayer } from "./actions";
+import { deletePrayer, removeWatch, setPrayer } from "./actions";
 
 export const metadata = { title: "Prayer wall" };
 
@@ -16,9 +16,53 @@ const tabs = [
   { id: "rejected", label: "Not published" },
 ] as const;
 
+type WatchRow = { id: string; created_at: string; event_slug: string; slot_start: string; name: string };
+const slotTime = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Africa/Accra" }).format(new Date(iso));
+
 export default async function PrayerAdmin({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { supabase, profile } = await requireStaff();
   const sp = await searchParams;
+  if (sp.status === "watch") {
+    const { data, error } = await supabase.from("prayer_watch").select("*").order("slot_start").order("created_at").limit(3000);
+    const rows = (data ?? []) as WatchRow[];
+    const slots = [...new Set(rows.map((r) => r.slot_start))];
+    return (
+      <>
+        <AdminHeader
+          title="Prayer watch"
+          intro={<>People who took a half-hour to pray in the 24 hours before the convocation, from the <Link href="/prayer#watch" target="_blank" className="font-semibold text-royal-700 hover:underline">Prayer Wall page</Link>. Only first names show on the website. Remove anything that isn&apos;t a real name.</>}
+          actions={<Link href="/admin/prayer" className="btn-ghost">Back to prayer requests</Link>}
+        />
+        {error ? (
+          <Card><p className="text-slate-700">The prayer watch needs a one-time database update. Run <code className="rounded bg-mist px-1.5 py-0.5">supabase/10_prayer_watch.sql</code> in Supabase (SQL Editor), then refresh this page.</p></Card>
+        ) : rows.length === 0 ? (
+          <Card className="text-center"><p className="text-slate-600">Nobody has signed up yet. The prayer watch appears on the website once the next convocation has a date.</p></Card>
+        ) : (
+          <>
+            <p className="mb-4 text-sm text-slate-600"><strong>{rows.length}</strong> sign-ups across <strong>{slots.length}</strong> half-hours.</p>
+            <ul className="grid gap-3">
+              {slots.map((t) => (
+                <li key={t}>
+                  <Card className="p-4! sm:p-5!">
+                    <p className="font-bold text-navy-950">{slotTime(t)}</p>
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {rows.filter((r) => r.slot_start === t).map((r) => (
+                        <li key={r.id} className="flex items-center gap-2 rounded-full bg-mist py-1 pr-2 pl-3 text-sm">
+                          {r.name}
+                          <QuickAction action={removeWatch} fields={{ id: r.id }} label="Remove" confirm={`Remove ${r.name} from this slot?`} className="text-xs font-bold text-red-600 hover:underline" />
+                        </li>
+                      ))}
+                    </ul>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </>
+    );
+  }
   const status = tabs.find((t) => t.id === sp.status)?.id ?? "pending";
   const [{ data, error }, ...counts] = await Promise.all([
     supabase.from("prayer_requests").select("*").eq("status", status).order("created_at", { ascending: false }).limit(300),
@@ -50,6 +94,9 @@ export default async function PrayerAdmin({ searchParams }: { searchParams: Prom
                 {t.label} <span className="opacity-60">{counts[i].count ?? 0}</span>
               </Link>
             ))}
+            <Link href="/admin/prayer?status=watch" className="rounded-full border-2 border-gold-500 bg-white px-4 py-1.5 text-sm font-bold text-navy-900 hover:bg-gold-500/10">
+              Prayer watch
+            </Link>
           </nav>
           {rows.length === 0 ? (
             <Card className="text-center">

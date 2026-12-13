@@ -5,7 +5,7 @@ import { InstallApp } from "./InstallApp";
 import { NewsletterForm } from "./NewsletterForm";
 import { SocialIcons } from "./SocialIcons";
 
-const cols = [
+const cols = (showFeedback: boolean) => [
   {
     title: "Explore",
     links: [
@@ -22,21 +22,18 @@ const cols = [
     title: "Get involved",
     links: [
       { href: "/events#register", label: "Register" },
-      { href: "/invite", label: "Invite a friend" },
-      { href: "/frame", label: "Photo frame" },
-      { href: "/prayer#ask", label: "Request prayer" },
+      ...(showFeedback ? [{ href: "/feedback", label: "How was the night? Tell us" }] : []),
+      { href: "/invite", label: "Invite & share" },
       { href: "/volunteer", label: "Volunteer" },
       { href: "/partners", label: "Partner with us" },
-      { href: "/partner-pack", label: "Partnership pack" },
-      { href: "/testimonies#share", label: "Share a testimony" },
-      { href: "/feedback", label: "Give feedback" },
       { href: "/give", label: "Give" },
       { href: "/contact", label: "Contact us" },
     ],
   },
 ];
 
-export function Footer() {
+/** `showFeedback`: true for two weeks after a convocation, when the feedback form is worth asking for. */
+export function Footer({ showFeedback = false }: { showFeedback?: boolean }) {
   return (
     <footer className="smoke text-white/80">
       <div className="container-x grid gap-12 py-14 lg:grid-cols-[1.3fr_1fr_1fr_1.4fr]">
@@ -48,7 +45,7 @@ export function Footer() {
           <SocialIcons className="mt-5" />
         </div>
 
-        {cols.map((c) => (
+        {cols(showFeedback).map((c) => (
           <div key={c.title}>
             <h2 className="font-display text-sm font-bold tracking-widest text-white uppercase">{c.title}</h2>
             <ul className="mt-4 space-y-2.5 text-sm">

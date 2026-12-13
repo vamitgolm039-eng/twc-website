@@ -11,8 +11,10 @@ const csp = [
   "media-src 'self' blob: https://*.supabase.co",
   "font-src 'self' data: https://vercel.live",
   "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://vercel.live wss://ws-us3.pusher.com",
-  "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://www.google.com https://maps.google.com https://vercel.live",
+  "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://open.spotify.com https://www.google.com https://maps.google.com https://vercel.live",
   "object-src 'none'",
+  "worker-src 'self'",
+  "manifest-src 'self'",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'self'",
@@ -28,6 +30,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
       { protocol: "https", hostname: "i.ytimg.com", pathname: "/vi/**" },
     ],
+  },
+  // Old addresses that moved, so shared links keep working.
+  async redirects() {
+    return [{ source: "/frame", destination: "/invite#frame", permanent: true }];
   },
   async headers() {
     return [

@@ -7,7 +7,7 @@ import { PageHero, SectionHeading } from "@/components/PageHero";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { RegistrationForm } from "@/components/RegistrationForm";
 import { experience } from "@/data/events";
-import { getEditions, getNextEvent, getOutreach, getRegionCounts } from "@/lib/content";
+import { watchIsOpen, getChurches, getEditions, getNextEvent, getOutreach, getPlaylist, getRegionCounts } from "@/lib/content";
 import { GhanaMap } from "@/components/GhanaMap";
 import { site } from "@/data/site";
 
@@ -28,8 +28,9 @@ const fmt = (iso: string) =>
   }).format(new Date(iso));
 
 export default async function EventsPage() {
-  const [ev, editions, activities] = await Promise.all([getNextEvent(), getEditions(), getOutreach()]);
-  const regionCounts = ev ? await getRegionCounts(ev.slug) : {};
+  const [ev, editions, activities, playlist] = await Promise.all([getNextEvent(), getEditions(), getOutreach(), getPlaylist()]);
+  const [regionCounts, churches] = ev ? await Promise.all([getRegionCounts(ev.slug), getChurches(ev.slug)]) : [{}, { total: 0, named: [] }];
+  const watchOpen = watchIsOpen(ev);
   const coming = Object.values(regionCounts).reduce((a, b) => a + b, 0);
   const last = editions[0];
   const worship = editions.map((e) => ({
@@ -217,13 +218,50 @@ export default async function EventsPage() {
         </section>
       )}
 
-      {ev && coming >= 10 && (
+      {ev && (coming >= 10 || churches.total >= 5 || watchOpen) && (
         <section id="whos-coming" className="scroll-mt-24 border-t border-slate-100 bg-mist py-16 sm:py-20">
           <div className="container-x">
-            <SectionHeading eyebrow="Who's coming" title="Worshippers from across Ghana" intro="Where the people who've registered are travelling from. Add your dot: register above." />
-            <div className="mt-10">
-              <GhanaMap counts={regionCounts} />
-            </div>
+            {coming >= 10 && (
+              <>
+                <SectionHeading eyebrow="Who's coming" title="Worshippers from across Ghana" intro="Where the people who've registered are travelling from. Add your dot: register above." />
+                <div className="mt-10">
+                  <GhanaMap counts={regionCounts} />
+                </div>
+              </>
+            )}
+            {churches.total >= 5 && (
+              <div className={coming >= 10 ? "mt-16" : ""}>
+                <SectionHeading
+                  eyebrow="Churches in the house"
+                  title={`${churches.total} churches, one altar`}
+                  intro="People from all these churches have registered so far. Every denomination, one name lifted high."
+                />
+                {churches.named.length > 0 && (
+                  <ul className="mt-8 flex flex-wrap gap-2">
+                    {churches.named.map((c) => (
+                      <li key={c.name} className="rounded-full border border-slate-200 bg-white px-4 py-1.5 text-sm font-semibold text-navy-950">
+                        {c.name}
+                      </li>
+                    ))}
+                    {churches.total > churches.named.length && (
+                      <li className="rounded-full bg-royal-700 px-4 py-1.5 text-sm font-semibold text-white">
+                        + {churches.total - churches.named.length} more
+                      </li>
+                    )}
+                  </ul>
+                )}
+              </div>
+            )}
+            {watchOpen && (
+              <div className={`${coming >= 10 || churches.total >= 5 ? "mt-16" : ""} smoke flex flex-col items-start justify-between gap-6 rounded-3xl p-8 text-white sm:flex-row sm:items-center`}>
+                <div>
+                  <p className="eyebrow">Prayer watch</p>
+                  <p className="mt-2 text-2xl font-extrabold text-white">Cover the night in prayer before it starts</p>
+                  <p className="mt-2 text-white/80">Take a half-hour in the 24 hours before the convocation and pray from wherever you are.</p>
+                </div>
+                <Link href="/prayer#watch" className="btn-gold shrink-0">Pick a time to pray</Link>
+              </div>
+            )}
           </div>
         </section>
       )}
@@ -382,6 +420,37 @@ export default async function EventsPage() {
           </div>
         </section>
       ))}
+
+      {(playlist.youtubeList || playlist.spotify) && (
+        <section id="playlist" className="scroll-mt-24 py-16 sm:py-24">
+          <div className="container-x">
+            <SectionHeading eyebrow="Worship playlist" title={playlist.title || "Keep the altar burning all week"} intro="Songs from our convocations, to worship with at home, on the road or at work." />
+            <div className="mt-8 grid gap-6 lg:grid-cols-2">
+              {playlist.youtubeList && (
+                <div className="aspect-video overflow-hidden rounded-2xl bg-navy-950 shadow-xl">
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/videoseries?list=${playlist.youtubeList}`}
+                    title="TWC worship playlist on YouTube"
+                    loading="lazy"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="size-full"
+                  />
+                </div>
+              )}
+              {playlist.spotify && (
+                <iframe
+                  src={playlist.spotify}
+                  title="TWC worship playlist on Spotify"
+                  loading="lazy"
+                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                  className="h-[352px] w-full rounded-2xl lg:h-full lg:min-h-[352px]"
+                />
+              )}
+            </div>
+          </div>
+        </section>
+      )}
 
       <section className="bg-mist py-14">
         <div className="container-x flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">

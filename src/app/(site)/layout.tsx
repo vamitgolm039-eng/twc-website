@@ -5,7 +5,7 @@ import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Header } from "@/components/Header";
 import { site } from "@/data/site";
-import { getActiveAnnouncement, getWatch } from "@/lib/content";
+import { endedWithin, getActiveAnnouncement, getLastEvent, getWatch } from "@/lib/content";
 
 // Tells search engines who we are (name, logo, contact, social profiles).
 const orgJsonLd = {
@@ -32,7 +32,8 @@ const orgJsonLd = {
 export const revalidate = 600;
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [announcement, watch] = await Promise.all([getActiveAnnouncement(), getWatch()]);
+  const [announcement, watch, last] = await Promise.all([getActiveAnnouncement(), getWatch(), getLastEvent()]);
+  const showFeedback = endedWithin(last, 14);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
@@ -66,7 +67,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main id="main" className="flex-1">
         {children}
       </main>
-      <Footer />
+      <Footer showFeedback={showFeedback} />
       <BackToTop />
       <WhatsAppButton />
       {/* Anonymous visitor counts (no cookies). Turn on in Vercel: Project > Analytics > Enable. */}

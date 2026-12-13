@@ -45,10 +45,10 @@ export default async function RegistrationsAdmin({ searchParams }: { searchParam
             <h2 className="text-lg font-extrabold">Reminder emails</h2>
             {ready ? (
               <p className="mt-1 text-sm text-slate-600">
-                Sent automatically at 7 AM: a one-week reminder and a see-you-tomorrow reminder (the day before), once the event has a date.
+                Sent automatically at 7 AM: a one-week reminder, a see-you-tomorrow reminder (the day before), and a thank-you email the morning after, asking for feedback and testimonies.
                 {live.length > 0 && (
                   <>
-                    {" "}Of the {live.length} confirmed below, <strong>{live.filter((r) => r.reminded_week_at).length}</strong> got the one-week reminder and <strong>{live.filter((r) => r.reminded_day_at).length}</strong> got the day-before one.
+                    {" "}Of the {live.length} confirmed below, <strong>{live.filter((r) => r.reminded_week_at).length}</strong> got the one-week reminder, <strong>{live.filter((r) => r.reminded_day_at).length}</strong> the day-before one{"thanked_at" in live[0] && <> and <strong>{live.filter((r) => r.thanked_at).length}</strong> the thank-you</>}.
                   </>
                 )}
               </p>

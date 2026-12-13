@@ -18,7 +18,7 @@ const shots = [
 const words = ["One night.", "Many churches.", "One altar."];
 
 // Runs before the page paints, so people who have already seen the intro never see it flash.
-const preCheck = `try{if(sessionStorage.getItem("${KEY}")){var s=document.createElement("style");s.textContent="#twc-intro{display:none!important}";document.head.appendChild(s)}}catch(e){}`;
+const preCheck = `try{if(localStorage.getItem("${KEY}")){var s=document.createElement("style");s.textContent="#twc-intro{display:none!important}";document.head.appendChild(s)}}catch(e){}`;
 
 export function Intro() {
   const [state, setState] = useState<"playing" | "leaving" | "gone">("playing");
@@ -43,7 +43,7 @@ export function Intro() {
 
   function close() {
     try {
-      sessionStorage.setItem(KEY, "1");
+      localStorage.setItem(KEY, "1");
     } catch {}
     document.documentElement.style.overflow = "";
     setState("leaving");

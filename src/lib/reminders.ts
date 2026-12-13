@@ -43,7 +43,8 @@ export function reminderEmail(kind: ReminderKind, ev: EventItem, name: string, n
   const tips =
     kind === "day"
       ? `<p><strong>For the night:</strong> it runs till dawn, so bring a bottle of water, a light jacket, your Bible and a notebook. Come early to get a good seat.</p>`
-      : `<p>Who will you bring? <a href="${site.url}/invite">Make an invitation card</a> and share it on your status.</p>`;
+      : `<p>Who will you bring? <a href="${site.url}/invite">Make an invitation card</a> and share it on your status.</p>
+         <p><strong>Pray with us before the night:</strong> take a half-hour on the <a href="${site.url}/prayer#watch">prayer watch</a>, so the convocation is covered in prayer for the 24 hours before it starts.</p>`;
 
   const html = layout(
     heading,
@@ -52,6 +53,24 @@ export function reminderEmail(kind: ReminderKind, ev: EventItem, name: string, n
      ${tips}
      ${kind === "week" ? `<p><a href="${escapeHtml(googleCalendarUrl(ev))}">Add to Google Calendar</a> · <a href="${site.url}/next-convocation.ics">iPhone / Outlook</a></p>` : ""}
      <p>Questions? Reply to this email or chat with us on WhatsApp: <a href="https://wa.me/${site.whatsapp}">053 885 0032</a>.</p>
+     <p>In His presence,<br>The Worship Convocation team</p>
+     <p style="font-size:12px;color:#64748b">You're getting this because you registered for ${escapeHtml(ev.title)} on our website.</p>`,
+  );
+  return { subject, html };
+}
+
+/** The morning after: thank you, photos, feedback and testimonies. */
+export function thankYouEmail(ev: EventItem, name: string) {
+  const first = escapeHtml(name.trim().split(/\s+/)[0] || "friend");
+  const subject = `Thank you for coming to ${ev.title}`;
+  const html = layout(
+    "Thank you for coming!",
+    `<p>Hi ${first},</p>
+     <p>Thank you for worshipping with us at <strong>${escapeHtml(ev.title)}</strong>. We pray that what God started in you last night keeps burning.</p>
+     <p><strong>Two minutes to help us:</strong> <a href="${site.url}/feedback">tell us how the night was</a>. We read every answer.</p>
+     <p><strong>Did God do something for you?</strong> <a href="${site.url}/testimonies#share">Share your testimony</a> and encourage someone else.</p>
+     <p><strong>Got a photo from the night?</strong> Put a TWC frame on it with our <a href="${site.url}/invite#frame">“I was there” photo frame</a> and post it on your status. Photos and videos from the night will be on our <a href="${site.url}/gallery">gallery</a> soon.</p>
+     <p>Keep the fire burning until the next one: <a href="${site.url}/prayer">pray with others on the Prayer Wall</a>.</p>
      <p>In His presence,<br>The Worship Convocation team</p>
      <p style="font-size:12px;color:#64748b">You're getting this because you registered for ${escapeHtml(ev.title)} on our website.</p>`,
   );

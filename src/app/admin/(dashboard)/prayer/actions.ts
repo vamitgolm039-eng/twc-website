@@ -23,3 +23,11 @@ export async function deletePrayer(fd: FormData) {
   refreshSite();
   revalidatePath("/admin/prayer");
 }
+
+export async function removeWatch(fd: FormData) {
+  const staff = await staffForAction();
+  if ("error" in staff) redirect("/admin/login");
+  await staff.supabase.from("prayer_watch").delete().eq("id", String(fd.get("id")));
+  refreshSite();
+  revalidatePath("/admin/prayer");
+}

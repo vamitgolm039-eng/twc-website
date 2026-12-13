@@ -56,7 +56,7 @@ export const ghanaToIso = (local: string) => (local ? new Date(`${local}:00Z`).t
 export const isoToGhanaInput = (iso: string | null | undefined) => (iso ? new Date(iso).toISOString().slice(0, 16) : "");
 
 /** Image fields hold either an uploaded Supabase URL or a site path such as /images/... */
-export const safeImage = (s: string) => (s === "" || s.startsWith("/") || s.startsWith("https://") ? s : "");
+export const safeImage = (s: string) => (s === "" || (s.startsWith("/") && !s.startsWith("//")) || s.startsWith("https://") ? s : "");
 
 /** Links in announcements: site paths or https links only. */
 export const safeLink = (s: string) => (s === "" || (s.startsWith("/") && !s.startsWith("//")) || s.startsWith("https://") ? s : null);
