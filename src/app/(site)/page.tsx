@@ -7,6 +7,7 @@ import { SectionHeading } from "@/components/PageHero";
 import { ordinal } from "@/data/editions";
 import { getEditions, getGallery, getImpact, getNextEvent, getOutreach, getOutreachGoal, getPlaylist, getPrayers, getTestimonies, getWatch } from "@/lib/content";
 import { ImpactBand } from "@/components/ImpactBand";
+import { QuickActions } from "@/components/QuickActions";
 import { PrayerWall } from "@/components/PrayerWall";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { Intro } from "@/components/Intro";
@@ -117,6 +118,8 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <QuickActions hasEvent={!!next} />
 
       {/* CONVICTION */}
       <section className="py-16 sm:py-24">
