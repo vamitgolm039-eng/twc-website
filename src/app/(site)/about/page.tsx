@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { PageHero, SectionHeading } from "@/components/PageHero";
-import { conviction, initiatives } from "@/data/site";
-import { getFounder, getTeam } from "@/lib/content";
+import { SectionHeading } from "@/components/PageHero";
+import { ordinal } from "@/data/editions";
+import { conviction } from "@/data/site";
+import { getEditions, getFounder, getTeam } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Our story",
   description:
-    "Our vision, mission and beliefs: The Worship Convocation is an interdenominational ministry of young people hosting revivals of worship and prayer in Accra, Ghana, since 2023.",
+    "How The Worship Convocation began, every convocation since 2023, what we believe and the team behind it: an interdenominational ministry of young people in Accra, Ghana.",
   alternates: { canonical: "/about" },
 };
 
@@ -33,69 +34,120 @@ function TeamIcon({ name }: { name: string }) {
   );
 }
 
+// The venue's name without the address or GPS details.
+const venueName = (v: string) => v.split(/[(,–]/)[0].trim();
+
 export default async function AboutPage() {
-  const [founder, team] = await Promise.all([getFounder(), getTeam()]);
+  const [founder, team, editions] = await Promise.all([getFounder(), getTeam(), getEditions()]);
   const teamHasHeads = team.some((t) => t.head);
+  const story = [...editions].sort((a, b) => a.year - b.year);
   return (
     <>
-      <PageHero
-        eyebrow="Our story"
-        title="A convocation of worshippers"
-        intro="An interdenominational team of young people with one vision: periodic revivals in word and worship, and love in action for the less privileged."
-        image="/images/gallery/journey/stage-lights-wide.jpg"
-      />
-
-      <section className="py-16 sm:py-24">
-        <div className="container-x grid gap-12 lg:grid-cols-[1.1fr_0.9fr]">
-          <div className="space-y-5 text-lg leading-relaxed text-slate-700">
-            <SectionHeading eyebrow="Who we are" title="The Worship Convocation" />
-            {conviction.about.map((p) => (
-              <p key={p}>{p}</p>
-            ))}
-          </div>
-          <Image src="/images/gallery/2025/altar-call-black-and-white.jpg" alt="Worshippers at the altar call" width={481} height={316} sizes="(min-width:1024px) 40vw, 100vw" className="w-full rounded-2xl object-cover" />
+      {/* HERO */}
+      <section className="relative isolate flex min-h-[70svh] items-center overflow-hidden bg-navy-950 text-white">
+        <Image src="/images/gallery/journey/stage-lights-wide.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover opacity-70 grayscale" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/30 via-navy-950/50 to-navy-950/90" />
+        <div className="container-x w-full py-20 text-center">
+          <h1 className="headline text-6xl text-white sm:text-8xl lg:text-9xl">
+            Our <span className="accent text-sky-300">story</span>
+          </h1>
+          <p className="mx-auto mt-8 max-w-2xl text-lg text-white/85 sm:text-xl">
+            An interdenominational team of young people with one vision: revival in word and worship, and love in action for the less privileged.
+          </p>
         </div>
       </section>
 
-      <section className="smoke py-16 text-white sm:py-24">
-        <div className="container-x">
-          <p className="eyebrow">Our conviction</p>
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
-            {[
-              { title: "Vision", ...conviction.vision },
-              { title: "Mission", ...conviction.mission },
-            ].map((c) => (
-              <article key={c.title} className="rounded-3xl border border-white/10 bg-white/5 p-8">
-                <h2 className="text-3xl font-black text-white">{c.title}</h2>
-                <p className="mt-4 text-lg leading-relaxed text-white/85">{c.text}</p>
-                {c.ref && <p className="mt-4 font-display font-bold text-sky-300">{c.ref}</p>}
-              </article>
-            ))}
-          </div>
-
-          <h2 className="mt-16 text-3xl font-black text-white">What we believe the convocation is for</h2>
-          <ul className="mt-6 grid gap-4 md:grid-cols-2">
-            {conviction.beliefs.map((b) => (
-              <li key={b.ref} className="rounded-2xl bg-white/5 p-6">
-                <p className="text-white/85">{b.text}</p>
-                <p className="mt-2 text-sm font-bold text-gold-400">{b.ref}</p>
-              </li>
-            ))}
-          </ul>
+      {/* WHO WE ARE */}
+      <section className="py-20 text-center sm:py-28">
+        <div className="container-x mx-auto max-w-4xl">
+          <p className="eyebrow">Who we are</p>
+          <p className="headline mt-6 text-2xl text-navy-950 sm:text-4xl">{conviction.about[0]}</p>
         </div>
       </section>
 
-      <section className="py-16 sm:py-24">
+      {/* THE STORY: one step per convocation */}
+      <section className="bg-mist py-20 sm:py-28">
         <div className="container-x">
-          <SectionHeading eyebrow="Our objectives" title="What we are pursuing" />
-          <ol className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {conviction.objectives.map((o, i) => (
-              <li key={o} className="flex gap-4 rounded-2xl bg-mist p-5">
-                <span className="font-display text-2xl font-black text-sky-400">{String(i + 1).padStart(2, "0")}</span>
-                <span className="text-slate-700">{o}</span>
+          <div className="text-center">
+            <p className="eyebrow">The story</p>
+            <h2 className="headline mt-4 text-4xl text-navy-950 sm:text-6xl">
+              {story.length} nights, <span className="accent text-royal-600">one</span> conviction.
+            </h2>
+          </div>
+          <ol className="mt-16 space-y-16 sm:space-y-24">
+            {story.map((e, i) => (
+              <li key={e.year} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+                <Image
+                  src={e.flyer}
+                  alt={`${e.theme} flyer`}
+                  width={1200}
+                  height={2133}
+                  sizes="(min-width:1024px) 40vw, 90vw"
+                  className={`mx-auto aspect-[4/5] w-full max-w-md rounded-3xl object-cover object-top shadow-xl ${i % 2 ? "lg:order-2" : ""}`}
+                />
+                <div className={i % 2 ? "lg:order-1" : ""}>
+                  <p className="font-display text-sm font-bold tracking-[0.2em] text-royal-600 uppercase">
+                    {String(i + 1).padStart(2, "0")} · {e.year} · {ordinal(e.number)} convocation
+                  </p>
+                  <h3 className="mt-3 text-4xl text-navy-950 sm:text-5xl">
+                    <span className="accent">{e.theme}</span>
+                  </h3>
+                  <p className="mt-2 font-display font-bold text-sky-500">
+                    {e.scripture}
+                    {e.tagline ? ` · ${e.tagline}` : ""}
+                  </p>
+                  <p className="mt-5 text-lg leading-relaxed text-slate-700">{e.summary}</p>
+                  <p className="mt-3 text-sm text-slate-500">{venueName(e.venue)}</p>
+                  <Link href={`/editions/${e.year}`} className="btn-ghost mt-6">
+                    Relive {e.theme}
+                  </Link>
+                </div>
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      {/* WHY TWC EXISTS */}
+      <section className="bg-royal-700 py-20 text-center text-white sm:py-28">
+        <div className="container-x mx-auto max-w-4xl">
+          <p className="eyebrow text-sky-200">Why TWC exists</p>
+          <p className="headline mt-6 text-3xl text-white sm:text-5xl">“{conviction.vision.text}”</p>
+          <p className="mt-6 font-display font-bold text-gold-400">{conviction.vision.ref}</p>
+        </div>
+      </section>
+
+      {/* WHAT WE BELIEVE */}
+      <section className="relative -mt-12 rounded-t-[50%_4rem] bg-navy-950 py-20 text-white sm:-mt-16 sm:rounded-t-[50%_6rem] sm:py-28">
+        <div className="container-x mx-auto max-w-4xl">
+          <p className="eyebrow text-center text-sky-300">What we believe</p>
+          <h2 className="headline mt-4 text-center text-4xl text-white sm:text-6xl">
+            What the convocation is <span className="accent text-sky-300">for.</span>
+          </h2>
+          <ol className="mt-14 space-y-10">
+            {conviction.beliefs.map((b, i) => (
+              <li key={b.ref} className="grid grid-cols-[auto_1fr] gap-6 border-t border-white/10 pt-8">
+                <span className="accent text-5xl leading-none text-gold-400 sm:text-6xl">{i + 1}</span>
+                <div>
+                  <p className="text-lg leading-relaxed text-white/90 sm:text-xl">{b.text}</p>
+                  <p className="mt-2 text-sm font-bold text-sky-300">{b.ref}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <details className="group mt-14 rounded-2xl bg-white/5 p-6">
+            <summary className="cursor-pointer list-none font-display font-bold text-white">
+              Our {conviction.objectives.length} objectives <span className="text-sky-300 group-open:hidden">(show)</span>
+            </summary>
+            <ol className="mt-5 grid gap-3 text-white/85 sm:grid-cols-2">
+              {conviction.objectives.map((o, i) => (
+                <li key={o} className="flex gap-3">
+                  <span className="font-bold text-gold-400">{i + 1}.</span>
+                  {o}
+                </li>
+              ))}
+            </ol>
+          </details>
         </div>
       </section>
 
@@ -153,26 +205,23 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="smoke py-16 text-white sm:py-24">
-        <div className="container-x grid gap-10 lg:grid-cols-2 lg:items-center">
-          <div>
-            <p className="eyebrow">Social responsibility · James 1:27</p>
-            <h2 className="mt-3 text-3xl font-black text-white sm:text-4xl">Worship that reaches the community</h2>
-            <ul className="mt-6 space-y-2 text-white/85">
-              {initiatives.map((i) => (
-                <li key={i} className="flex gap-3">
-                  <span className="mt-2 size-2 shrink-0 rounded-full bg-gold-500" aria-hidden="true" />
-                  {i}
-                </li>
-              ))}
-            </ul>
-            <Link href="/give" className="btn-gold mt-8">Support our outreach</Link>
+      {/* CLOSING */}
+      <section className="relative isolate overflow-hidden bg-navy-950 py-24 text-center text-white sm:py-32">
+        <Image src="/images/hero/worship-crowd.jpg" alt="" fill sizes="100vw" className="-z-20 object-cover opacity-50 grayscale" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/40 to-navy-950/85" />
+        <div className="container-x">
+          <p className="headline mx-auto max-w-4xl text-4xl text-white sm:text-6xl">
+            <span className="accent">Come</span> and worship. <span className="accent">Serve</span> with us. <span className="accent text-sky-300">Give</span> to the work.
+          </p>
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <Link href="/events" className="btn-primary">Next convocation</Link>
+            <Link href="/volunteer" className="btn-outline">Volunteer</Link>
+            <Link href="/give" className="btn-gold">Give</Link>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Image src="/images/gallery/outreach/potters-village-group.jpg" alt="TWC team with the children of The Potter's Village" width={390} height={257} className="col-span-2 w-full rounded-2xl" />
-            <Image src="/images/gallery/outreach/children-with-gifts.jpg" alt="Children receiving gifts" width={386} height={257} className="w-full rounded-2xl" />
-            <Image src="/images/gallery/outreach/presenting-donations.jpg" alt="Presenting donations" width={387} height={258} className="w-full rounded-2xl" />
-          </div>
+          <p className="mt-8 text-white/70">
+            Our worship reaches beyond the night, too.{" "}
+            <Link href="/outreach" className="font-semibold text-white underline underline-offset-4">See our outreach</Link>
+          </p>
         </div>
       </section>
     </>
