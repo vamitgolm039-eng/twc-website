@@ -1,5 +1,6 @@
 import { QuickAction } from "@/components/admin/ActionForm";
 import { AdminHeader, Badge, Card } from "@/components/admin/ui";
+import { GhanaMap } from "@/components/GhanaMap";
 import { fmtDateTime } from "@/lib/admin";
 import { requireStaff } from "@/lib/auth";
 import { queryRegistrations, statusLabel, type Registration } from "@/lib/registrations";
@@ -20,6 +21,9 @@ export default async function RegistrationsAdmin({ searchParams }: { searchParam
   ]);
   const events = (evs ?? []) as { slug: string; title: string }[];
   const rows = (data ?? []) as Registration[];
+  const regionCounts = rows.some((r) => r.region)
+    ? rows.filter((r) => r.region && r.status !== "cancelled").reduce<Record<string, number>>((c, r) => ({ ...c, [r.region!]: (c[r.region!] ?? 0) + 1 }), {})
+    : null;
   const titleOf = (slug: string) => events.find((e) => e.slug === slug)?.title ?? slug;
 
   const params = new URLSearchParams(Object.entries(f).filter(([, v]) => v) as [string, string][]);
@@ -32,6 +36,14 @@ export default async function RegistrationsAdmin({ searchParams }: { searchParam
         intro={`${count ?? 0} registration${count === 1 ? "" : "s"}${f.event ? ` for ${titleOf(f.event)}` : ""}${f.q || f.status ? " matching your filters" : ""}.`}
         actions={<a href={`/admin/registrations/export${params.size ? `?${params}` : ""}`} className="btn-primary">Download CSV</a>}
       />
+
+      {regionCounts && (
+        <Card className="mb-6">
+          <h2 className="mb-4 text-xl font-extrabold">Where they&apos;re coming from</h2>
+          <GhanaMap counts={regionCounts} />
+          <p className="mt-4 text-xs text-slate-500">From the registrations listed below. Visitors see this map (totals only, no names) on the Events page.</p>
+        </Card>
+      )}
 
       <Card className="mb-6 p-5!">
         <form className="grid gap-3 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end">

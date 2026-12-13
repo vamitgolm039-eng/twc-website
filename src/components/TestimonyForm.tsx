@@ -40,6 +40,11 @@ export function TestimonyForm({ years }: { years: number[] }) {
         <label htmlFor="t-body" className="label">Your testimony *</label>
         <textarea id="t-body" name="body" required minLength={20} maxLength={3000} rows={7} className="field resize-y" placeholder="What did God do for you?" />
       </div>
+      <div className="sm:col-span-2">
+        <label htmlFor="t-video" className="label">Video testimony <span className="font-normal text-slate-500">(optional)</span></label>
+        <input id="t-video" name="video" type="url" maxLength={300} placeholder="Link to your video on YouTube, Instagram, TikTok or Google Drive" className="field" />
+        <p className="mt-1.5 text-xs text-slate-500">Recorded a short video? Post it (or upload it to Google Drive and share the link) and paste the link here.</p>
+      </div>
       <label className="flex items-start gap-3 sm:col-span-2">
         <input type="checkbox" name="consent" required className="mt-1 size-4 accent-royal-600" />
         <span className="text-sm text-slate-600">I agree that The Worship Convocation may share my testimony and first name on its website and social media.</span>

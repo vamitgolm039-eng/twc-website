@@ -5,7 +5,9 @@ import { Countdown } from "@/components/Countdown";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { SectionHeading } from "@/components/PageHero";
 import { ordinal } from "@/data/editions";
-import { getEditions, getGallery, getNextEvent, getOutreachGoal, getTestimonies, getWatch } from "@/lib/content";
+import { getEditions, getGallery, getImpact, getNextEvent, getOutreach, getOutreachGoal, getPlaylist, getPrayers, getTestimonies, getWatch } from "@/lib/content";
+import { ImpactBand } from "@/components/ImpactBand";
+import { PrayerWall } from "@/components/PrayerWall";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { Intro } from "@/components/Intro";
 import { GoalTracker } from "@/components/GoalTracker";
@@ -18,7 +20,19 @@ const fmtDate = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" }).format(new Date(iso));
 
 export default async function Home() {
-  const [next, editions, watch, gallery, allTestimonies, goal] = await Promise.all([getNextEvent(), getEditions(), getWatch(), getGallery(), getTestimonies(), getOutreachGoal()]);
+  const [next, editions, watch, gallery, allTestimonies, goal, impact, outreach, prayers, playlist] = await Promise.all([
+    getNextEvent(),
+    getEditions(),
+    getWatch(),
+    getGallery(),
+    getTestimonies(),
+    getOutreachGoal(),
+    getImpact(),
+    getOutreach(),
+    getPrayers(),
+    getPlaylist(),
+  ]);
+  const prayed = prayers.reduce((n, p) => n + p.prayed_count, 0);
   const latest = editions[0];
   // Photos ticked "Show on Home" in the admin; otherwise a selection from the latest years.
   const featured = gallery.filter((g) => g.featured && g.type === "image");
@@ -28,7 +42,31 @@ export default async function Home() {
 
   return (
     <>
-      <Intro />
+      {!watch.live && <Intro />}
+      {/* LIVE NOW (Admin > Site content > "We're live") */}
+      {watch.live && watch.youtubeId && (
+        <section id="live" className="bg-ink py-8 text-white sm:py-12">
+          <div className="container-x">
+            <p className="flex items-center gap-2 font-display text-sm font-black tracking-widest text-red-400 uppercase">
+              <span className="size-2.5 animate-pulse rounded-full bg-red-500" aria-hidden="true" /> Live now
+            </p>
+            <h2 className="mt-2 text-3xl font-black text-white sm:text-4xl">{watch.title || "Join us live"}</h2>
+            <div className="mt-6 aspect-video overflow-hidden rounded-2xl bg-black shadow-2xl">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${watch.youtubeId}?autoplay=1&mute=1`}
+                title={watch.title || "The Worship Convocation live"}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="size-full"
+              />
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/prayer#ask" className="btn-primary">Send a prayer request</Link>
+              <Link href="/give" className="btn-gold">Give</Link>
+            </div>
+          </div>
+        </section>
+      )}
       {/* HERO */}
       <section className="smoke relative isolate overflow-hidden">
         <Image src="/images/hero/worship-crowd.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover object-bottom opacity-40" />
@@ -93,7 +131,7 @@ export default async function Home() {
             <dl className="mt-8 grid grid-cols-3 gap-4 text-center">
               {[
                 [String(editions.length), "Convocations"],
-                ["2,000+", "Worshippers"],
+                [impact.worshippers || "–", "Worshippers"],
                 [String(site.founded), "Founded"],
               ].map(([n, l]) => (
                 <div key={l} className="rounded-2xl bg-mist px-1.5 py-4 sm:p-4">
@@ -157,6 +195,8 @@ export default async function Home() {
         </div>
       </section>
 
+      <ImpactBand impact={impact} convocations={editions.length} outreaches={outreach.length} prayers={prayed} />
+
       {/* OUTREACH */}
       <section className="smoke py-16 text-white sm:py-24">
         <div className="container-x grid gap-10 lg:grid-cols-2 lg:items-center">
@@ -211,6 +251,34 @@ export default async function Home() {
           <div className="mt-10">
             <GalleryGrid items={shorts} layout="strip" />
           </div>
+          {(playlist.youtubeList || playlist.spotify) && (
+            <div className="mt-14">
+              <SectionHeading eyebrow="Worship playlist" title={playlist.title || "Keep the altar burning all week"} intro="Songs from our convocations, to worship with at home, on the road or at work." />
+              <div className="mt-8 grid gap-6 lg:grid-cols-2">
+                {playlist.youtubeList && (
+                  <div className="aspect-video overflow-hidden rounded-2xl bg-navy-950 shadow-xl">
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/videoseries?list=${playlist.youtubeList}`}
+                      title="TWC worship playlist on YouTube"
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                      className="size-full"
+                    />
+                  </div>
+                )}
+                {playlist.spotify && (
+                  <iframe
+                    src={playlist.spotify}
+                    title="TWC worship playlist on Spotify"
+                    loading="lazy"
+                    allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                    className="h-[352px] w-full rounded-2xl lg:h-full lg:min-h-[352px]"
+                  />
+                )}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -235,6 +303,24 @@ export default async function Home() {
           </div>
         </section>
       )}
+
+      {/* PRAYER WALL */}
+      <section className="bg-mist py-16 sm:py-24">
+        <div className="container-x">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <SectionHeading eyebrow="Prayer Wall" title="Pray with someone today" intro="Share what you're trusting God for, and stand with others in prayer." />
+            <Link href="/prayer#ask" className="btn-primary">Share a prayer request</Link>
+          </div>
+          <div className="mt-10">
+            <PrayerWall prayers={prayers} limit={3} />
+          </div>
+          {prayers.length > 3 && (
+            <div className="mt-4 text-center">
+              <Link href="/prayer#wall" className="btn-ghost">See the whole wall</Link>
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* PARTNERS */}
       <section className="border-y border-slate-100 py-14">

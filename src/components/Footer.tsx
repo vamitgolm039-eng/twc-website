@@ -14,6 +14,7 @@ const cols = [
       { href: "/gallery", label: "Gallery" },
       { href: "/outreach", label: "Outreach" },
       { href: "/testimonies", label: "Testimonies" },
+      { href: "/prayer", label: "Prayer Wall" },
     ],
   },
   {
@@ -21,8 +22,11 @@ const cols = [
     links: [
       { href: "/events#register", label: "Register" },
       { href: "/invite", label: "Invite a friend" },
+      { href: "/frame", label: "Photo frame" },
+      { href: "/prayer#ask", label: "Request prayer" },
       { href: "/volunteer", label: "Volunteer" },
       { href: "/partners", label: "Partner with us" },
+      { href: "/partner-pack", label: "Partnership pack" },
       { href: "/testimonies#share", label: "Share a testimony" },
       { href: "/give", label: "Give" },
       { href: "/contact", label: "Contact us" },

@@ -16,13 +16,14 @@ export async function GET(request: Request) {
     r.email,
     r.phone,
     r.church,
+    r.region ?? "",
     r.source,
     r.newsletter_consent ? "Yes" : "No",
     statusLabel[r.status],
     r.event_slug,
     new Date(r.created_at).toISOString().replace("T", " ").slice(0, 16),
   ]);
-  const csv = toCsv(["Name", "Email", "Phone", "Church", "Heard via", "Wants updates", "Status", "Event", "Registered (GMT)"], rows);
+  const csv = toCsv(["Name", "Email", "Phone", "Church", "Region", "Heard via", "Wants updates", "Status", "Event", "Registered (GMT)"], rows);
   await logActivity(staff, "downloaded", "Registrations", `${rows.length} registration${rows.length === 1 ? "" : "s"}${f.event ? ` for ${f.event}` : ""}`);
   const date = new Date().toISOString().slice(0, 10);
   return csvResponse(csv, `twc-registrations${f.event ? `-${f.event}` : ""}-${date}.csv`);

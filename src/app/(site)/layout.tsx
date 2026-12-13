@@ -1,7 +1,7 @@
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { site } from "@/data/site";
-import { getActiveAnnouncement } from "@/lib/content";
+import { getActiveAnnouncement, getWatch } from "@/lib/content";
 
 // Tells search engines who we are (name, logo, contact, social profiles).
 const orgJsonLd = {
@@ -28,13 +28,19 @@ const orgJsonLd = {
 export const revalidate = 600;
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const announcement = await getActiveAnnouncement();
+  const [announcement, watch] = await Promise.all([getActiveAnnouncement(), getWatch()]);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }} />
       <a href="#main" className="sr-only z-50 rounded bg-white px-4 py-2 text-navy-950 focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to content
       </a>
+      {watch.live && watch.youtubeId && (
+        <a href="/#live" className="flex items-center justify-center gap-2 bg-red-600 px-4 py-2 text-center text-sm font-bold text-white hover:bg-red-700">
+          <span className="size-2 animate-pulse rounded-full bg-white" aria-hidden="true" />
+          We&apos;re live now: {watch.title || "join the convocation"} →
+        </a>
+      )}
       {announcement && (
         <div className="bg-gold-500 px-4 py-2 text-center text-sm font-semibold text-navy-950">
           {announcement.message}

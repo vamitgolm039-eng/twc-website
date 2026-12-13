@@ -7,7 +7,7 @@ import { deleteTestimony, editTestimony, setTestimony } from "./actions";
 
 export const metadata = { title: "Testimonies" };
 
-type Row = { id: string; created_at: string; name: string; email: string; edition_year: number | null; body: string; status: "pending" | "approved" | "rejected"; featured: boolean };
+type Row = { id: string; created_at: string; name: string; email: string; edition_year: number | null; body: string; status: "pending" | "approved" | "rejected"; featured: boolean; video_url?: string | null };
 
 const tabs = [
   { id: "pending", label: "Waiting for review" },
@@ -59,6 +59,11 @@ export default async function TestimoniesAdmin({ searchParams }: { searchParams:
                   <span>·</span>
                   <a href={`mailto:${t.email}`} className="text-royal-700 hover:underline">{t.email}</a>
                 </div>
+                {t.video_url && (
+                  <a href={t.video_url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm font-bold text-royal-700 hover:underline">
+                    ▶ Video: {t.video_url}
+                  </a>
+                )}
                 <details className="group mt-3">
                   <summary className="cursor-pointer list-none">
                     <p className="font-bold text-navy-950">{t.name}</p>

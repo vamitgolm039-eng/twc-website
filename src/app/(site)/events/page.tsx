@@ -6,7 +6,8 @@ import { PageHero, SectionHeading } from "@/components/PageHero";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { RegistrationForm } from "@/components/RegistrationForm";
 import { experience } from "@/data/events";
-import { getEditions, getNextEvent, getOutreach } from "@/lib/content";
+import { getEditions, getNextEvent, getOutreach, getRegionCounts } from "@/lib/content";
+import { GhanaMap } from "@/components/GhanaMap";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -27,6 +28,8 @@ const fmt = (iso: string) =>
 
 export default async function EventsPage() {
   const [ev, editions, activities] = await Promise.all([getNextEvent(), getEditions(), getOutreach()]);
+  const regionCounts = ev ? await getRegionCounts(ev.slug) : {};
+  const coming = Object.values(regionCounts).reduce((a, b) => a + b, 0);
   const last = editions[0];
   const worship = editions.map((e) => ({
     kind: "Worship convocation",
@@ -205,6 +208,17 @@ export default async function EventsPage() {
                   Registration is closed for this event.
                 </p>
               )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {ev && coming >= 10 && (
+        <section id="whos-coming" className="scroll-mt-24 border-t border-slate-100 bg-mist py-16 sm:py-20">
+          <div className="container-x">
+            <SectionHeading eyebrow="Who's coming" title="Worshippers from across Ghana" intro="Where the people who've registered are travelling from. Add your dot: register above." />
+            <div className="mt-10">
+              <GhanaMap counts={regionCounts} />
             </div>
           </div>
         </section>

@@ -4,6 +4,7 @@ import { editions as starterEditions, type Edition } from "@/data/editions";
 import { activities as starterActivities, events as starterEvents, type Activity, type EventItem } from "@/data/events";
 import { gallery as starterGallery, type GalleryItem } from "@/data/gallery";
 import { founder as starterFounder, outreachGoal as starterGoal, site, team as starterTeam, type OutreachGoal, type TeamUnit } from "@/data/site";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getSupabasePublic } from "@/lib/supabase/server";
 
 // Everything public pages read from the database goes through here.
@@ -179,7 +180,7 @@ export const getActiveAnnouncement = cache(async (): Promise<Announcement | null
 
 export type Founder = typeof starterFounder;
 export type TeamHead = { name: string; head: string; photo: string };
-export type Watch = { youtubeId: string; title: string };
+export type Watch = { youtubeId: string; title: string; live?: boolean };
 
 export const defaultWatch: Watch = { youtubeId: site.latestYoutubeId, title: "" };
 
@@ -298,21 +299,79 @@ const getAllGallery = cache(async (): Promise<GalleryItem[]> => {
 
 /* ---------- testimonies ---------- */
 
-export type Testimony = { id: string; created_at: string; name: string; edition_year: number | null; body: string; featured: boolean };
+export type Testimony = { id: string; created_at: string; name: string; edition_year: number | null; body: string; featured: boolean; video_url?: string | null };
 
 export const getTestimonies = cache(async (): Promise<Testimony[]> => {
   const db = getSupabasePublic();
   if (!db) return [];
   const { data, error } = await db
     .from("testimonies")
-    .select("id, created_at, name, edition_year, body, featured")
+    .select("id, created_at, name, edition_year, body, featured, video_url")
     .eq("status", "approved")
     .order("featured", { ascending: false })
     .order("created_at", { ascending: false })
-    .limit(200);
+    .limit(200)
+    .then(async (r) =>
+      // Before supabase/08_engagement.sql is run there is no video_url column: read without it.
+      r.error
+        ? await db
+            .from("testimonies")
+            .select("id, created_at, name, edition_year, body, featured")
+            .eq("status", "approved")
+            .order("featured", { ascending: false })
+            .order("created_at", { ascending: false })
+            .limit(200)
+        : r,
+    );
   if (error) {
     console.warn("[content] testimonies:", error.message);
     return [];
   }
   return data as Testimony[];
+});
+
+/* ---------- prayer wall ---------- */
+
+export type Prayer = { id: string; created_at: string; name: string; body: string; status: "approved" | "answered"; prayed_count: number };
+
+export const getPrayers = cache(async (): Promise<Prayer[]> => {
+  const db = getSupabasePublic();
+  if (!db) return [];
+  const { data, error } = await db
+    .from("prayer_requests")
+    .select("id, created_at, name, body, status, prayed_count")
+    .in("status", ["approved", "answered"])
+    .order("created_at", { ascending: false })
+    .limit(120);
+  if (error) return []; // table not created yet
+  return data as Prayer[];
+});
+
+/* ---------- impact numbers, playlist ---------- */
+
+export type Impact = { worshippers: string; volunteers: string; given: string };
+export const defaultImpact: Impact = { worshippers: "2,000+", volunteers: "", given: "" };
+
+export async function getImpact(): Promise<Impact> {
+  const v = (await getSettings()).impact as Partial<Impact> | undefined;
+  return { ...defaultImpact, ...v };
+}
+
+export type Playlist = { youtubeList: string; spotify: string; title: string };
+export async function getPlaylist(): Promise<Playlist> {
+  const v = (await getSettings()).playlist as Partial<Playlist> | undefined;
+  return { youtubeList: "", spotify: "", title: "", ...v };
+}
+
+/* ---------- who's coming ---------- */
+
+/** Registrations for an event counted by region. Only totals leave the server, never names. */
+export const getRegionCounts = cache(async (eventSlug: string): Promise<Record<string, number>> => {
+  const db = getSupabaseAdmin();
+  if (!db) return {};
+  const { data, error } = await db.from("registrations").select("region").eq("event_slug", eventSlug).neq("status", "cancelled").limit(20000);
+  if (error || !data) return {};
+  const counts: Record<string, number> = {};
+  for (const r of data as { region: string | null }[]) if (r.region) counts[r.region] = (counts[r.region] ?? 0) + 1;
+  return counts;
 });

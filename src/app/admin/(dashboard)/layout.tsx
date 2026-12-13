@@ -12,9 +12,10 @@ export const metadata: Metadata = { title: { default: "Dashboard", template: "%s
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { supabase, profile } = await requireStaff();
   await syncBrevoUnsubscribes(); // people who left using Gmail's own "Unsubscribe" button
-  const [unread, pending] = await Promise.all([
+  const [unread, pending, prayers] = await Promise.all([
     supabase.from("inbox").select("id", { count: "exact", head: true }).eq("read", false),
     supabase.from("testimonies").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    supabase.from("prayer_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
   ]);
   const withCount = (label: string, n: number | null) => (n ? `${label} (${n})` : label);
   const items = [
@@ -26,6 +27,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/admin/gallery", label: "Gallery" },
     { href: "/admin/outreach", label: "Outreach" },
     { href: "/admin/testimonies", label: withCount("Testimonies", pending.count) },
+    { href: "/admin/prayer", label: withCount("Prayer wall", prayers.count) },
     { href: "/admin/announcements", label: "Announcements" },
     { href: "/admin/newsletter", label: "Newsletter" },
     { href: "/admin/content", label: "Site content" },

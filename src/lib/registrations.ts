@@ -10,6 +10,7 @@ export type Registration = {
   phone: string;
   church: string | null;
   source: string | null;
+  region?: string | null;
   newsletter_consent: boolean;
   status: "pending_payment" | "confirmed" | "cancelled";
 };

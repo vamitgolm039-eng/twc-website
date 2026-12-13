@@ -38,6 +38,7 @@ export default async function PartnersPage() {
       >
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#enquire" className="btn-primary">Become a partner</a>
+          <Link href="/partner-pack" className="btn-outline">Partnership pack (PDF)</Link>
           <a href={`tel:${site.phoneIntl}`} className="btn-outline">Call {site.phoneDisplay}</a>
         </div>
       </PageHero>

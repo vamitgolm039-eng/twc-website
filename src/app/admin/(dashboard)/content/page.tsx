@@ -1,16 +1,16 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/admin/ActionForm";
 import { ImageUpload } from "@/components/admin/ImageUpload";
-import { AdminHeader, Card, Field } from "@/components/admin/ui";
+import { AdminHeader, Card, Check, Field } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/auth";
-import { getFounder, getTeam, getWatch } from "@/lib/content";
-import { saveFounder, saveTeam, saveWatch } from "./actions";
+import { getFounder, getImpact, getPlaylist, getTeam, getWatch } from "@/lib/content";
+import { saveFounder, saveImpact, savePlaylist, saveTeam, saveWatch } from "./actions";
 
 export const metadata = { title: "Site content" };
 
 export default async function ContentAdmin() {
   await requireStaff();
-  const [founder, team, watch] = await Promise.all([getFounder(), getTeam(), getWatch()]);
+  const [founder, team, watch, impact, playlist] = await Promise.all([getFounder(), getTeam(), getWatch(), getImpact(), getPlaylist()]);
 
   return (
     <>
@@ -28,6 +28,54 @@ export default async function ContentAdmin() {
             </Field>
             <Field label="Heading" htmlFor="title" hint="e.g. Watch the TWC'27 livestream">
               <input id="title" name="title" maxLength={100} defaultValue={watch.title} className="field" />
+            </Field>
+            <div className="sm:col-span-2">
+              <Check
+                name="live"
+                label="We're live now"
+                defaultChecked={!!watch.live}
+                hint="On convocation night: paste the livestream link above and tick this. Every page shows a red “Live now” bar and the homepage opens with the stream. Untick when the stream ends."
+              />
+            </div>
+          </ActionForm>
+        </Card>
+
+        <Card>
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-xl font-extrabold">Impact numbers on Home</h2>
+            <Link href="/" target="_blank" className="text-sm font-semibold text-royal-700 hover:underline">View ↗</Link>
+          </div>
+          <p className="mb-6 text-sm text-slate-600">
+            Convocations, outreaches and prayers are counted automatically. Fill in the rest; empty ones are hidden. Only use numbers you can stand behind.
+          </p>
+          <ActionForm action={saveImpact} className="grid gap-5 sm:grid-cols-3">
+            <Field label="Worshippers" htmlFor="worshippers" hint="e.g. 2,000+">
+              <input id="worshippers" name="worshippers" maxLength={20} defaultValue={impact.worshippers} className="field" />
+            </Field>
+            <Field label="Volunteers" htmlFor="volunteers" hint="e.g. 120+">
+              <input id="volunteers" name="volunteers" maxLength={20} defaultValue={impact.volunteers} className="field" />
+            </Field>
+            <Field label="Given to those in need" htmlFor="given" hint="e.g. GH₵ 25,000+">
+              <input id="given" name="given" maxLength={30} defaultValue={impact.given} className="field" />
+            </Field>
+          </ActionForm>
+        </Card>
+
+        <Card>
+          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-xl font-extrabold">Worship playlist</h2>
+            <Link href="/#watch" target="_blank" className="text-sm font-semibold text-royal-700 hover:underline">View ↗</Link>
+          </div>
+          <p className="mb-6 text-sm text-slate-600">Shown under the video on Home. Add a YouTube playlist, a Spotify playlist, or both. Leave both empty to hide it.</p>
+          <ActionForm action={savePlaylist} className="grid gap-5 sm:grid-cols-2">
+            <Field label="YouTube playlist link" htmlFor="pl-youtube" hint="Contains “list=”">
+              <input id="pl-youtube" name="youtube" defaultValue={playlist.youtubeList ? `https://www.youtube.com/playlist?list=${playlist.youtubeList}` : ""} className="field" />
+            </Field>
+            <Field label="Spotify playlist link" htmlFor="pl-spotify" hint="Spotify: Share > Copy link to playlist">
+              <input id="pl-spotify" name="spotify" defaultValue={playlist.spotify.replace("/embed/", "/")} className="field" />
+            </Field>
+            <Field label="Heading" htmlFor="pl-title" className="sm:col-span-2" hint="Optional. Default: Keep the altar burning all week">
+              <input id="pl-title" name="title" maxLength={100} defaultValue={playlist.title} className="field" />
             </Field>
           </ActionForm>
         </Card>

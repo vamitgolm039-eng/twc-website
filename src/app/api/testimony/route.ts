@@ -9,6 +9,13 @@ const schema = z.object({
   email: z.email("Please enter a valid email address.").trim().toLowerCase(),
   edition: z.string().trim().regex(/^(\d{4})?$/).optional().default(""),
   body: z.string().trim().min(20, "Please share a little more (at least a couple of sentences).").max(3000, "Please keep it under 3,000 characters."),
+  video: z
+    .string()
+    .trim()
+    .max(300)
+    .optional()
+    .default("")
+    .refine((v) => !v || /^https:\/\/[^\s]+$/.test(v), "Please paste the full video link, starting with https://"),
   consent: z.literal(true, "Please confirm we may share your testimony."),
 });
 
@@ -22,12 +29,10 @@ export async function POST(req: Request) {
   const db = getSupabaseAdmin();
   if (!db) return notConfigured();
 
-  const { error } = await db.from("testimonies").insert({
-    name: d.name,
-    email: d.email,
-    edition_year: d.edition ? Number(d.edition) : null,
-    body: d.body,
-  });
+  const row = { name: d.name, email: d.email, edition_year: d.edition ? Number(d.edition) : null, body: d.body };
+  let { error } = await db.from("testimonies").insert({ ...row, video_url: d.video || null });
+  // Before supabase/08_engagement.sql is run there is no video_url column: save without it.
+  if (error && (error.code === "PGRST204" || error.code === "42703")) ({ error } = await db.from("testimonies").insert(row));
   if (error) {
     console.error("[testimony]", error);
     return fail("We couldn't save your testimony. Please try again.", 500);
@@ -41,6 +46,7 @@ export async function POST(req: Request) {
       "A new testimony is waiting for approval",
       `<p><strong>${escapeHtml(d.name)}</strong>${d.edition ? ` (TWC ${escapeHtml(d.edition)})` : ""} shared:</p>
        <p style="white-space:pre-wrap">${escapeHtml(d.body)}</p>
+       ${d.video ? `<p>Video: <a href="${escapeHtml(d.video)}">${escapeHtml(d.video)}</a></p>` : ""}
        <p><a href="${site.url}/admin/testimonies">Review it in the dashboard</a></p>`,
     ),
   });

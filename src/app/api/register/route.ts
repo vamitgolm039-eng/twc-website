@@ -4,6 +4,7 @@ import { escapeHtml, layout, sendEmail } from "@/lib/email";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { subscribe } from "@/lib/subscribe";
 import { getEventBySlug } from "@/lib/content";
+import { regionChoices } from "@/data/regions";
 
 const schema = z.object({
   eventSlug: z.string().min(1),
@@ -12,6 +13,7 @@ const schema = z.object({
   phone: z.string().trim().min(7, "Please enter a valid phone number.").max(30),
   church: z.string().trim().max(160).optional().default(""),
   source: z.string().trim().max(60).optional().default(""),
+  region: z.string().trim().max(40).optional().default("").refine((r) => !r || regionChoices.includes(r), "Please choose a region from the list."),
   newsletter: z.boolean().optional().default(false),
 });
 
@@ -29,7 +31,7 @@ export async function POST(req: Request) {
   const db = getSupabaseAdmin();
   if (!db) return notConfigured();
 
-  const { error } = await db.from("registrations").insert({
+  const row = {
     event_slug: d.eventSlug,
     name: d.name,
     email: d.email,
@@ -38,7 +40,10 @@ export async function POST(req: Request) {
     source: d.source || null,
     newsletter_consent: d.newsletter,
     status: "confirmed",
-  });
+  };
+  let { error } = await db.from("registrations").insert({ ...row, region: d.region || null });
+  // Before supabase/08_engagement.sql is run there is no region column: save without it.
+  if (error && (error.code === "PGRST204" || error.code === "42703")) ({ error } = await db.from("registrations").insert(row));
   if (error) {
     if (error.code === "23505") return fail("You're already registered for this event with that email.");
     console.error("[register]", error);

@@ -2,6 +2,8 @@
 
 import { useSubmit } from "./useSubmit";
 
+import { regionChoices } from "@/data/regions";
+
 const sources = ["Instagram", "TikTok", "YouTube", "Facebook", "WhatsApp", "Radio / TV", "A friend", "My church", "Other"];
 
 export function RegistrationForm({ eventSlug, eventTitle }: { eventSlug: string; eventTitle: string }) {
@@ -39,6 +41,15 @@ export function RegistrationForm({ eventSlug, eventTitle }: { eventSlug: string;
       <div>
         <label htmlFor="r-church" className="label">Church / organisation <span className="font-normal text-slate-500">(optional)</span></label>
         <input id="r-church" name="church" autoComplete="organization" className="field" />
+      </div>
+      <div>
+        <label htmlFor="r-region" className="label">Where are you coming from?</label>
+        <select id="r-region" name="region" className="field" defaultValue="">
+          <option value="" disabled>Choose your region</option>
+          {regionChoices.map((r) => (
+            <option key={r}>{r}</option>
+          ))}
+        </select>
       </div>
       <div>
         <label htmlFor="r-source" className="label">How did you hear about us?</label>

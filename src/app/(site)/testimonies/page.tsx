@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { youtubeId } from "@/lib/admin";
 import { PageHero } from "@/components/PageHero";
 import { TestimonyForm } from "@/components/TestimonyForm";
 import { getEditions, getTestimonies } from "@/lib/content";
@@ -29,7 +30,24 @@ export default async function TestimoniesPage() {
               {testimonies.map((t) => (
                 <li key={t.id} className="mb-5 break-inside-avoid rounded-3xl bg-mist p-7">
                   <span className="font-display text-5xl leading-none font-black text-sky-400" aria-hidden="true">“</span>
+                  {t.video_url && youtubeId(t.video_url) && (
+                    <div className="mt-3 aspect-video overflow-hidden rounded-2xl bg-navy-950">
+                      <iframe
+                        src={`https://www.youtube-nocookie.com/embed/${youtubeId(t.video_url)}`}
+                        title={`${t.name}'s video testimony`}
+                        loading="lazy"
+                        allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="size-full"
+                      />
+                    </div>
+                  )}
                   <p className="mt-2 whitespace-pre-line text-slate-700">{t.body}</p>
+                  {t.video_url && !youtubeId(t.video_url) && (
+                    <a href={t.video_url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 font-bold text-royal-700 hover:underline">
+                      ▶ Watch the video testimony
+                    </a>
+                  )}
                   <p className="mt-5 font-bold text-navy-950">{t.name}</p>
                   {t.edition_year && <p className="text-sm text-slate-500">TWC {t.edition_year}</p>}
                 </li>
