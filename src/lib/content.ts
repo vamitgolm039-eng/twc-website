@@ -255,7 +255,16 @@ export const galleryToRow = (g: GalleryItem, sort: number): Omit<GalleryRow, "id
   published: true,
 });
 
-export const getGallery = cache(async (): Promise<GalleryItem[]> => {
+// Event photos under about 900px on the long side look blurry on screen, so the public site hides them.
+// (Gallery sizes are stored at half the file's pixel size, so 450 here means about 900px.)
+// Outreach photos, flyers and graphics are always shown. Uploading sharper originals brings photos back.
+const SHARP_MIN = 450;
+const isSharpEnough = (g: GalleryItem) =>
+  g.type !== "image" || g.tag === "outreach" || g.src.includes("/editions/") || Math.max(g.w, g.h) >= SHARP_MIN;
+
+export const getGallery = cache(async (): Promise<GalleryItem[]> => (await getAllGallery()).filter(isSharpEnough));
+
+const getAllGallery = cache(async (): Promise<GalleryItem[]> => {
   const db = getSupabasePublic();
   if (!db) return starterGallery;
   const { data, error } = await db

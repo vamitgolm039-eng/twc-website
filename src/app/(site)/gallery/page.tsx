@@ -14,7 +14,7 @@ export default async function GalleryPage() {
   const [gallery, editions] = await Promise.all([getGallery(), getEditions()]);
   return (
     <>
-      <PageHero eyebrow="Gallery" title="Moments of worship & surrender" intro="Photos and videos from our convocations and outreach. Tap any picture to view it full screen." image="/images/gallery/2025/hands-raised-in-worship.jpg" />
+      <PageHero eyebrow="Gallery" title="Moments of worship & surrender" intro="Photos and videos from our convocations and outreach. Tap any picture to view it full screen." image="/images/gallery/journey/hand-raised-in-worship.jpg" />
       <section className="py-12 sm:py-16">
         <div className="container-x">
           <GalleryGrid items={gallery} tags={galleryTagsFor(gallery, editions)} />

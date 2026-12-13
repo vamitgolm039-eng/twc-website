@@ -33,7 +33,7 @@ export default async function InvitePage() {
         eyebrow="Invite a friend"
         title="Bring someone to the altar"
         intro="Type your name, add a photo if you like, and get your own invitation card to post on your WhatsApp or Instagram status."
-        image="/images/gallery/journey/crowd-rejoicing.jpg"
+        image="/images/gallery/2025/praise-with-handkerchiefs.jpg"
       />
       <section className="py-16 sm:py-24">
         <div className="container-x">

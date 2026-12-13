@@ -18,7 +18,7 @@ export default async function VolunteerPage() {
         eyebrow="Volunteer"
         title="Serve at the altar"
         intro="Every convocation is carried by young people who give their gifts and their nights to serve God and His people. There's a place for you."
-        image="/images/gallery/2025/laid-out-in-his-presence.jpg"
+        image="/images/gallery/journey/stage-lights-wide.jpg"
       >
         <a href="#join" className="btn-primary mt-8">Sign up to serve</a>
       </PageHero>

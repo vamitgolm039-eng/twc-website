@@ -34,7 +34,7 @@ export default async function PartnersPage() {
         eyebrow="Partner with us"
         title="Help us keep the altar burning"
         intro="TWC is free to attend and run by young volunteers. Partners make every convocation, livestream and outreach possible."
-        image="/images/gallery/journey/crowd-before-the-stage.jpg"
+        image="/images/hero/worship-crowd.jpg"
       >
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#enquire" className="btn-primary">Become a partner</a>

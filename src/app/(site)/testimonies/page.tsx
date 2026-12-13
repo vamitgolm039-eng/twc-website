@@ -17,7 +17,7 @@ export default async function TestimoniesPage() {
         eyebrow="Testimonies"
         title="What God has done"
         intro="“They triumphed over him by the blood of the Lamb and by the word of their testimony.” (Revelation 12:11)"
-        image="/images/gallery/2025/kneeling-woman-surrender.jpg"
+        image="/images/gallery/2025/altar-call-black-and-white.jpg"
       >
         <a href="#share" className="btn-primary mt-8">Share your testimony</a>
       </PageHero>

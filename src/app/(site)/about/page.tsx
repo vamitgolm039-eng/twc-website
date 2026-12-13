@@ -53,7 +53,7 @@ export default async function AboutPage() {
               <p key={p}>{p}</p>
             ))}
           </div>
-          <Image src="/images/gallery/2025/lost-in-worship.jpg" alt="A worshipper lost in worship before the stage" width={374} height={245} sizes="(min-width:1024px) 40vw, 100vw" className="w-full rounded-2xl object-cover" />
+          <Image src="/images/gallery/2025/altar-call-black-and-white.jpg" alt="Worshippers at the altar call" width={481} height={316} sizes="(min-width:1024px) 40vw, 100vw" className="w-full rounded-2xl object-cover" />
         </div>
       </section>
 

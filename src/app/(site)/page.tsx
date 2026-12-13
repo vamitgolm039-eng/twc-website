@@ -108,7 +108,7 @@ export default async function Home() {
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-3">
-            <Image src="/images/gallery/2025/kneeling-woman-surrender.jpg" alt="A young woman kneeling in surrender" width={267} height={389} className="row-span-2 h-full w-full rounded-2xl object-cover" />
+            <Image src="/images/gallery/journey/hand-raised-in-worship.jpg" alt="A worshipper with a hand raised in worship" width={580} height={398} className="row-span-2 h-full w-full rounded-2xl object-cover" />
             <Image src="/images/gallery/2025/praise-with-handkerchiefs.jpg" alt="Worshippers singing with handkerchiefs raised" width={481} height={316} className="h-full w-full rounded-2xl object-cover" />
             <Image src="/images/gallery/journey/stage-lights-wide.jpg" alt="The stage lit in blue" width={592} height={382} className="h-full w-full rounded-2xl object-cover" />
           </div>

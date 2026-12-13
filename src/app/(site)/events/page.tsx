@@ -108,7 +108,7 @@ export default async function EventsPage() {
       <PageHero
         eyebrow="Upcoming events"
         title={ev?.title ?? "The next convocation is coming"}
-        image="/images/gallery/2025/night-of-worship.jpg"
+        image="/images/gallery/journey/stage-lights-wide.jpg"
         intro={
           ev?.description ??
           "The date, theme, venue and ministers for the next Worship Convocation will be announced here. Leave your email and we'll tell you first."
