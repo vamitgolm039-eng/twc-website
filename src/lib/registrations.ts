@@ -11,6 +11,8 @@ export type Registration = {
   church: string | null;
   source: string | null;
   region?: string | null;
+  reminded_week_at?: string | null;
+  reminded_day_at?: string | null;
   newsletter_consent: boolean;
   status: "pending_payment" | "confirmed" | "cancelled";
 };

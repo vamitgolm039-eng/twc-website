@@ -37,6 +37,28 @@ export default async function RegistrationsAdmin({ searchParams }: { searchParam
         actions={<a href={`/admin/registrations/export${params.size ? `?${params}` : ""}`} className="btn-primary">Download CSV</a>}
       />
 
+      {(() => {
+        const live = rows.filter((r) => r.status === "confirmed");
+        const ready = rows.length === 0 || "reminded_week_at" in rows[0];
+        return (
+          <Card className="mb-6 p-5!">
+            <h2 className="text-lg font-extrabold">Reminder emails</h2>
+            {ready ? (
+              <p className="mt-1 text-sm text-slate-600">
+                Sent automatically at 7 AM: a one-week reminder and a see-you-tomorrow reminder (the day before), once the event has a date.
+                {live.length > 0 && (
+                  <>
+                    {" "}Of the {live.length} confirmed below, <strong>{live.filter((r) => r.reminded_week_at).length}</strong> got the one-week reminder and <strong>{live.filter((r) => r.reminded_day_at).length}</strong> got the day-before one.
+                  </>
+                )}
+              </p>
+            ) : (
+              <p className="mt-1 text-sm text-amber-700">Not switched on yet: run <code>supabase/09_reminders.sql</code> in Supabase.</p>
+            )}
+          </Card>
+        );
+      })()}
+
       {regionCounts && (
         <Card className="mb-6">
           <h2 className="mb-4 text-xl font-extrabold">Where they&apos;re coming from</h2>
