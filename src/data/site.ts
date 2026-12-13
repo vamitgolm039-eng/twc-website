@@ -12,6 +12,7 @@ export const site = {
   phone: "0538850032",
   phoneDisplay: "053 885 0032",
   phoneIntl: "+233538850032",
+  whatsapp: "233538850032", // for wa.me links (country code, no +)
   handle: "@theworshipconvocation",
   location: "Accra, Ghana",
   founded: 2023,

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { AddToCalendar } from "@/components/AddToCalendar";
 import { Countdown } from "@/components/Countdown";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { SectionHeading } from "@/components/PageHero";
@@ -92,6 +93,9 @@ export default async function Home() {
             {next?.startsAt && (
               <div className="mt-8">
                 <Countdown to={next.startsAt} />
+                <div className="mt-6">
+                  <AddToCalendar ev={next} tone="dark" />
+                </div>
               </div>
             )}
             <div className="mt-8 flex flex-wrap gap-3">

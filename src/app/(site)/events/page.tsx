@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { AddToCalendar } from "@/components/AddToCalendar";
 import { Countdown } from "@/components/Countdown";
 import { PageHero, SectionHeading } from "@/components/PageHero";
 import { NewsletterForm } from "@/components/NewsletterForm";
@@ -120,6 +121,9 @@ export default async function EventsPage() {
         {ev?.startsAt && (
           <div className="mt-8">
             <Countdown to={ev.startsAt} />
+            <div className="mt-6">
+              <AddToCalendar ev={ev} tone="dark" />
+            </div>
           </div>
         )}
         <div className="mt-8 flex flex-wrap gap-3">

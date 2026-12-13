@@ -45,10 +45,14 @@ export default function Privacy() {
         <strong>Brevo</strong> (sending emails). Some of these providers store data outside Ghana, with appropriate safeguards.
       </p>
 
-      <h2>Cookies and embedded videos</h2>
+      <h2>Cookies, visitor statistics and embedded videos</h2>
       <p>
         The public website doesn&apos;t set cookies. Team members who sign in to the dashboard get a cookie that keeps them signed in. Videos are embedded
         from YouTube in privacy-enhanced mode; YouTube may set its own cookies when you press play.
+      </p>
+      <p>
+        We count visits with <strong>Vercel Web Analytics</strong> to see which pages are useful. It uses no cookies and doesn&apos;t identify you: we only
+        see totals, such as how many people visited a page and which country or device they used.
       </p>
 
       <h2>How long we keep it</h2>

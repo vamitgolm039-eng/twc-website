@@ -4,6 +4,8 @@ import { escapeHtml, layout, sendEmail } from "@/lib/email";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { subscribe } from "@/lib/subscribe";
 import { getEventBySlug } from "@/lib/content";
+import { googleCalendarUrl } from "@/lib/calendar";
+import { site } from "@/data/site";
 import { regionChoices } from "@/data/regions";
 
 const schema = z.object({
@@ -65,7 +67,8 @@ export async function POST(req: Request) {
       `<p>Hi ${escapeHtml(d.name.split(" ")[0])},</p>
        <p>Thank you for registering for <strong>${escapeHtml(ev.title)}</strong>.</p>
        <p><strong>When:</strong> ${escapeHtml(when)}<br><strong>Time:</strong> ${escapeHtml(ev.timeLabel)}<br><strong>Venue:</strong> ${escapeHtml(ev.venue)}</p>
-       <p>Entry is free. Come expectant, and bring a friend!</p>
+       ${ev.startsAt ? `<p><strong>Add it to your calendar:</strong> <a href="${escapeHtml(googleCalendarUrl(ev))}">Google Calendar</a> · <a href="${site.url}/next-convocation.ics">iPhone / Outlook</a></p>` : ""}
+       <p>Entry is free. Come expectant, and bring a friend! <a href="${site.url}/invite">Make an invitation card</a> to share on your status.</p>
        <p>In His presence,<br>The Worship Convocation team</p>`,
     ),
   });

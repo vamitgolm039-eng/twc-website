@@ -1,5 +1,7 @@
+import { Analytics } from "@vercel/analytics/next";
 import { BackToTop } from "@/components/BackToTop";
 import { Footer } from "@/components/Footer";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Header } from "@/components/Header";
 import { site } from "@/data/site";
 import { getActiveAnnouncement, getWatch } from "@/lib/content";
@@ -65,6 +67,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </main>
       <Footer />
       <BackToTop />
+      <WhatsAppButton />
+      {/* Anonymous visitor counts (no cookies). Turn on in Vercel: Project > Analytics > Enable. */}
+      <Analytics />
     </>
   );
 }

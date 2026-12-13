@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isAnonEmail } from "@/lib/feedback";
 import { notFound } from "next/navigation";
 import { QuickAction } from "@/components/admin/ActionForm";
 import { AdminHeader, Badge, Card } from "@/components/admin/ui";
@@ -54,11 +55,11 @@ export default async function InboxMessage({ params }: { params: Promise<{ id: s
         </Card>
         <Card>
           <dl className="grid gap-4 text-sm">
-            <div><dt className="font-bold text-slate-500 uppercase">Email</dt><dd><a href={`mailto:${m.email}?subject=${replySubject}`} className="break-all text-royal-700 hover:underline">{m.email}</a></dd></div>
+            <div><dt className="font-bold text-slate-500 uppercase">Email</dt><dd>{isAnonEmail(m.email) ? "Not given (anonymous)" : <a href={`mailto:${m.email}?subject=${replySubject}`} className="break-all text-royal-700 hover:underline">{m.email}</a>}</dd></div>
             {phone && <div><dt className="font-bold text-slate-500 uppercase">Phone</dt><dd><a href={`tel:${phone}`} className="text-royal-700 hover:underline">{m.phone}</a></dd></div>}
           </dl>
           <div className="mt-6 grid gap-3">
-            <a href={`mailto:${m.email}?subject=${replySubject}`} className="btn-primary">Reply by email</a>
+            {!isAnonEmail(m.email) && <a href={`mailto:${m.email}?subject=${replySubject}`} className="btn-primary">Reply by email</a>}
             {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="btn-ghost">WhatsApp</a>}
           </div>
           <div className="mt-6 flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-4">

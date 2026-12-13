@@ -37,6 +37,28 @@ export default async function InboxAdmin({ searchParams }: { searchParams: Promi
         ))}
       </nav>
 
+      {kind === "feedback" && rows.some((r) => r.data?.overall) && (() => {
+        const avg = (k: "overall" | "worship" | "word" | "organisation") => {
+          const v = rows.map((r) => r.data?.[k]).filter((n): n is number => typeof n === "number" && n > 0);
+          return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : "–";
+        };
+        const again = rows.filter((r) => r.data?.again);
+        const yes = again.filter((r) => r.data?.again === "Yes").length;
+        return (
+          <Card className="mb-6">
+            <h2 className="text-lg font-extrabold">Average ratings ({rows.filter((r) => r.data?.overall).length} responses)</h2>
+            <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-5">
+              {[["Overall", avg("overall")], ["Worship", avg("worship")], ["The Word", avg("word")], ["Organisation", avg("organisation")], ["Would come again", again.length ? `${Math.round((yes / again.length) * 100)}%` : "–"]].map(([l, v]) => (
+                <div key={l} className="rounded-2xl bg-mist p-4 text-center">
+                  <dd className="font-serif text-3xl font-semibold text-navy-950">{v}{v !== "–" && !v.endsWith("%") ? <span className="text-base text-gold-500"> ★</span> : null}</dd>
+                  <dt className="mt-1 text-xs font-bold text-slate-500 uppercase">{l}</dt>
+                </div>
+              ))}
+            </dl>
+          </Card>
+        );
+      })()}
+
       {rows.length === 0 ? (
         <Card className="text-center"><p className="text-slate-600">Nothing here yet.</p></Card>
       ) : (

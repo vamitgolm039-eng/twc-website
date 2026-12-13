@@ -7,7 +7,16 @@ export type InboxRow = {
   phone: string | null;
   subject: string | null;
   message: string | null;
-  data: { units?: string[]; church?: string | null } | null;
+  data: {
+    units?: string[];
+    church?: string | null;
+    // feedback ratings (1-5)
+    overall?: number;
+    worship?: number | null;
+    word?: number | null;
+    organisation?: number | null;
+    again?: string | null;
+  } | null;
   read: boolean;
 };
 

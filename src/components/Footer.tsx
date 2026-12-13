@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/data/site";
+import { InstallApp } from "./InstallApp";
 import { NewsletterForm } from "./NewsletterForm";
 import { SocialIcons } from "./SocialIcons";
 
@@ -28,6 +29,7 @@ const cols = [
       { href: "/partners", label: "Partner with us" },
       { href: "/partner-pack", label: "Partnership pack" },
       { href: "/testimonies#share", label: "Share a testimony" },
+      { href: "/feedback", label: "Give feedback" },
       { href: "/give", label: "Give" },
       { href: "/contact", label: "Contact us" },
     ],
@@ -73,7 +75,12 @@ export function Footer() {
             <a href={`tel:${site.phoneIntl}`} className="hover:text-sky-300">
               {site.phoneDisplay}
             </a>
+            {" · "}
+            <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" className="hover:text-sky-300">
+              WhatsApp
+            </a>
           </p>
+          <InstallApp />
         </div>
       </div>
       <div className="border-t border-white/10">
