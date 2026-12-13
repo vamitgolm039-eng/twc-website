@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 // Full-screen opening shown on a visitor's first homepage view in a session (about 7 seconds).
-// Skipped for returning visits in the same session and for people who prefer reduced motion.
+// Skipped for returning visits in the same session. With reduced motion it shows a still brand screen.
 const KEY = "twc-intro-seen";
 const LENGTH_MS = 7600;
 
@@ -18,7 +18,7 @@ const shots = [
 const words = ["One night.", "Many churches.", "One altar."];
 
 // Runs before the page paints, so people who have already seen the intro never see it flash.
-const preCheck = `try{if(sessionStorage.getItem("${KEY}")||matchMedia("(prefers-reduced-motion: reduce)").matches){var s=document.createElement("style");s.textContent="#twc-intro{display:none!important}";document.head.appendChild(s)}}catch(e){}`;
+const preCheck = `try{if(sessionStorage.getItem("${KEY}")){var s=document.createElement("style");s.textContent="#twc-intro{display:none!important}";document.head.appendChild(s)}}catch(e){}`;
 
 export function Intro() {
   const [state, setState] = useState<"playing" | "leaving" | "gone">("playing");

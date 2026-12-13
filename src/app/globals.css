@@ -129,5 +129,16 @@ h4 {
   from { transform: scaleX(0); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .goal-fill, .intro-shot, .intro-word, .intro-dim, .intro-brand { animation: none; }
+  /* Same sequence, but only fades: no zooming, sliding or blurring. */
+  .goal-fill { animation: none; }
+  .intro-shot, .intro-brand { animation-name: intro-calm-in; }
+  .intro-word { animation-name: intro-calm-word; }
+}
+@keyframes intro-calm-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes intro-calm-word {
+  0%, 100% { opacity: 0; }
+  25%, 75% { opacity: 1; }
 }
