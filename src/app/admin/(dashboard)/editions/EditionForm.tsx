@@ -17,6 +17,7 @@ export function EditionForm({
   isNew: boolean;
 }) {
   const ministers = e.ministers.map((name) => ({ name, photo: e.minister_photos?.[name] ?? "" }));
+  const also = e.also_ministering.map((name) => ({ name, photo: e.minister_photos?.[name] ?? "" }));
   return (
     <ActionForm action={action} submit={isNew ? "Create edition" : "Save changes"} className="grid gap-8">
       <fieldset className="grid gap-5 sm:grid-cols-2">
@@ -55,9 +56,11 @@ export function EditionForm({
       <fieldset className="grid gap-5">
         <legend className="mb-4 text-lg font-extrabold text-navy-950">Ministers</legend>
         <MinisterRows initial={ministers} folder="ministers" />
-        <Field label="Also ministering" htmlFor="also_ministering" hint="One name per line. Shown as a short line under the ministers.">
-          <textarea id="also_ministering" name="also_ministering" rows={4} defaultValue={e.also_ministering.join("\n")} className="field" />
-        </Field>
+        <div>
+          <h3 className="mb-1 font-extrabold text-navy-950">Also ministering</h3>
+          <p className="mb-3 text-sm text-slate-600">Second-flyer ministers, choirs and guests. They appear with the main ministers on the edition page.</p>
+          <MinisterRows initial={also} folder="ministers" field="also_json" addLabel="+ Add name" />
+        </div>
       </fieldset>
 
       <fieldset className="grid gap-5 sm:grid-cols-2">

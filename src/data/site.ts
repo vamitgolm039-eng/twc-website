@@ -114,10 +114,21 @@ export const partners = {
   pastMedia: ["Praise TV", "Footprint TV", "Dominion TV", "Homebase TV", "Sunny FM"],
 };
 
-// The current outreach goal, shown as a progress bar on Home and /outreach.
-// Update `given` as items or money come in. Set `active: false` to hide it.
-// SAMPLE NUMBERS: replace with the real target from the outreach team before going live.
-export const outreachGoal = {
+// Starting values for the outreach goal tracker (Home and /outreach). Once saved in Admin > Outreach, the admin is the source.
+// SAMPLE NUMBERS: replace with the real target from the outreach team.
+export type OutreachGoal = {
+  active: boolean;
+  title: string;
+  description: string;
+  target: number;
+  given: number;
+  unit: string;
+  costPerUnit: number;
+  deadline: string;
+  image: string;
+};
+
+export const outreachGoal: OutreachGoal = {
   active: false, // hidden until the real target is in
   title: "Back-to-school bags for 200 children",
   description: "Each bag holds exercise books, pens, a mathematical set, a water bottle and a uniform voucher, for children in a community school in Greater Accra.",

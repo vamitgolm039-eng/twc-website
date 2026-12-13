@@ -1,9 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { editions as starterEditions, type Edition } from "@/data/editions";
-import { events as starterEvents, type EventItem } from "@/data/events";
+import { activities as starterActivities, events as starterEvents, type Activity, type EventItem } from "@/data/events";
 import { gallery as starterGallery, type GalleryItem } from "@/data/gallery";
-import { founder as starterFounder, site, team as starterTeam, type TeamUnit } from "@/data/site";
+import { founder as starterFounder, outreachGoal as starterGoal, site, team as starterTeam, type OutreachGoal, type TeamUnit } from "@/data/site";
 import { getSupabasePublic } from "@/lib/supabase/server";
 
 // Everything public pages read from the database goes through here.
@@ -210,6 +210,18 @@ export async function getWatch(): Promise<Watch> {
   return { ...defaultWatch, ...v };
 }
 
+/** Outreaches and donations listed on /events. Managed in Admin > Outreach. */
+export async function getOutreach(): Promise<Activity[]> {
+  const v = (await getSettings()).outreach as Activity[] | undefined;
+  return Array.isArray(v) ? v : starterActivities;
+}
+
+/** The outreach goal tracker on Home and /outreach. Managed in Admin > Outreach. */
+export async function getOutreachGoal(): Promise<OutreachGoal> {
+  const v = (await getSettings()).goal as Partial<OutreachGoal> | undefined;
+  return { ...starterGoal, ...v };
+}
+
 /* ---------- gallery ---------- */
 
 export type GalleryRow = {
@@ -255,12 +267,15 @@ export const galleryToRow = (g: GalleryItem, sort: number): Omit<GalleryRow, "id
   published: true,
 });
 
-// Event photos under about 900px on the long side look blurry on screen, so the public site hides them.
-// (Gallery sizes are stored at half the file's pixel size, so 450 here means about 900px.)
+// Event photos under 900px on the long side look blurry on screen, so the public site hides them.
+// Starter photos (paths starting "/") store their size at half the file's pixels; uploads store real pixels.
 // Outreach photos, flyers and graphics are always shown. Uploading sharper originals brings photos back.
-const SHARP_MIN = 450;
-const isSharpEnough = (g: GalleryItem) =>
-  g.type !== "image" || g.tag === "outreach" || g.src.includes("/editions/") || Math.max(g.w, g.h) >= SHARP_MIN;
+const SHARP_MIN_PX = 900;
+export const isSharpEnough = (g: Pick<GalleryItem, "type" | "tag" | "src" | "w" | "h">) =>
+  g.type !== "image" ||
+  g.tag === "outreach" ||
+  g.src.includes("/editions/") ||
+  Math.max(g.w, g.h) * (g.src.startsWith("/") ? 2 : 1) >= SHARP_MIN_PX;
 
 export const getGallery = cache(async (): Promise<GalleryItem[]> => (await getAllGallery()).filter(isSharpEnough));
 

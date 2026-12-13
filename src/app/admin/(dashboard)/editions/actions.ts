@@ -41,9 +41,12 @@ export async function saveEdition(existingYear: number | null, _: ActionState, f
   const d = parsed.data;
   if (!existingYear && new Date(d.date).getUTCFullYear() !== d.year) return { error: "The date should be in the same year as the edition." };
 
+  const people = z.array(z.object({ name: z.string().min(1).max(120), photo: z.string().max(500) })).max(60);
   let ministers: { name: string; photo: string }[] = [];
+  let also: { name: string; photo: string }[] = [];
   try {
-    ministers = z.array(z.object({ name: z.string().min(1).max(120), photo: z.string().max(500) })).max(60).parse(JSON.parse(str(fd, "ministers_json") || "[]"));
+    ministers = people.parse(JSON.parse(str(fd, "ministers_json") || "[]"));
+    also = people.parse(JSON.parse(str(fd, "also_json") || "[]"));
   } catch {
     return { error: "Couldn't read the ministers list. Please check the names." };
   }
@@ -57,8 +60,9 @@ export async function saveEdition(existingYear: number | null, _: ActionState, f
     ...d,
     tagline: d.tagline || null,
     ministers: ministers.map((m) => m.name),
-    minister_photos: Object.fromEntries(ministers.filter((m) => safeImage(m.photo)).map((m) => [m.name, m.photo])),
-    also_ministering: lines(str(fd, "also_ministering")),
+    // Photos for both lists live in one map, keyed by name.
+    minister_photos: Object.fromEntries([...ministers, ...also].filter((m) => safeImage(m.photo)).map((m) => [m.name, m.photo])),
+    also_ministering: also.map((m) => m.name),
     highlights: lines(str(fd, "highlights")),
     youtube: [...new Set(youtube as string[])],
   };

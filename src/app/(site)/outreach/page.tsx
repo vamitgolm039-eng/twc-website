@@ -4,8 +4,8 @@ import Link from "next/link";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { GoalTracker } from "@/components/GoalTracker";
 import { PageHero, SectionHeading } from "@/components/PageHero";
-import { initiatives, outreachGoal } from "@/data/site";
-import { getGallery } from "@/lib/content";
+import { initiatives } from "@/data/site";
+import { getGallery, getOutreachGoal } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Outreach",
@@ -21,7 +21,7 @@ const ways = [
 ];
 
 export default async function OutreachPage() {
-  const gallery = await getGallery();
+  const [gallery, outreachGoal] = await Promise.all([getGallery(), getOutreachGoal()]);
   const photos = gallery.filter((g) => g.tag === "outreach" && g.type === "image" && !g.src.includes("certificate"));
 
   return (
@@ -78,7 +78,7 @@ export default async function OutreachPage() {
         <div className="container-x">
           <SectionHeading eyebrow="Help us get there" title="Our current outreach goal" />
           <div className="mt-8">
-            <GoalTracker />
+            <GoalTracker goal={outreachGoal} />
           </div>
         </div>
       </section>

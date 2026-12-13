@@ -4,7 +4,7 @@ import { ActionForm, QuickAction } from "@/components/admin/ActionForm";
 import { GalleryUploader } from "@/components/admin/GalleryUploader";
 import { AdminHeader, Badge, Card, Field, Flash } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/auth";
-import type { GalleryRow } from "@/lib/content";
+import { isSharpEnough, type GalleryRow } from "@/lib/content";
 import { addPhotos, addYoutube, toggleItem } from "./actions";
 import { galleryTagOptions, seedGallery } from "./seed";
 
@@ -25,7 +25,7 @@ export default async function GalleryAdmin({ searchParams }: { searchParams: Pro
     <>
       <AdminHeader
         title="Gallery"
-        intro={<>Photos and clips on the Gallery page and on each edition&apos;s page. Tick <strong>Home</strong> on up to 8 photos to choose the ones shown on the Home page ({featuredCount} chosen).</>}
+        intro={<>Photos and clips on the Gallery page and on each edition&apos;s page. Tick <strong>Home</strong> on up to 8 photos to choose the ones shown on the Home page ({featuredCount} chosen). Photos smaller than 900 pixels are marked <strong>Hidden: too blurry</strong> and don&apos;t show on the website; upload the original, full-size files.</>}
       />
       <Flash code={seeded ? "imported" : msg} />
 
@@ -86,6 +86,7 @@ export default async function GalleryAdmin({ searchParams }: { searchParams: Pro
                     {r.type !== "image" && <Badge tone="blue">{r.type === "youtube" ? "YouTube" : "Video"}</Badge>}
                     {r.featured && <Badge tone="gold">Home</Badge>}
                     {!r.published && <Badge>Hidden</Badge>}
+                    {r.published && !isSharpEnough(r) && <Badge>Hidden: too blurry</Badge>}
                   </span>
                 </Link>
                 <div className="p-3">

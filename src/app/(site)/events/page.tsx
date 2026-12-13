@@ -5,8 +5,8 @@ import { Countdown } from "@/components/Countdown";
 import { PageHero, SectionHeading } from "@/components/PageHero";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { RegistrationForm } from "@/components/RegistrationForm";
-import { activities, experience } from "@/data/events";
-import { getEditions, getNextEvent } from "@/lib/content";
+import { experience } from "@/data/events";
+import { getEditions, getNextEvent, getOutreach } from "@/lib/content";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -26,7 +26,7 @@ const fmt = (iso: string) =>
   }).format(new Date(iso));
 
 export default async function EventsPage() {
-  const [ev, editions] = await Promise.all([getNextEvent(), getEditions()]);
+  const [ev, editions, activities] = await Promise.all([getNextEvent(), getEditions(), getOutreach()]);
   const last = editions[0];
   const worship = editions.map((e) => ({
     kind: "Worship convocation",
@@ -60,7 +60,7 @@ export default async function EventsPage() {
   ].map((g) => ({
     ...g,
     items: [...g.items].sort((x, y) => y.date.localeCompare(x.date)),
-  }));
+  })).filter((g) => g.items.length > 0);
   const day = (iso: string) =>
     new Intl.DateTimeFormat("en-GB", {
       day: "numeric",

@@ -24,6 +24,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/admin/inbox", label: withCount("Inbox", unread.count) },
     { href: "/admin/editions", label: "Editions" },
     { href: "/admin/gallery", label: "Gallery" },
+    { href: "/admin/outreach", label: "Outreach" },
     { href: "/admin/testimonies", label: withCount("Testimonies", pending.count) },
     { href: "/admin/announcements", label: "Announcements" },
     { href: "/admin/newsletter", label: "Newsletter" },

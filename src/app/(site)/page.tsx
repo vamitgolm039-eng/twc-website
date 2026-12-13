@@ -5,7 +5,7 @@ import { Countdown } from "@/components/Countdown";
 import { NewsletterForm } from "@/components/NewsletterForm";
 import { SectionHeading } from "@/components/PageHero";
 import { ordinal } from "@/data/editions";
-import { getEditions, getGallery, getNextEvent, getTestimonies, getWatch } from "@/lib/content";
+import { getEditions, getGallery, getNextEvent, getOutreachGoal, getTestimonies, getWatch } from "@/lib/content";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { Intro } from "@/components/Intro";
 import { GoalTracker } from "@/components/GoalTracker";
@@ -18,7 +18,7 @@ const fmtDate = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" }).format(new Date(iso));
 
 export default async function Home() {
-  const [next, editions, watch, gallery, allTestimonies] = await Promise.all([getNextEvent(), getEditions(), getWatch(), getGallery(), getTestimonies()]);
+  const [next, editions, watch, gallery, allTestimonies, goal] = await Promise.all([getNextEvent(), getEditions(), getWatch(), getGallery(), getTestimonies(), getOutreachGoal()]);
   const latest = editions[0];
   // Photos ticked "Show on Home" in the admin; otherwise a selection from the latest years.
   const featured = gallery.filter((g) => g.featured && g.type === "image");
@@ -178,9 +178,11 @@ export default async function Home() {
             <Image src="/images/gallery/outreach/presenting-donations.jpg" alt="Presenting donations at The Potter's Village" width={387} height={258} sizes="(min-width:1024px) 22vw, 50vw" className="h-full w-full rounded-2xl object-cover" />
           </div>
         </div>
-        <div className="container-x mt-12">
-          <GoalTracker tone="dark" />
-        </div>
+        {goal.active && (
+          <div className="container-x mt-12">
+            <GoalTracker goal={goal} tone="dark" />
+          </div>
+        )}
       </section>
 
       {/* WATCH */}
