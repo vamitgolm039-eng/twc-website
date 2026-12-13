@@ -15,7 +15,7 @@ const shots = [
   "/images/gallery/2025/praise-with-handkerchiefs.jpg",
   "/images/gallery/journey/hand-raised-in-worship.jpg",
 ];
-const words = ["One night.", "Many churches.", "One altar."];
+const words = ["One night.", "Many churches.", "One convocation."];
 
 // Runs before the page paints, so people who have already seen the intro never see it flash.
 const preCheck = `try{if(localStorage.getItem("${KEY}")){var s=document.createElement("style");s.textContent="#twc-intro{display:none!important}";document.head.appendChild(s)}}catch(e){}`;

@@ -22,7 +22,7 @@ export const site = {
     tiktok: "https://www.tiktok.com/@theworshipconvocation",
     facebook: "https://www.facebook.com/868830169644816",
   },
-  // Default YouTube video for the Watch section on Home (Admin > Site content can change it). Empty = The Altar livestream.
+  // Default YouTube video for the Watch section on the Gallery page (Admin > Site content can change it). Empty = the TWC'26 livestream.
   latestYoutubeId: "",
   bank: {
     bank: "Fidelity Bank",

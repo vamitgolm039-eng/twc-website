@@ -14,16 +14,16 @@ export default async function ContentAdmin() {
 
   return (
     <>
-      <AdminHeader title="Site content" intro="Parts of the About and Home pages that change from time to time." />
+      <AdminHeader title="Site content" intro="Parts of the site that change from time to time." />
 
       <div className="grid gap-6">
         <Card>
           <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-xl font-extrabold">Featured video on Home</h2>
-            <Link href="/#watch" target="_blank" className="text-sm font-semibold text-royal-700 hover:underline">View ↗</Link>
+            <h2 className="text-xl font-extrabold">Featured video (Gallery page)</h2>
+            <Link href="/gallery#watch" target="_blank" className="text-sm font-semibold text-royal-700 hover:underline">View ↗</Link>
           </div>
           <ActionForm action={saveWatch} className="grid gap-5 sm:grid-cols-2">
-            <Field label="YouTube link" htmlFor="video" hint="Leave empty to show The Altar (TWC'26) livestream.">
+            <Field label="YouTube link" htmlFor="video" hint="Leave empty to show the latest full livestream (TWC'26).">
               <input id="video" name="video" defaultValue={watch.youtubeId ? `https://youtu.be/${watch.youtubeId}` : ""} placeholder="https://www.youtube.com/watch?v=…" className="field" />
             </Field>
             <Field label="Heading" htmlFor="title" hint="e.g. Watch the TWC'27 livestream">
@@ -42,11 +42,11 @@ export default async function ContentAdmin() {
 
         <Card>
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-xl font-extrabold">Impact numbers on Home</h2>
-            <Link href="/" target="_blank" className="text-sm font-semibold text-royal-700 hover:underline">View ↗</Link>
+            <h2 className="text-xl font-extrabold">Impact numbers</h2>
+            <Link href="/outreach" target="_blank" className="text-sm font-semibold text-royal-700 hover:underline">View ↗</Link>
           </div>
           <p className="mb-6 text-sm text-slate-600">
-            Convocations, outreaches and prayers are counted automatically. Fill in the rest; empty ones are hidden. Only use numbers you can stand behind.
+            Shown on the Outreach page; worshippers and volunteers also appear on Home. Convocations, outreaches and prayers are counted automatically. Fill in the rest; empty ones are hidden. Only use numbers you can stand behind.
           </p>
           <ActionForm action={saveImpact} className="grid gap-5 sm:grid-cols-3">
             <Field label="Worshippers" htmlFor="worshippers" hint="e.g. 2,000+">
@@ -64,9 +64,9 @@ export default async function ContentAdmin() {
         <Card>
           <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="text-xl font-extrabold">Worship playlist</h2>
-            <Link href="/#watch" target="_blank" className="text-sm font-semibold text-royal-700 hover:underline">View ↗</Link>
+            <Link href="/events#playlist" target="_blank" className="text-sm font-semibold text-royal-700 hover:underline">View ↗</Link>
           </div>
-          <p className="mb-6 text-sm text-slate-600">Shown under the video on Home. Add a YouTube playlist, a Spotify playlist, or both. Leave both empty to hide it.</p>
+          <p className="mb-6 text-sm text-slate-600">Shown on the Events page. Add a YouTube playlist, a Spotify playlist, or both. Leave both empty to hide it.</p>
           <ActionForm action={savePlaylist} className="grid gap-5 sm:grid-cols-2">
             <Field label="YouTube playlist link" htmlFor="pl-youtube" hint="Contains “list=”">
               <input id="pl-youtube" name="youtube" defaultValue={playlist.youtubeList ? `https://www.youtube.com/playlist?list=${playlist.youtubeList}` : ""} className="field" />
@@ -74,7 +74,7 @@ export default async function ContentAdmin() {
             <Field label="Spotify playlist link" htmlFor="pl-spotify" hint="Spotify: Share > Copy link to playlist">
               <input id="pl-spotify" name="spotify" defaultValue={playlist.spotify.replace("/embed/", "/")} className="field" />
             </Field>
-            <Field label="Heading" htmlFor="pl-title" className="sm:col-span-2" hint="Optional. Default: Keep the altar burning all week">
+            <Field label="Heading" htmlFor="pl-title" className="sm:col-span-2" hint="Optional. Default: Keep worshipping all week">
               <input id="pl-title" name="title" maxLength={100} defaultValue={playlist.title} className="field" />
             </Field>
           </ActionForm>

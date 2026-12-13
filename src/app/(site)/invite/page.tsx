@@ -36,7 +36,7 @@ export default async function SharePage() {
     <>
       <PageHero
         eyebrow="Share TWC"
-        title="Bring someone to the altar"
+        title="Bring a friend to TWC"
         intro="Make your own card for your WhatsApp or Instagram status: an invitation before the night, or an “I was there” frame for your photo after it."
         image="/images/gallery/2025/praise-with-handkerchiefs.jpg"
       >
@@ -55,7 +55,7 @@ export default async function SharePage() {
       </section>
       <section id="frame" className="scroll-mt-24 border-t border-slate-100 bg-mist py-16 sm:py-24">
         <div className="container-x">
-          <SectionHeading eyebrow="Photo frame" title="I was at the altar" intro="Add a TWC frame to your photo from the night and share it." />
+          <SectionHeading eyebrow="Photo frame" title="I was at TWC" intro="Add a TWC frame to your photo from the night and share it." />
           <div className="mt-10">
             <FrameMaker editions={frames} />
           </div>

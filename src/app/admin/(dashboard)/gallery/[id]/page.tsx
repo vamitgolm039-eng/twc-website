@@ -51,7 +51,7 @@ export default async function EditGalleryItem({ params }: { params: Promise<{ id
                 <input id="sort" name="sort" type="number" step="1" defaultValue={r.sort} className="field" />
               </Field>
             </div>
-            {r.type === "image" && <Check name="featured" label="Show on the Home page" defaultChecked={r.featured} hint="The first 8 chosen photos appear on Home." />}
+            {r.type === "image" && <Check name="featured" label="Show on the Home page" defaultChecked={r.featured} hint="The first chosen photo appears on Home, beside “Who we are”." />}
             {r.type !== "image" && <input type="hidden" name="featured" value="" />}
             <Check name="published" label="Show on the website" defaultChecked={r.published} />
           </ActionForm>

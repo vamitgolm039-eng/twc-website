@@ -20,7 +20,7 @@ export default async function FeedbackPage() {
       <PageHero
         eyebrow="Feedback"
         title="How was your night?"
-        intro="Two minutes of your feedback helps us prepare a better altar next time. You can stay anonymous."
+        intro="Two minutes of your feedback helps us prepare a better convocation next time. You can stay anonymous."
         image="/images/gallery/2025/praise-with-handkerchiefs.jpg"
       />
       <section className="py-16 sm:py-24">

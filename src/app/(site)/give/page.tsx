@@ -13,7 +13,7 @@ export default function GivePage() {
   const b = site.bank;
   return (
     <>
-      <PageHero eyebrow="Give · Partner with us" title="Help us keep the altar burning" intro="Your gift keeps the convocation free for everyone and funds our outreach to orphans, widows, the aged and the less privileged." image="/images/gallery/outreach/potters-village-group.jpg" />
+      <PageHero eyebrow="Give · Partner with us" title="Help us keep TWC going" intro="Your gift keeps the convocation free for everyone and funds our outreach to orphans, widows, the aged and the less privileged." image="/images/gallery/outreach/potters-village-group.jpg" />
       <section className="py-16 sm:py-24">
         <div className="container-x grid gap-6 md:grid-cols-2">
           <div className="rounded-3xl border border-slate-200 p-7 shadow-sm">

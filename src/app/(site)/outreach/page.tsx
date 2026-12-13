@@ -3,9 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { GoalTracker } from "@/components/GoalTracker";
+import { ImpactBand } from "@/components/ImpactBand";
 import { PageHero, SectionHeading } from "@/components/PageHero";
 import { initiatives } from "@/data/site";
-import { getGallery, getOutreachGoal } from "@/lib/content";
+import { getEditions, getGallery, getImpact, getOutreach, getOutreachGoal, getPrayers } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Outreach",
@@ -21,7 +22,8 @@ const ways = [
 ];
 
 export default async function OutreachPage() {
-  const [gallery, outreachGoal] = await Promise.all([getGallery(), getOutreachGoal()]);
+  const [gallery, outreachGoal, impact, editions, outreach, prayers] = await Promise.all([getGallery(), getOutreachGoal(), getImpact(), getEditions(), getOutreach(), getPrayers()]);
+  const prayed = prayers.reduce((n, p) => n + p.prayed_count, 0);
   const photos = gallery.filter((g) => g.tag === "outreach" && g.type === "image" && !g.src.includes("certificate"));
 
   return (
@@ -37,6 +39,8 @@ export default async function OutreachPage() {
           <a href="#help" className="btn-outline">Ways to help</a>
         </div>
       </PageHero>
+
+      <ImpactBand impact={impact} convocations={editions.length} outreaches={outreach.length} prayers={prayed} />
 
       <section className="py-16 sm:py-24">
         <div className="container-x grid gap-12 lg:grid-cols-2 lg:items-center">

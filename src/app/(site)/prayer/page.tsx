@@ -3,6 +3,7 @@ import { PageHero, SectionHeading } from "@/components/PageHero";
 import { PrayerForm } from "@/components/PrayerForm";
 import { PrayerWall } from "@/components/PrayerWall";
 import { PrayerWatch } from "@/components/PrayerWatch";
+import { verseOfTheDay } from "@/data/verses";
 import { watchIsOpen, getNextEvent, getPrayers, getPrayerWatch } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ export default async function PrayerPage() {
   const watchOpen = watchIsOpen(next);
   const slots = watchOpen ? await getPrayerWatch(next) : [];
   const total = prayers.reduce((n, p) => n + p.prayed_count, 0);
+  const verse = verseOfTheDay();
 
   return (
     <>
@@ -34,13 +36,23 @@ export default async function PrayerPage() {
         {total > 0 && <p className="mt-6 text-sm font-semibold text-white/80">{total.toLocaleString("en-GB")} prayers prayed on this wall so far.</p>}
       </PageHero>
 
+      <section aria-label="Verse of the day" className="border-b border-slate-100 py-12 sm:py-14">
+        <div className="container-x mx-auto max-w-3xl text-center">
+          <p className="eyebrow">Verse of the day</p>
+          <blockquote className="mt-4">
+            <p className="font-serif text-2xl leading-snug text-navy-950 sm:text-3xl">“{verse.text}”</p>
+            <footer className="mt-4 font-display text-sm font-bold text-sky-500">{verse.ref} (KJV)</footer>
+          </blockquote>
+        </div>
+      </section>
+
       {watchOpen && next && (
         <section id="watch" className="scroll-mt-24 py-16 sm:py-24">
           <div className="container-x">
             <SectionHeading
               eyebrow="Prayer watch"
               title="Cover the convocation in prayer"
-              intro="For the 24 hours before the night, we pray in turns, so the altar is never without prayer. Pick a half-hour that suits you, and pray wherever you are. (Luke 18:1)"
+              intro="For the 24 hours before the night, we pray in turns, so the night is covered in prayer from start to finish. Pick a half-hour that suits you, and pray wherever you are. (Luke 18:1)"
             />
             <div className="mt-10">
               <PrayerWatch slots={slots} title={next.title} />

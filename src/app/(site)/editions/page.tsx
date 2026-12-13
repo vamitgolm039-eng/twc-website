@@ -15,7 +15,7 @@ export default async function EditionsPage() {
   const editions = await getEditions();
   return (
     <>
-      <PageHero eyebrow="The journey so far" title="Past editions" intro={`${editions.length} convocations since 2023, and over 2,000 worshippers gathered at the altar.`} image="/images/hero/worship-crowd.jpg" />
+      <PageHero eyebrow="The journey so far" title="Past editions" intro={`${editions.length} convocations since 2023, and over 2,000 worshippers gathered in worship.`} image="/images/hero/worship-crowd.jpg" />
       <section className="py-16 sm:py-24">
         <div className="container-x">
           <ol className="grid gap-8 md:grid-cols-2">

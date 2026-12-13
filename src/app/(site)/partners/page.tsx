@@ -32,7 +32,7 @@ export default async function PartnersPage() {
     <>
       <PageHero
         eyebrow="Partner with us"
-        title="Help us keep the altar burning"
+        title="Help us keep TWC going"
         intro="TWC is free to attend and run by young volunteers. Partners make every convocation, livestream and outreach possible."
         image="/images/hero/worship-crowd.jpg"
       >

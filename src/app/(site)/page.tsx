@@ -3,44 +3,35 @@ import Image from "next/image";
 import Link from "next/link";
 import { AddToCalendar } from "@/components/AddToCalendar";
 import { Countdown } from "@/components/Countdown";
-import { NewsletterForm } from "@/components/NewsletterForm";
 import { SectionHeading } from "@/components/PageHero";
 import { ordinal } from "@/data/editions";
-import { getEditions, getGallery, getImpact, getNextEvent, getOutreach, getOutreachGoal, getPrayers, getTestimonies, getWatch } from "@/lib/content";
-import { ImpactBand } from "@/components/ImpactBand";
-import { QuickActions } from "@/components/QuickActions";
-import { GalleryGrid } from "@/components/GalleryGrid";
+import { getEditions, getGallery, getImpact, getNextEvent, getWatch } from "@/lib/content";
 import { Intro } from "@/components/Intro";
-import { GoalTracker } from "@/components/GoalTracker";
-import { altarLivestream } from "@/data/gallery";
-import { conviction, partners, site } from "@/data/site";
-import { verseOfTheDay } from "@/data/verses";
+import { conviction, site } from "@/data/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const fmtDate = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" }).format(new Date(iso));
 
+// The homepage is kept short on purpose: who TWC is and the journey so far.
+// Everything else (outreach, gallery, testimonies, prayer, video) has its own page in the menu.
 export default async function Home() {
-  const [next, editions, watch, gallery, allTestimonies, goal, impact, outreach, prayers] = await Promise.all([
-    getNextEvent(),
-    getEditions(),
-    getWatch(),
-    getGallery(),
-    getTestimonies(),
-    getOutreachGoal(),
-    getImpact(),
-    getOutreach(),
-    getPrayers(),
-  ]);
-  const verse = verseOfTheDay();
-  const prayed = prayers.reduce((n, p) => n + p.prayed_count, 0);
-  const latest = editions[0];
-  // Photos ticked "Show on Home" in the admin; otherwise a selection from the latest years.
-  const featured = gallery.filter((g) => g.featured && g.type === "image");
-  const preview = (featured.length ? featured : gallery.filter((g) => g.type === "image" && (g.tag === "2025" || g.tag === "journey"))).slice(0, 8);
-  const testimonies = allTestimonies.slice(0, 3);
-  const shorts = gallery.filter((g) => g.type === "youtube" && g.w < g.h).filter((_, i) => i % 2 === 0).slice(0, 12);
+  const [next, editions, watch, impact, gallery] = await Promise.all([getNextEvent(), getEditions(), getWatch(), getImpact(), getGallery()]);
+  // The photo beside "Who we are": the first one ticked "Show on Home" in the admin, or a default.
+  const photo = gallery.find((g) => g.featured && g.type === "image" && !g.src.includes("/editions/")) ?? {
+    src: "/images/gallery/journey/hand-raised-in-worship.jpg",
+    alt: "A worshipper with a hand raised in worship",
+    w: 580,
+    h: 398,
+  };
+  // Every convocation side by side, oldest first: TWC is the story, not one night.
+  const journey = [...editions].sort((a, b) => a.year - b.year);
+  const stats = [
+    [String(editions.length), editions.length === 1 ? "Convocation" : "Convocations"],
+    [impact.worshippers, "Worshippers"],
+    [impact.volunteers, "Volunteers"],
+  ].filter(([n]) => n);
 
   return (
     <>
@@ -88,7 +79,7 @@ export default async function Home() {
             <p className="mt-5 max-w-xl text-lg text-white/80">
               {next?.startsAt
                 ? `${fmtDate(next.startsAt)} · ${next.venue}`
-                : "An interdenominational all-night gathering of worship and prayer in Accra, Ghana. Four convocations since 2023, and the altar is still burning. Get notified the moment the next date is announced."}
+                : `An interdenominational movement of young people raising the banner of Christ through worship. ${editions.length} all-night convocations in Accra since 2023, many churches, one name lifted high.`}
             </p>
             {next?.startsAt && (
               <div className="mt-8">
@@ -99,20 +90,14 @@ export default async function Home() {
               </div>
             )}
             <div className="mt-8 flex flex-wrap gap-3">
-              {next ? (
-                <Link href="/events#register" className="btn-primary">
-                  Register free
-                </Link>
-              ) : (
-                <a href="#newsletter" className="btn-primary">
-                  Get notified
-                </a>
-              )}
-              <a href="#watch" className="btn-outline">
-                Watch The Altar
-              </a>
-              <Link href="/invite" className="btn-outline">
-                Invite a friend
+              <Link href="/events#register" className="btn-primary">
+                {next ? "Register free" : "Get notified"}
+              </Link>
+              <Link href="/about" className="btn-outline">
+                Our story
+              </Link>
+              <Link href="/editions" className="btn-outline">
+                Past editions
               </Link>
             </div>
           </div>
@@ -123,205 +108,76 @@ export default async function Home() {
         </div>
       </section>
 
-      <QuickActions hasEvent={!!next} />
-
-      {/* CONVICTION */}
+      {/* WHO WE ARE */}
       <section className="py-16 sm:py-24">
         <div className="container-x grid gap-12 lg:grid-cols-2 lg:items-center">
           <div>
-            <SectionHeading eyebrow="Our conviction" title="Raising the banner of Christ through worship" />
+            <SectionHeading eyebrow="Who we are" title="Raising the banner of Christ through worship" />
             <p className="mt-5 text-lg leading-relaxed text-slate-600">{conviction.mission.text}</p>
-            <blockquote className="mt-6 border-l-4 border-gold-500 pl-5 text-lg text-navy-900 italic">
-              “{conviction.vision.text}”
-              <span className="mt-1 block text-sm font-semibold text-sky-400 not-italic">{conviction.vision.ref}</span>
-            </blockquote>
+            <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
+              {stats.map(([n, l]) => (
+                <div key={l}>
+                  <dt className="sr-only">{l}</dt>
+                  <dd className="font-serif text-4xl font-semibold text-royal-700">{n}</dd>
+                  <dd className="mt-1 text-xs font-bold tracking-widest text-slate-500 uppercase">{l}</dd>
+                </div>
+              ))}
+            </dl>
             <Link href="/about" className="btn-ghost mt-8">
-              About us
+              Read our story
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Image src="/images/gallery/journey/hand-raised-in-worship.jpg" alt="A worshipper with a hand raised in worship" width={580} height={398} className="row-span-2 h-full w-full rounded-2xl object-cover" />
-            <Image src="/images/gallery/2025/praise-with-handkerchiefs.jpg" alt="Worshippers singing with handkerchiefs raised" width={481} height={316} className="h-full w-full rounded-2xl object-cover" />
-            <Image src="/images/gallery/journey/stage-lights-wide.jpg" alt="The stage lit in blue" width={592} height={382} className="h-full w-full rounded-2xl object-cover" />
-          </div>
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            width={photo.w}
+            height={photo.h}
+            sizes="(min-width:1024px) 45vw, 100vw"
+            className="w-full rounded-3xl object-cover"
+          />
         </div>
       </section>
 
-      {/* LATEST EDITION */}
+      {/* THE JOURNEY: every edition */}
       <section className="smoke py-16 text-white sm:py-24">
-        <div className="container-x grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-          <Image src={latest.flyer} alt={`${latest.theme} flyer`} width={1200} height={2133} sizes="(min-width:1024px) 35vw, 90vw" className="mx-auto w-full max-w-xs rounded-2xl shadow-2xl shadow-black/40" />
-          <div>
-            <p className="eyebrow">Latest edition · {ordinal(latest.number)} convocation</p>
-            <h2 className="mt-3 text-4xl font-black text-white sm:text-5xl">{latest.theme}</h2>
-            <p className="mt-2 font-display text-lg font-bold text-sky-300">
-              {latest.scripture} · {latest.tagline}
-            </p>
-            <p className="mt-5 text-lg text-white/80">{latest.summary}</p>
-            <p className="mt-6 text-sm font-semibold tracking-wide text-white/60 uppercase">Ministers</p>
-            <p className="mt-2 text-white/90">{[...latest.ministers, ...latest.alsoMinistering].join(" · ")}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href={`/editions/${latest.year}`} className="btn-primary">
-                Relive {latest.theme}
-              </Link>
-              <Link href="/editions" className="btn-outline">
-                All editions
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* GALLERY PREVIEW */}
-      <section className="py-16 sm:py-24">
         <div className="container-x">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading eyebrow="Gallery" title="Moments at the altar" />
-            <Link href="/gallery" className="btn-ghost">View gallery</Link>
+            <div>
+              <p className="eyebrow">The journey so far</p>
+              <h2 className="mt-3 text-3xl font-black text-white sm:text-4xl">
+                {editions.length} convocations since {journey[0]?.year}
+              </h2>
+              <p className="mt-3 max-w-xl text-white/80">Each year has its own theme and its own word. Same mission, same Name lifted high.</p>
+            </div>
+            <Link href="/editions" className="btn-outline">All editions</Link>
           </div>
-          <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {preview.map((g, i) => (
-              <li key={g.src} className={i === 0 ? "col-span-2 row-span-2" : ""}>
-                <Image src={g.src} alt={g.alt} width={g.w} height={g.h} sizes="(min-width:640px) 25vw, 50vw" className="aspect-square h-full w-full rounded-xl object-cover" />
+          <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {journey.map((e) => (
+              <li key={e.year}>
+                <Link href={`/editions/${e.year}`} className="group block h-full overflow-hidden rounded-2xl bg-white/5 ring-1 ring-white/10 transition hover:-translate-y-1 hover:ring-gold-500/60">
+                  <Image src={e.flyer} alt={`${e.theme} flyer`} width={1200} height={2133} sizes="(min-width:1024px) 22vw, 45vw" className="aspect-[4/5] w-full object-cover object-top" />
+                  <div className="p-4 sm:p-5">
+                    <p className="text-xs font-bold tracking-widest text-gold-400 uppercase">
+                      {ordinal(e.number)} · {e.year}
+                    </p>
+                    <h3 className="mt-1 text-lg font-black text-white sm:text-xl">{e.theme}</h3>
+                    <p className="mt-1 text-sm text-white/70">{e.scripture}</p>
+                  </div>
+                </Link>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      <ImpactBand impact={impact} convocations={editions.length} outreaches={outreach.length} prayers={prayed} />
-
-      {/* OUTREACH */}
-      <section className="smoke py-16 text-white sm:py-24">
-        <div className="container-x grid gap-10 lg:grid-cols-2 lg:items-center">
-          <div>
-            <p className="eyebrow">Outreach · James 1:27</p>
-            <h2 className="mt-3 text-3xl font-black text-white sm:text-4xl">Worship that reaches the community</h2>
-            <p className="mt-5 text-lg text-white/80">
-              Beyond the altar, we serve the less privileged: orphans, widows, the aged, children with disabilities and young people in need.
-              School fees, donations, blood drives and medical screening are part of who we are.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/outreach" className="btn-gold">See our outreach</Link>
-              <Link href="/give" className="btn-outline">Support an outreach</Link>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Image src="/images/gallery/outreach/potters-village-group.jpg" alt="TWC team with the children of The Potter's Village" width={390} height={257} sizes="(min-width:1024px) 45vw, 100vw" className="col-span-2 w-full rounded-2xl object-cover" />
-            <Image src="/images/gallery/outreach/children-with-gifts.jpg" alt="Children receiving gifts" width={386} height={257} sizes="(min-width:1024px) 22vw, 50vw" className="h-full w-full rounded-2xl object-cover" />
-            <Image src="/images/gallery/outreach/presenting-donations.jpg" alt="Presenting donations at The Potter's Village" width={387} height={258} sizes="(min-width:1024px) 22vw, 50vw" className="h-full w-full rounded-2xl object-cover" />
-          </div>
-        </div>
-        {goal.active && (
-          <div className="container-x mt-12">
-            <GoalTracker goal={goal} tone="dark" />
-          </div>
-        )}
-      </section>
-
-      {/* WATCH */}
-      <section id="watch" className="scroll-mt-20 bg-mist py-16 sm:py-24">
-        <div className="container-x">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading
-              eyebrow="Watch"
-              title={watch.youtubeId ? watch.title || "Watch now" : "Relive The Altar"}
-              intro={watch.youtubeId ? "Plus clips from our convocations." : "The full livestream of TWC'26, plus clips from our convocations."}
-            />
-            <a href={site.socials.youtube} target="_blank" rel="noopener noreferrer" className="btn-ghost">
-              Subscribe on YouTube
-            </a>
-          </div>
-          <div className="mt-10 aspect-video overflow-hidden rounded-2xl bg-navy-950 shadow-xl">
-            <iframe
-              src={`https://www.youtube-nocookie.com/embed/${watch.youtubeId || altarLivestream.youtubeId}`}
-              title={watch.youtubeId ? watch.title || "The Worship Convocation on YouTube" : altarLivestream.title}
-              loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-              className="size-full"
-            />
-          </div>
-          <div className="mt-10">
-            <GalleryGrid items={shorts} layout="strip" />
-          </div>
-        </div>
-      </section>
-
-      {/* TESTIMONIES */}
-      {testimonies.length > 0 && (
-        <section className="py-16 sm:py-24">
-          <div className="container-x">
-            <SectionHeading eyebrow="Testimonies" title="What God has done" center />
-            <ul className="mt-10 grid gap-5 md:grid-cols-3">
-              {testimonies.map((t) => (
-                <li key={t.id} className="flex flex-col rounded-3xl bg-mist p-7">
-                  <span className="font-display text-5xl leading-none font-black text-sky-400" aria-hidden="true">“</span>
-                  <p className="mt-2 line-clamp-[8] text-slate-700">{t.body}</p>
-                  <p className="mt-auto pt-5 font-bold text-navy-950">{t.name}</p>
-                  {t.edition_year && <p className="text-sm text-slate-500">TWC {t.edition_year}</p>}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-10 text-center">
-              <Link href="/testimonies" className="btn-ghost">Read more &amp; share yours</Link>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* VERSE OF THE DAY + PRAYER WALL */}
+      {/* ONE CLOSING INVITATION */}
       <section className="py-16 sm:py-20">
-        <div className="container-x mx-auto max-w-3xl text-center">
-          <p className="eyebrow">Verse of the day</p>
-          <blockquote className="mt-4">
-            <p className="font-serif text-2xl leading-snug text-navy-950 sm:text-3xl">“{verse.text}”</p>
-            <footer className="mt-4 font-display text-sm font-bold text-sky-500">{verse.ref} (KJV)</footer>
-          </blockquote>
+        <div className="container-x mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-black sm:text-4xl">Be part of TWC</h2>
+          <p className="mt-4 text-lg text-slate-600">Serve on a team, or give to keep the convocation free for everyone and support our outreach.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/prayer#ask" className="btn-primary">Share a prayer request</Link>
-            <Link href="/prayer#wall" className="btn-ghost">Pray for others</Link>
-          </div>
-        </div>
-      </section>
-
-      {/* PARTNERS */}
-      <section className="border-y border-slate-100 py-14">
-        <div className="container-x">
-          <p className="text-center font-display text-xs font-bold tracking-[0.25em] text-slate-500 uppercase">Our partners</p>
-          <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-10 gap-y-6">
-            {partners.media.map((p) => (
-              <li key={p.name}>
-                <Image src={p.logo} alt={p.name} width={480} height={300} className="h-12 w-auto object-contain sm:h-14" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* GIVE CTA */}
-      <section className="py-16 sm:py-24">
-        <div className="container-x">
-          <div className="smoke relative overflow-hidden rounded-3xl px-6 py-12 text-center sm:px-12 sm:py-16">
-            <p className="eyebrow">Partner with us</p>
-            <h2 className="mx-auto mt-3 max-w-2xl text-3xl font-black text-white sm:text-4xl">Help us keep the altar burning</h2>
-            <p className="mx-auto mt-4 max-w-xl text-white/80">
-              Your giving keeps the convocation free for everyone and supports our outreach to orphans, widows and the less privileged (James 1:27).
-            </p>
-            <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <Link href="/give" className="btn-gold">Give now</Link>
-              <Link href="/partners" className="btn-outline">Become a partner</Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* NEWSLETTER */}
-      <section id="newsletter" className="scroll-mt-20 pb-20">
-        <div className="container-x">
-          <div className="mx-auto max-w-2xl text-center">
-            <SectionHeading eyebrow="Newsletter" title="Be the first to know" intro="Dates, ministers and updates for the next convocation, straight to your inbox." center />
-            <NewsletterForm className="mx-auto mt-8 max-w-lg text-left" />
+            <Link href="/volunteer" className="btn-primary">Volunteer</Link>
+            <Link href="/give" className="btn-gold">Give</Link>
           </div>
         </div>
       </section>

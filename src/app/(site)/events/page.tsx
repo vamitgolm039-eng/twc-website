@@ -233,7 +233,7 @@ export default async function EventsPage() {
               <div className={coming >= 10 ? "mt-16" : ""}>
                 <SectionHeading
                   eyebrow="Churches in the house"
-                  title={`${churches.total} churches, one altar`}
+                  title={`${churches.total} churches, one convocation`}
                   intro="People from all these churches have registered so far. Every denomination, one name lifted high."
                 />
                 {churches.named.length > 0 && (
@@ -303,7 +303,7 @@ export default async function EventsPage() {
         <div className="container-x">
           <p className="eyebrow">Experience &amp; expectations</p>
           <h2 className="mt-3 text-3xl font-black text-white sm:text-4xl">
-            A night at the altar
+            A night of worship & prayer
           </h2>
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
             <div className="rounded-3xl bg-white/5 p-7">
@@ -424,7 +424,7 @@ export default async function EventsPage() {
       {(playlist.youtubeList || playlist.spotify) && (
         <section id="playlist" className="scroll-mt-24 py-16 sm:py-24">
           <div className="container-x">
-            <SectionHeading eyebrow="Worship playlist" title={playlist.title || "Keep the altar burning all week"} intro="Songs from our convocations, to worship with at home, on the road or at work." />
+            <SectionHeading eyebrow="Worship playlist" title={playlist.title || "Keep worshipping all week"} intro="Songs from our convocations, to worship with at home, on the road or at work." />
             <div className="mt-8 grid gap-6 lg:grid-cols-2">
               {playlist.youtubeList && (
                 <div className="aspect-video overflow-hidden rounded-2xl bg-navy-950 shadow-xl">

@@ -33,7 +33,7 @@ export default async function PartnerPackPage() {
           <p className="eyebrow mt-8">Partnership pack</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-black text-white sm:text-5xl">Partner with The Worship Convocation</h1>
           <p className="mt-4 max-w-2xl text-lg text-white/80">
-            An interdenominational all-night gathering of worship and prayer in Accra, Ghana, free for everyone and run by young volunteers. Beyond the altar, we serve orphans, widows, the aged and young people in need.
+            An interdenominational all-night gathering of worship and prayer in Accra, Ghana, free for everyone and run by young volunteers. Beyond the convocations, we serve orphans, widows, the aged and young people in need.
           </p>
           <div className="mt-8 flex flex-wrap gap-3 print:hidden">
             <Link href="/partners#enquire" className="btn-gold">Become a partner</Link>
@@ -78,7 +78,7 @@ export default async function PartnerPackPage() {
       {outreach.length > 0 && (
         <section className="bg-mist py-14 break-inside-avoid">
           <div className="container-x">
-            <p className="eyebrow">Beyond the altar</p>
+            <p className="eyebrow">Beyond the convocations</p>
             <h2 className="mt-2 text-3xl font-extrabold">Outreach &amp; donations</h2>
             <ul className="mt-8 grid gap-6 md:grid-cols-2">
               {outreach.map((a) => (

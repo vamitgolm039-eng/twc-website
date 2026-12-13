@@ -15,7 +15,7 @@ export default async function OutreachAdmin() {
 
   return (
     <>
-      <AdminHeader title="Outreach" intro="Outreaches and donations on the Events page, and the goal tracker on Home and Outreach." />
+      <AdminHeader title="Outreach" intro="Outreaches and donations on the Events page, and the goal tracker on the Outreach page." />
 
       <div className="grid gap-6">
         <Card>

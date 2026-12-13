@@ -29,7 +29,7 @@ export default async function TestimoniesAdmin({ searchParams }: { searchParams:
     <>
       <AdminHeader
         title="Testimonies"
-        intro={<>Shared through the <Link href="/testimonies" target="_blank" className="font-semibold text-royal-700 hover:underline">Testimonies page</Link>. Nothing appears on the website until it&apos;s approved. Featured ones show first, and the top three appear on Home.</>}
+        intro={<>Shared through the <Link href="/testimonies" target="_blank" className="font-semibold text-royal-700 hover:underline">Testimonies page</Link>. Nothing appears on the website until it&apos;s approved. Featured ones show first.</>}
       />
       <nav aria-label="Status" className="mb-6 flex flex-wrap gap-2">
         {tabs.map((t, i) => (

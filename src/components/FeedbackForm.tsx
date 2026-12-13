@@ -32,7 +32,7 @@ export function FeedbackForm({ editions }: { editions: string[] }) {
     return (
       <div role="status" className="rounded-2xl border border-sky-400/40 bg-sky-100 p-6 text-navy-950">
         <h3 className="text-xl font-extrabold">Thank you! 🙏</h3>
-        <p className="mt-2">Your feedback goes straight to the team and helps us prepare an even better altar next time.</p>
+        <p className="mt-2">Your feedback goes straight to the team and helps us prepare an even better convocation next time.</p>
         <button type="button" onClick={reset} className="btn-ghost mt-4">Send more feedback</button>
       </div>
     );

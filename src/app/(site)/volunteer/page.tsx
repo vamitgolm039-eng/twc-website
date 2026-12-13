@@ -16,7 +16,7 @@ export default async function VolunteerPage() {
     <>
       <PageHero
         eyebrow="Volunteer"
-        title="Serve at the altar"
+        title="Serve with TWC"
         intro="Every convocation is carried by young people who give their gifts and their nights to serve God and His people. There's a place for you."
         image="/images/gallery/journey/stage-lights-wide.jpg"
       >
