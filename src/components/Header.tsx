@@ -78,16 +78,16 @@ export function Header() {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const groupActive = (items: Item[]) => items.some((i) => isActive(i.href));
   const pill = (active: boolean) =>
-    `inline-flex items-center gap-1 rounded-full px-2.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors xl:px-3 ${
+    `inline-flex items-center gap-1 rounded-full px-[7px] py-2 text-[13px] font-semibold whitespace-nowrap transition-colors xl:px-3 xl:text-sm ${
       active ? "bg-white/10 text-white" : "text-white/80 hover:bg-white/5 hover:text-white"
     }`;
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-navy-950/95 backdrop-blur">
-      <div className="container-x flex h-16 items-center justify-between gap-4 lg:h-20">
+      <div className="container-x flex h-16 items-center justify-between gap-3 lg:h-20 xl:gap-4">
         <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="The Worship Convocation – home">
           <Image src="/images/brand/logo.png" alt="" width={696} height={461} priority className="h-10 w-auto lg:h-12" />
-          <span className="hidden font-display text-sm leading-tight font-extrabold tracking-wide text-white sm:block lg:hidden xl:block">
+          <span className="hidden font-display text-sm leading-tight font-extrabold tracking-wide text-white sm:block lg:text-xs xl:text-sm">
             THE WORSHIP
             <br />
             <span className="text-sky-300">CONVOCATION</span>
