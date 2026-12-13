@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 // Full-screen opening shown on a visitor's first homepage view in a session (about 7 seconds).
 // Skipped for returning visits in the same session. With reduced motion it shows a still brand screen.
 const KEY = "twc-intro-seen";
-const LENGTH_MS = 7600;
+const LENGTH_MS = 6200; // goes into the site by itself shortly after the logo appears
 
 // The sharpest worship photos we have (about 1000px wide or more).
 const shots = [
@@ -56,6 +56,7 @@ export function Intro() {
       <script dangerouslySetInnerHTML={{ __html: preCheck }} />
       <div
         id="twc-intro"
+        onClick={close}
         role="dialog"
         aria-label="Welcome to The Worship Convocation"
         className={`fixed inset-0 z-[100] overflow-hidden bg-ink transition-opacity duration-700 ${state === "leaving" ? "pointer-events-none opacity-0" : "opacity-100"}`}
@@ -85,9 +86,6 @@ export function Intro() {
             </div>
             <h1 className="mt-6 font-serif text-4xl font-semibold text-white sm:text-6xl">The Worship Convocation</h1>
             <p className="mt-3 font-display text-xs font-bold tracking-[0.35em] text-gold-400 uppercase sm:text-sm">A convocation of worshippers</p>
-            <button type="button" onClick={close} className="btn-primary mt-8">
-              Enter
-            </button>
           </div>
         </div>
 
