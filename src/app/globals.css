@@ -157,3 +157,13 @@ p.headline {
   0%, 100% { opacity: 0; }
   25%, 75% { opacity: 1; }
 }
+
+/* Homepage slideshow (components/HeroSlides.tsx): the dot of the current slide fills up while it waits. */
+.slide-progress {
+  animation: slide-progress linear both;
+  transform-origin: left;
+}
+@keyframes slide-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

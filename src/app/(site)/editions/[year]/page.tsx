@@ -6,6 +6,7 @@ import { GalleryGrid } from "@/components/GalleryGrid";
 import { PageHero } from "@/components/PageHero";
 import { ordinal } from "@/data/editions";
 import { site } from "@/data/site";
+import { photoPosition } from "@/lib/ministers";
 import { getEdition, getEditions, getGallery } from "@/lib/content";
 
 type Props = { params: Promise<{ year: string }> };
@@ -22,14 +23,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${e.theme} (${e.year})`,
     description: `The ${ordinal(e.number)} Worship Convocation, "${e.theme}" (${e.scripture}), with ${e.ministers.slice(0, 4).join(", ")} and more. ${e.venue}.`,
     alternates: { canonical: `/editions/${e.year}` },
-    openGraph: e.flyer ? { images: [{ url: e.flyer }] } : undefined,
   };
 }
 
 const fmt = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
-
-// Where to aim the crop for portraits whose subject is off-centre in the original photo.
-const photoPosition = (src: string) => (src.includes("stevebryte-makafui") ? "object-[72%_top]" : "object-top");
 
 export default async function EditionPage({ params }: Props) {
   const { year } = await params;
@@ -89,6 +86,13 @@ export default async function EditionPage({ params }: Props) {
                 </div>
               ))}
             </dl>
+            <Link href={`/recap/${e.year}`} className="mt-6 flex items-center justify-between gap-4 rounded-2xl bg-navy-950 p-5 text-white transition hover:bg-royal-700">
+              <span>
+                <span className="block font-display font-bold">Were you there?</span>
+                <span className="text-sm text-white/75">Get your “I was there” card for your status</span>
+              </span>
+              <span aria-hidden="true" className="text-2xl">→</span>
+            </Link>
 
             {e.highlights.length > 0 && (
               <>

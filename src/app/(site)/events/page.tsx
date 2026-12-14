@@ -9,6 +9,7 @@ import { RegistrationForm } from "@/components/RegistrationForm";
 import { experience } from "@/data/events";
 import { watchIsOpen, getChurches, getEditions, getNextEvent, getOutreach, getPlaylist, getRegionCounts } from "@/lib/content";
 import { GhanaMap } from "@/components/GhanaMap";
+import { GetThere } from "@/components/GetThere";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -181,6 +182,7 @@ export default async function EventsPage() {
                   </div>
                 ))}
               </dl>
+              {ev.venue && <GetThere venue={ev.venue} query={ev.venueMapQuery} />}
               {ev.flyer && (
                 <Image
                   src={ev.flyer}

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { AddToCalendar } from "@/components/AddToCalendar";
-import { Countdown } from "@/components/Countdown";
 import { SectionHeading } from "@/components/PageHero";
 import { ordinal } from "@/data/editions";
 import { getEditions, getGallery, getImpact, getNextEvent, getWatch } from "@/lib/content";
 import { Intro } from "@/components/Intro";
+import { HeroSlides } from "@/components/HeroSlides";
 import { conviction, site } from "@/data/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -65,53 +64,74 @@ export default async function Home() {
           </div>
         </section>
       )}
-      {/* HERO */}
-      <section className="smoke relative isolate overflow-hidden">
-        <Image src="/images/hero/worship-crowd.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover object-bottom opacity-40" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/30 via-navy-950/60 to-navy-950" />
-        <div className="container-x grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1.15fr_0.85fr] lg:py-28">
-          <div>
-            <p className="eyebrow">{next ? "Next convocation" : "Interdenominational worship & prayer · Accra"}</p>
-            <h1 className="mt-4 text-4xl leading-[1.05] font-black text-white sm:text-6xl">
-              {next?.title ?? site.name}
-            </h1>
-            {!next && (
-              <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold-500/40 bg-gold-500/10 px-4 py-1.5 text-sm font-semibold text-gold-400">
-                <span className="size-2 animate-pulse rounded-full bg-gold-500" aria-hidden="true" />
-                Next convocation: details coming soon
-              </p>
-            )}
-            <p className="mt-5 max-w-xl text-lg text-white/80">
-              {next?.startsAt
-                ? `${fmtDate(next.startsAt)} · ${next.venue}`
-                : `An interdenominational movement of young people raising the banner of Christ through worship. ${editions.length} all-night convocations in Accra since 2023, many churches, one name lifted high.`}
-            </p>
-            {next?.startsAt && (
-              <div className="mt-8">
-                <Countdown to={next.startsAt} />
-                <div className="mt-6">
-                  <AddToCalendar ev={next} tone="dark" />
-                </div>
-              </div>
-            )}
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/events#register" className="btn-primary">
-                {next ? "Register free" : "Get notified"}
-              </Link>
-              <Link href="/about" className="btn-outline">
-                Our story
-              </Link>
-              <Link href="/editions" className="btn-outline">
-                Past editions
-              </Link>
-            </div>
-          </div>
-          <div className="relative mx-auto hidden w-full max-w-sm lg:block">
-            <div className="absolute -inset-4 rounded-[2rem] bg-sky-400/20 blur-2xl" aria-hidden="true" />
-            <Image src="/images/brand/logo.png" alt="" width={696} height={461} className="relative w-full" />
-          </div>
-        </div>
-      </section>
+      {/* HERO: a slideshow, one catchy line and one way in per slide */}
+      <HeroSlides
+        slides={[
+          {
+            image: "/images/hero/worship-crowd.jpg",
+            position: "object-bottom",
+            eyebrow: next ? "Next convocation" : "Interdenominational worship & prayer · Accra",
+            title: (
+              <>
+                A convocation of <span className="accent text-sky-300">worshippers.</span>
+              </>
+            ),
+            text: next?.startsAt ? `${next.title} · ${fmtDate(next.startsAt)} · ${next.venue}` : "Next convocation: details coming soon.",
+            links: [{ href: "/events#register", label: next ? "Register free" : "Get notified", primary: true }],
+          },
+          {
+            image: "/images/gallery/2024/minister-on-stage-dunamis.jpg",
+            position: "object-[50%_30%]",
+            eyebrow: "Our story",
+            title: (
+              <>
+                Many churches. <span className="accent text-gold-400">One</span> Name lifted high.
+              </>
+            ),
+            text: "An interdenominational movement of young people raising the banner of Christ through worship.",
+            links: [{ href: "/about", label: "Our story", primary: true }],
+          },
+          {
+            image: "/images/gallery/journey/stage-lights-wide.jpg",
+            eyebrow: "The journey so far",
+            title: (
+              <>
+                {editions.length} convocations, <span className="accent text-sky-300">one</span> story.
+              </>
+            ),
+            links: [{ href: "/editions", label: "Past editions", primary: true }],
+            chips: journey.map((e) => ({ href: `/editions/${e.year}`, label: `${e.year} · ${e.theme}` })),
+          },
+          {
+            image: "/images/gallery/2024/vivi-adjei-ministering.jpg",
+            position: "object-[50%_35%]",
+            eyebrow: "Watch",
+            title: (
+              <>
+                One night. <span className="accent text-sky-300">One voice.</span>
+              </>
+            ),
+            links: [
+              { href: "#watch", label: "Watch the videos", primary: true },
+              { href: "/gallery", label: "Gallery" },
+            ],
+          },
+          {
+            image: "/images/ministers/2026/team-eternity-ghana.jpg",
+            position: "object-[50%_30%]",
+            eyebrow: "Get involved",
+            title: (
+              <>
+                Be part of <span className="accent text-gold-400">it.</span>
+              </>
+            ),
+            links: [
+              { href: "/volunteer", label: "Volunteer", primary: true },
+              { href: "/give", label: "Give" },
+            ],
+          },
+        ]}
+      />
 
       {/* WHO WE ARE */}
       <section className="py-16 sm:py-24">
@@ -129,7 +149,7 @@ export default async function Home() {
               ))}
             </dl>
             <Link href="/about" className="btn-ghost mt-8">
-              Read our story
+              Our story
             </Link>
           </div>
           <Image
@@ -177,7 +197,7 @@ export default async function Home() {
 
       {/* VIDEOS */}
       {videos.length > 0 && (
-        <section className="py-16 sm:py-24">
+        <section id="watch" className="scroll-mt-20 py-16 sm:py-24">
           <div className="container-x">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <SectionHeading eyebrow="Watch" title="Moments from the convocation" />
