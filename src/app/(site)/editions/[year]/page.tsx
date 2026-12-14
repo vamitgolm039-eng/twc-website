@@ -28,6 +28,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const fmt = (iso: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date(iso));
 
+// Where to aim the crop for portraits whose subject is off-centre in the original photo.
+const photoPosition = (src: string) => (src.includes("stevebryte-makafui") ? "object-[72%_top]" : "object-top");
+
 export default async function EditionPage({ params }: Props) {
   const { year } = await params;
   const editions = await getEditions();
@@ -108,7 +111,7 @@ export default async function EditionPage({ params }: Props) {
             {allMinisters.map((m) => (
               <li key={m} className="overflow-hidden rounded-2xl bg-white shadow-sm">
                 {minPhotos[m] ? (
-                  <Image src={minPhotos[m]} alt={m} width={400} height={480} sizes="(min-width:1024px) 22vw, (min-width:640px) 30vw, 45vw" className="aspect-[5/6] w-full object-cover object-top" />
+                  <Image src={minPhotos[m]} alt={m} width={400} height={480} sizes="(min-width:1024px) 22vw, (min-width:640px) 30vw, 45vw" className={`aspect-[5/6] w-full object-cover ${photoPosition(minPhotos[m])}`} />
                 ) : (
                   <div className="flex aspect-[5/6] w-full items-center justify-center bg-navy-950 font-display text-4xl font-black text-sky-300" aria-hidden="true">
                     {m.replace(/^(Ps|Min|Rev|Dr)\.\s*/i, "").split(/\s+/).filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("")}

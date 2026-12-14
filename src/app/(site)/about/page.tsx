@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { SectionHeading } from "@/components/PageHero";
+import { Timeline } from "@/components/Timeline";
 import { ordinal } from "@/data/editions";
 import { conviction } from "@/data/site";
 import { getEditions, getFounder, getTeam } from "@/lib/content";
@@ -74,37 +75,22 @@ export default async function AboutPage() {
               {story.length} nights, <span className="accent text-royal-600">one</span> conviction.
             </h2>
           </div>
-          <ol className="mt-16 space-y-16 sm:space-y-24">
-            {story.map((e, i) => (
-              <li key={e.year} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
-                <Image
-                  src={e.flyer}
-                  alt={`${e.theme} flyer`}
-                  width={1200}
-                  height={2133}
-                  sizes="(min-width:1024px) 40vw, 90vw"
-                  className={`mx-auto aspect-[4/5] w-full max-w-md rounded-3xl object-cover object-top shadow-xl ${i % 2 ? "lg:order-2" : ""}`}
-                />
-                <div className={i % 2 ? "lg:order-1" : ""}>
-                  <p className="font-display text-sm font-bold tracking-[0.2em] text-royal-600 uppercase">
-                    {String(i + 1).padStart(2, "0")} · {e.year} · {ordinal(e.number)} convocation
-                  </p>
-                  <h3 className="mt-3 text-4xl text-navy-950 sm:text-5xl">
-                    <span className="accent">{e.theme}</span>
-                  </h3>
-                  <p className="mt-2 font-display font-bold text-sky-500">
-                    {e.scripture}
-                    {e.tagline ? ` · ${e.tagline}` : ""}
-                  </p>
-                  <p className="mt-5 text-lg leading-relaxed text-slate-700">{e.summary}</p>
-                  <p className="mt-3 text-sm text-slate-500">{venueName(e.venue)}</p>
-                  <Link href={`/editions/${e.year}`} className="btn-ghost mt-6">
-                    Relive {e.theme}
-                  </Link>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div className="mx-auto mt-16 max-w-5xl">
+            <Timeline
+              steps={story.map((e, i) => ({
+                key: String(e.year),
+                eyebrow: `${String(i + 1).padStart(2, "0")} · ${e.year} · ${ordinal(e.number)} convocation`,
+                title: e.theme,
+                sub: `${e.scripture}${e.tagline ? ` · ${e.tagline}` : ""}`,
+                body: e.summary,
+                meta: venueName(e.venue),
+                image: e.flyer,
+                alt: `${e.theme} flyer`,
+                href: `/editions/${e.year}`,
+                linkLabel: `Relive ${e.theme}`,
+              }))}
+            />
+          </div>
         </div>
       </section>
 

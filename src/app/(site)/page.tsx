@@ -1,38 +1,41 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { AddToCalendar } from "@/components/AddToCalendar";
 import { Countdown } from "@/components/Countdown";
+import { SectionHeading } from "@/components/PageHero";
 import { ordinal } from "@/data/editions";
 import { getEditions, getGallery, getImpact, getNextEvent, getWatch } from "@/lib/content";
 import { Intro } from "@/components/Intro";
-import { conviction } from "@/data/site";
+import { conviction, site } from "@/data/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const fmtDate = (iso: string) =>
   new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Accra" }).format(new Date(iso));
 
-const Arrow = () => (
-  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M5 12h14m-6-6 6 6-6 6" />
-  </svg>
-);
-
-// The homepage is short on purpose: a few big statements, then the menu pages carry the rest.
+// The homepage is kept short on purpose: who TWC is, the journey so far and a few videos.
+// Everything else (outreach, gallery, testimonies, prayer) has its own page in the menu.
 export default async function Home() {
   const [next, editions, watch, impact, gallery] = await Promise.all([getNextEvent(), getEditions(), getWatch(), getImpact(), getGallery()]);
-  // The photo behind "One night. One voice.": the first one ticked "Show on Home" in the admin, or a default.
+  // The photo beside "Who we are": the first one ticked "Show on Home" in the admin, or a default.
   const photo = gallery.find((g) => g.featured && g.type === "image" && !g.src.includes("/editions/")) ?? {
     src: "/images/gallery/journey/hand-raised-in-worship.jpg",
     alt: "A worshipper with a hand raised in worship",
+    w: 580,
+    h: 398,
   };
   // Every convocation side by side, oldest first: TWC is the story, not one night.
   const journey = [...editions].sort((a, b) => a.year - b.year);
-  const joinHref = "/events#register";
+  // A few short videos, newest edition first (the rest are on each edition's page).
+  const videos = [...editions]
+    .sort((a, b) => b.year - a.year)
+    .flatMap((e) => e.videos.map((v) => ({ ...v, year: e.year, theme: e.theme })))
+    .slice(0, 4);
   const stats = [
-    [String(editions.length), editions.length === 1 ? "convocation" : "convocations"],
-    [impact.worshippers, "worshippers"],
-    [impact.volunteers, "volunteers"],
+    [String(editions.length), editions.length === 1 ? "Convocation" : "Convocations"],
+    [impact.worshippers, "Worshippers"],
+    [impact.volunteers, "Volunteers"],
   ].filter(([n]) => n);
 
   return (
@@ -62,120 +65,157 @@ export default async function Home() {
           </div>
         </section>
       )}
-      {/* HERO: one big line over a black-and-white worship photo */}
-      <section className="relative isolate flex min-h-[calc(100svh-4.5rem)] items-center overflow-hidden bg-navy-950 text-white">
-        <Image src="/images/hero/worship-crowd.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover object-bottom opacity-75 grayscale" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/30 via-navy-950/40 to-navy-950/90" />
-        <div className="container-x w-full py-20 text-center">
-          <p className="eyebrow text-sky-300">Interdenominational worship &amp; prayer · Accra</p>
-          <h1 className="headline mx-auto mt-6 max-w-5xl text-5xl text-white sm:text-7xl lg:text-[6.5rem]">
-            A convocation of <span className="accent text-sky-300">worshippers.</span>
-          </h1>
-          {next?.startsAt && (
-            <div className="mt-10 flex flex-col items-center">
-              <Countdown to={next.startsAt} />
-            </div>
-          )}
-          <div className="mt-10 flex items-center justify-center gap-2">
-            <Link href={joinHref} className="btn-primary px-8">
-              {next ? "Register free" : "Join us"}
-            </Link>
-            <Link href={joinHref} aria-label={next ? "Register free" : "Join us"} className="flex size-12 items-center justify-center rounded-full bg-royal-600 text-white transition hover:bg-royal-500">
-              <Arrow />
-            </Link>
-          </div>
-
-          {/* Next convocation card: floats bottom-left on large screens (the WhatsApp button sits bottom-right) */}
-          <div className="mx-auto mt-12 flex max-w-sm items-center gap-5 rounded-3xl bg-white/95 p-4 text-left text-navy-950 shadow-2xl lg:absolute lg:bottom-8 lg:left-8 lg:mt-0">
-            <Image src="/images/brand/logo.png" alt="" width={696} height={461} className="size-20 shrink-0 rounded-full bg-navy-950 object-contain p-2 sm:size-24" />
-            <div>
-              <p className="text-[11px] font-bold tracking-[0.2em] text-royal-600 uppercase">Next convocation</p>
-              <p className="mt-1 font-serif text-xl leading-tight">{next?.title ?? "Details coming soon"}</p>
-              <p className="text-sm text-slate-600">{next?.startsAt ? fmtDate(next.startsAt) : "Be the first to know"}</p>
-              <Link href="/events" className="mt-2 inline-flex rounded-full border border-navy-950/30 px-4 py-1.5 text-sm font-semibold hover:bg-navy-950 hover:text-white">
-                {next ? "Details & registration" : "Get notified"}
+      {/* HERO */}
+      <section className="smoke relative isolate overflow-hidden">
+        <Image src="/images/hero/worship-crowd.jpg" alt="" fill priority sizes="100vw" className="-z-20 object-cover object-bottom opacity-40" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/30 via-navy-950/60 to-navy-950" />
+        <div className="container-x grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1.15fr_0.85fr] lg:py-28">
+          <div>
+            <p className="eyebrow">{next ? "Next convocation" : "Interdenominational worship & prayer · Accra"}</p>
+            <h1 className="mt-4 text-4xl leading-[1.05] font-black text-white sm:text-6xl">
+              {next?.title ?? site.name}
+            </h1>
+            {!next && (
+              <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-gold-500/40 bg-gold-500/10 px-4 py-1.5 text-sm font-semibold text-gold-400">
+                <span className="size-2 animate-pulse rounded-full bg-gold-500" aria-hidden="true" />
+                Next convocation: details coming soon
+              </p>
+            )}
+            <p className="mt-5 max-w-xl text-lg text-white/80">
+              {next?.startsAt
+                ? `${fmtDate(next.startsAt)} · ${next.venue}`
+                : `An interdenominational movement of young people raising the banner of Christ through worship. ${editions.length} all-night convocations in Accra since 2023, many churches, one name lifted high.`}
+            </p>
+            {next?.startsAt && (
+              <div className="mt-8">
+                <Countdown to={next.startsAt} />
+                <div className="mt-6">
+                  <AddToCalendar ev={next} tone="dark" />
+                </div>
+              </div>
+            )}
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/events#register" className="btn-primary">
+                {next ? "Register free" : "Get notified"}
+              </Link>
+              <Link href="/about" className="btn-outline">
+                Our story
+              </Link>
+              <Link href="/editions" className="btn-outline">
+                Past editions
               </Link>
             </div>
           </div>
+          <div className="relative mx-auto hidden w-full max-w-sm lg:block">
+            <div className="absolute -inset-4 rounded-[2rem] bg-sky-400/20 blur-2xl" aria-hidden="true" />
+            <Image src="/images/brand/logo.png" alt="" width={696} height={461} className="relative w-full" />
+          </div>
         </div>
       </section>
 
-      {/* STATEMENT BAND */}
-      <section className="bg-royal-700 pt-20 pb-32 text-center text-white sm:pt-24 sm:pb-40">
-        <div className="container-x">
-          <p className="headline mx-auto max-w-4xl text-3xl text-white sm:text-5xl">
-            Many churches. <span className="accent text-gold-400">One</span> Name lifted high.
-          </p>
-          <p className="mt-6 text-lg text-white/80">“O come, let us worship and bow down.” Psalm 95:6</p>
+      {/* WHO WE ARE */}
+      <section className="py-16 sm:py-24">
+        <div className="container-x grid gap-12 lg:grid-cols-2 lg:items-center">
+          <div>
+            <SectionHeading eyebrow="Who we are" title="Raising the banner of Christ through worship" />
+            <p className="mt-5 text-lg leading-relaxed text-slate-600">{conviction.mission.text}</p>
+            <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
+              {stats.map(([n, l]) => (
+                <div key={l}>
+                  <dt className="sr-only">{l}</dt>
+                  <dd className="font-serif text-4xl font-semibold text-royal-700">{n}</dd>
+                  <dd className="mt-1 text-xs font-bold tracking-widest text-slate-500 uppercase">{l}</dd>
+                </div>
+              ))}
+            </dl>
+            <Link href="/about" className="btn-ghost mt-8">
+              Read our story
+            </Link>
+          </div>
+          <Image
+            src={photo.src}
+            alt={photo.alt}
+            width={photo.w}
+            height={photo.h}
+            sizes="(min-width:1024px) 45vw, 100vw"
+            className="w-full rounded-3xl object-cover"
+          />
         </div>
-      </section>
-
-      {/* WHAT WE DO: rises over the blue band on a curve */}
-      <section className="relative -mt-20 rounded-t-[50%_5rem] bg-navy-950 pt-20 pb-20 text-center text-white sm:-mt-24 sm:rounded-t-[50%_7rem] sm:pt-28 sm:pb-28">
-        <div className="container-x mx-auto max-w-4xl">
-          <p className="eyebrow text-sky-300">What we do</p>
-          <p className="headline mt-6 text-2xl text-white sm:text-4xl">{conviction.mission.text}</p>
-          <p className="mx-auto mt-6 max-w-xl text-white/70">
-            {stats.map(([n, l]) => `${n} ${l}`).join(" · ")} since {journey[0]?.year}, and young people from every denomination serving together.
-          </p>
-          <Link href="/about" className="btn-outline mt-10">
-            Read our story
-          </Link>
-        </div>
-      </section>
-
-      {/* BIG WORDS OVER A PHOTO */}
-      <section className="relative isolate flex min-h-[55vh] items-center overflow-hidden bg-navy-950">
-        <Image src={photo.src} alt={photo.alt} fill sizes="100vw" className="-z-20 object-cover object-[50%_30%] grayscale" />
-        <div className="absolute inset-0 -z-10 bg-navy-950/55" />
-        <p className="accent container-x w-full text-center text-6xl leading-[0.95] text-white sm:text-8xl lg:text-[9rem]">
-          One night.
-          <br />
-          <span className="text-sky-300">One voice.</span>
-        </p>
       </section>
 
       {/* THE JOURNEY: every edition */}
-      <section className="bg-mist py-20 sm:py-28">
+      <section className="smoke py-16 text-white sm:py-24">
         <div className="container-x">
-          <div className="text-center">
-            <p className="eyebrow">The journey so far</p>
-            <h2 className="headline mt-4 text-4xl text-navy-950 sm:text-6xl">
-              {editions.length} convocations, <span className="accent text-royal-600">one</span> story.
-            </h2>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="eyebrow">The journey so far</p>
+              <h2 className="mt-3 text-3xl font-black text-white sm:text-4xl">
+                {editions.length} convocations since {journey[0]?.year}
+              </h2>
+              <p className="mt-3 max-w-xl text-white/80">Each year has its own theme and its own word. Same mission, same Name lifted high.</p>
+            </div>
+            <Link href="/editions" className="btn-outline">All editions</Link>
           </div>
-          <ul className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+          <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {journey.map((e) => (
               <li key={e.year}>
-                <Link href={`/editions/${e.year}`} className="group block h-full overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-1 hover:shadow-xl">
+                <Link href={`/editions/${e.year}`} className="group block h-full overflow-hidden rounded-2xl bg-white/5 ring-1 ring-white/10 transition hover:-translate-y-1 hover:ring-gold-500/60">
                   <Image src={e.flyer} alt={`${e.theme} flyer`} width={1200} height={2133} sizes="(min-width:1024px) 22vw, 45vw" className="aspect-[4/5] w-full object-cover object-top" />
                   <div className="p-4 sm:p-5">
-                    <p className="text-xs font-bold tracking-widest text-royal-600 uppercase">
+                    <p className="text-xs font-bold tracking-widest text-gold-400 uppercase">
                       {ordinal(e.number)} · {e.year}
                     </p>
-                    <h3 className="mt-1 text-lg text-navy-950 sm:text-xl">{e.theme}</h3>
-                    <p className="mt-1 text-sm text-slate-500">{e.scripture}</p>
+                    <h3 className="mt-1 text-lg font-black text-white sm:text-xl">{e.theme}</h3>
+                    <p className="mt-1 text-sm text-white/70">{e.scripture}</p>
                   </div>
                 </Link>
               </li>
             ))}
           </ul>
-          <div className="mt-12 text-center">
-            <Link href="/editions" className="btn-ghost">All editions</Link>
-          </div>
         </div>
       </section>
 
-      {/* BE PART OF IT */}
-      <section className="relative isolate -mt-10 overflow-hidden rounded-t-[50%_4rem] bg-navy-950 py-24 text-center text-white sm:rounded-t-[50%_6rem] sm:py-32">
-        <Image src="/images/gallery/outreach/potters-village-group.jpg" alt="" fill sizes="100vw" className="-z-20 object-cover opacity-50" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/40 to-navy-950/80" />
-        <div className="container-x">
-          <p className="accent text-6xl text-white sm:text-8xl">Be part of it.</p>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-white/85">Serve on a team, or give to keep the convocation free for everyone and support our outreach.</p>
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
+      {/* VIDEOS */}
+      {videos.length > 0 && (
+        <section className="py-16 sm:py-24">
+          <div className="container-x">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionHeading eyebrow="Watch" title="Moments from the convocation" />
+              <Link href="/gallery" className="btn-ghost">More in the gallery</Link>
+            </div>
+            <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {videos.map((v) => (
+                <li key={v.src}>
+                  <video src={v.src} poster={v.poster} controls preload="none" playsInline className="aspect-[9/16] w-full rounded-2xl bg-black object-cover" />
+                  <p className="mt-3 text-sm font-semibold text-navy-950">{v.title}</p>
+                  <p className="text-xs text-slate-500">{v.theme} · {v.year}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* ONE CLOSING INVITATION */}
+      <section className="py-16 sm:py-20">
+        <div className="container-x mx-auto max-w-2xl text-center">
+          <h2 className="text-3xl font-black sm:text-4xl">Be part of TWC</h2>
+          <p className="mt-4 text-lg text-slate-600">Serve on a team, or give to keep the convocation free for everyone and support our outreach.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/volunteer" className="btn-primary">Volunteer</Link>
             <Link href="/give" className="btn-gold">Give</Link>
+          </div>
+          {/* Giving details right here, so nobody has to look for them */}
+          <div className="mt-10 grid gap-4 text-left sm:grid-cols-2">
+            <div className="rounded-2xl bg-mist p-6">
+              <p className="eyebrow">{site.momo.network}</p>
+              <p className="mt-2 font-display text-3xl font-black text-royal-700 select-all">{site.momo.number}</p>
+            </div>
+            <div className="rounded-2xl bg-mist p-6">
+              <p className="eyebrow">{site.bank.bank} · {site.bank.branch}</p>
+              <p className="mt-2 font-display text-3xl font-black text-royal-700 select-all">{site.bank.accountNumber}</p>
+              <p className="mt-1 text-sm text-slate-600">{site.bank.accountName}</p>
+            </div>
           </div>
         </div>
       </section>

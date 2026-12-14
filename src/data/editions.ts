@@ -102,7 +102,7 @@ export const editions: Edition[] = [
     summary:
       "El Bethel called worshippers back to the house of God for a night of worship, prayer and surrender at Victory Presbyterian Church, Adenta.",
     highlights: [],
-    videos: [],
+    videos: [{ title: "An invitation to El Bethel", src: "/videos/2025/invitation-el-bethel.mp4", poster: "/videos/2025/invitation-el-bethel.jpg" }],
     youtube: [],
   },
   {
@@ -144,7 +144,7 @@ export const editions: Edition[] = [
       "Ama Glow",
       "Brian Kuffour",
     ],
-    alsoMinistering: ["Prince Nana Olu", "Stevebryte Makafui"],
+    alsoMinistering: ["Stevebryte Makafui"],
     // Reusing their TWC'26 portraits until photos from this edition are supplied.
     ministerPhotos: {
       "Brian Kuffour": "/images/ministers/2026/brian-kuffour.jpg",

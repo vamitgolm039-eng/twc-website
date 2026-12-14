@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
-import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
+import { Timeline } from "@/components/Timeline";
 import { ordinal } from "@/data/editions";
 import { getEditions } from "@/lib/content";
 
@@ -11,32 +10,31 @@ export const metadata: Metadata = {
   alternates: { canonical: "/editions" },
 };
 
+// The venue's name without the address or GPS details.
+const venueName = (v: string) => v.split(/[(,–]/)[0].trim();
+
+// Every edition in order, oldest first, on the same unfolding timeline as "Our story".
 export default async function EditionsPage() {
-  const editions = await getEditions();
+  const editions = [...(await getEditions())].sort((a, b) => a.year - b.year);
   return (
     <>
       <PageHero eyebrow="The journey so far" title="Past editions" intro={`${editions.length} convocations since 2023, and over 2,000 worshippers gathered in worship.`} image="/images/hero/worship-crowd.jpg" />
       <section className="py-16 sm:py-24">
-        <div className="container-x">
-          <ol className="grid gap-8 md:grid-cols-2">
-            {editions.map((e) => (
-              <li key={e.year}>
-                <Link href={`/editions/${e.year}`} className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 transition-shadow hover:shadow-xl">
-                  <div className="relative aspect-[4/3] overflow-hidden bg-navy-950">
-                    <Image src={e.flyer} alt={`${e.theme} (${e.year}) flyer`} fill sizes="(min-width:768px) 50vw, 100vw" className="object-cover object-top transition-transform duration-500 group-hover:scale-105" />
-                    <span className="absolute top-4 left-4 rounded-full bg-gold-500 px-3 py-1 font-display text-sm font-black text-navy-950">{e.year}</span>
-                  </div>
-                  <div className="flex flex-1 flex-col p-6">
-                    <p className="eyebrow">{ordinal(e.number)} convocation</p>
-                    <h2 className="mt-2 text-2xl font-black">{e.theme}</h2>
-                    <p className="font-semibold text-sky-400">{e.scripture}</p>
-                    <p className="mt-3 line-clamp-2 text-sm text-slate-600">{e.ministers.join(" · ")}</p>
-                    <span className="mt-auto pt-5 text-sm font-bold text-royal-700 group-hover:underline">View edition →</span>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ol>
+        <div className="container-x mx-auto max-w-5xl">
+          <Timeline
+            steps={editions.map((e) => ({
+              key: String(e.year),
+              eyebrow: `${e.year} · ${ordinal(e.number)} convocation`,
+              title: e.theme,
+              sub: e.scripture,
+              body: e.summary,
+              meta: `${venueName(e.venue)} · ${e.ministers.join(" · ")}`,
+              image: e.flyer,
+              alt: `${e.theme} (${e.year}) flyer`,
+              href: `/editions/${e.year}`,
+              linkLabel: "View edition",
+            }))}
+          />
         </div>
       </section>
     </>

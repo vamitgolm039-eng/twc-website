@@ -89,6 +89,8 @@ export const gallery: GalleryItem[] = [
   { src: "/images/editions/2026-countdown-08.jpg", alt: "Countdown: 8 days to The Altar", w: 1200, h: 1477, tag: "2026", type: "image" },
 
   // ───────────── 2025 · El Bethel ─────────────
+  img("2024", "minister-on-stage-dunamis", "A minister leading worship on stage at Dunamis (TWC'24)", 1600, 1068),
+  img("2024", "vivi-adjei-ministering", "Vivi Adjei ministering at Dunamis (TWC'24)", 1600, 1068),
   img("2025", "praise-with-handkerchiefs", "Worshippers singing with handkerchiefs raised", 481, 316),
   img("2025", "kneeling-woman-surrender", "A young woman kneeling in surrender", 267, 389),
   img("2025", "night-of-worship", "A night of worship under the lights", 325, 212),

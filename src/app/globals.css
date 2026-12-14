@@ -24,9 +24,8 @@
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
-  }
+  /* No global smooth scrolling: it made every page change visibly slide up to the top.
+     The back-to-top button still scrolls smoothly on its own. */
   body {
     @apply bg-white font-sans text-slate-800 antialiased;
   }
