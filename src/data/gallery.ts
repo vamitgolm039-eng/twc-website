@@ -173,8 +173,9 @@ export function galleryTagsFor(items: GalleryItem[], editions: { year: number; t
   const label = (t: string) => {
     if (t === "journey") return "2023–2025 · The journey";
     if (t === "outreach") return "Outreach";
+    if (t === "workshop") return "Heart Serve workshop";
     const e = editions.find((x) => String(x.year) === t);
     return e ? `${t} · ${e.theme}` : t;
   };
-  return [{ id: "all", label: "All" }, ...[...years, ...["journey", "outreach"].filter((t) => present.includes(t))].map((t) => ({ id: t, label: label(t) }))];
+  return [{ id: "all", label: "All" }, ...[...years, ...["journey", "outreach", "workshop"].filter((t) => present.includes(t))].map((t) => ({ id: t, label: label(t) }))];
 }
