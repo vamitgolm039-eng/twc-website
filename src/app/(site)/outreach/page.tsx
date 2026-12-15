@@ -32,7 +32,7 @@ export default async function OutreachPage() {
         eyebrow="Outreach · James 1:27"
         title="Worship that reaches the community"
         intro="Our worship doesn't end when the night does. We mobilise funds and resources for orphans, widows, the aged, children with disabilities, unemployed youth and others in need."
-        image="/images/gallery/outreach/potters-village-group.jpg"
+        image="/images/gallery/outreach/potters-village-25.jpg"
       >
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/give" className="btn-gold">Support an outreach</Link>
