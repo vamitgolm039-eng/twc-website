@@ -93,6 +93,10 @@ export const editions: Edition[] = [
     alsoMinistering: ["Sarah Blay", "Shelter Elinam Adeti", "Jaydex", "The Lifted Music (TLM)"],
     // Reusing their TWC'26 portraits until photos from this edition are supplied.
     ministerPhotos: {
+      "Sandra Boakye-Duah": "/images/ministers/sandra-boakye-duah.jpg",
+      "Efe Grace": "/images/ministers/efe-grace.jpg",
+      "Perez Musik": "/images/ministers/perez-musik.jpg",
+      "Luigi Maclean": "/images/ministers/luigi-maclean.jpg",
       "Ps. Isaiah Fosu-Kwakye Jnr": "/images/ministers/2026/isaiah-fosu-kwakye-jnr.jpg",
       "Brian Kuffour": "/images/ministers/2026/brian-kuffour.jpg",
       "Elvis Bentil": "/images/ministers/2026/elvis-bentil.jpg",
@@ -117,6 +121,12 @@ export const editions: Edition[] = [
     alsoMinistering: ["Vivi Adjei", "Angela Hayford", "Victory Voices", "Rose Makafui", "Ekow-Theophilus Acquah"],
     // Reusing their TWC'26 portraits until photos from this edition are supplied.
     ministerPhotos: {
+      "Siisi Baidoo": "/images/ministers/siisi-baidoo.jpg",
+      "Sandra Boakye-Duah": "/images/ministers/sandra-boakye-duah.jpg",
+      "Ama Glow": "/images/ministers/ama-glow.jpg",
+      "Efe Grace": "/images/ministers/efe-grace.jpg",
+      "Perez Musik": "/images/ministers/perez-musik.jpg",
+      "Vivi Adjei": "/images/ministers/vivi-adjei.jpg",
       "Kweku Teye": "/images/ministers/2026/kweku-teye.jpg",
       "Brian Kuffour": "/images/ministers/2026/brian-kuffour.jpg",
     },
@@ -147,6 +157,10 @@ export const editions: Edition[] = [
     alsoMinistering: ["Stevebryte Makafui"],
     // Reusing their TWC'26 portraits until photos from this edition are supplied.
     ministerPhotos: {
+      "Siisi Baidoo": "/images/ministers/siisi-baidoo.jpg",
+      "Sandra Boakye-Duah": "/images/ministers/sandra-boakye-duah.jpg",
+      "Kwabena Awuku": "/images/ministers/kwabena-awuku.jpg",
+      "Ama Glow": "/images/ministers/ama-glow.jpg",
       "Brian Kuffour": "/images/ministers/2026/brian-kuffour.jpg",
       "Stevebryte Makafui": "/images/ministers/2026/stevebryte-makafui.jpg",
     },
