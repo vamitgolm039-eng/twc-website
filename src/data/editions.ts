@@ -84,7 +84,6 @@ export const editions: Edition[] = [
       "Brian Kuffour",
       "Rose Makafui",
       "Perez Musik",
-      "Efe Grace",
       "Sandra Boakye-Duah",
       "Luigi Maclean",
       "Elvis Bentil",
@@ -94,7 +93,6 @@ export const editions: Edition[] = [
     // Reusing their TWC'26 portraits until photos from this edition are supplied.
     ministerPhotos: {
       "Sandra Boakye-Duah": "/images/ministers/sandra-boakye-duah.jpg",
-      "Efe Grace": "/images/ministers/efe-grace.jpg",
       "Perez Musik": "/images/ministers/perez-musik.jpg",
       "Luigi Maclean": "/images/ministers/luigi-maclean.jpg",
       "Ps. Isaiah Fosu-Kwakye Jnr": "/images/ministers/2026/isaiah-fosu-kwakye-jnr.jpg",
@@ -117,14 +115,13 @@ export const editions: Edition[] = [
     date: "2024-11-01",
     time: "Friday, 8 PM – 4 AM",
     venue: "Victory Presbyterian Church, Adenta Frafraha (GPS: GD-017-1473)",
-    ministers: ["Kweku Teye", "Brian Kuffour", "Efe Grace", "Siisi Baidoo", "Sandra Boakye-Duah", "Ama Glow", "Perez Musik"],
+    ministers: ["Kweku Teye", "Brian Kuffour", "Siisi Baidoo", "Sandra Boakye-Duah", "Ama Glow", "Perez Musik"],
     alsoMinistering: ["Vivi Adjei", "Angela Hayford", "Victory Voices", "Rose Makafui", "Ekow-Theophilus Acquah"],
     // Reusing their TWC'26 portraits until photos from this edition are supplied.
     ministerPhotos: {
       "Siisi Baidoo": "/images/ministers/siisi-baidoo.jpg",
       "Sandra Boakye-Duah": "/images/ministers/sandra-boakye-duah.jpg",
       "Ama Glow": "/images/ministers/ama-glow.jpg",
-      "Efe Grace": "/images/ministers/efe-grace.jpg",
       "Perez Musik": "/images/ministers/perez-musik.jpg",
       "Vivi Adjei": "/images/ministers/vivi-adjei.jpg",
       "Kweku Teye": "/images/ministers/2026/kweku-teye.jpg",
@@ -147,7 +144,6 @@ export const editions: Edition[] = [
     venue: "Kinship Chapel International, Rowi Junction, Adenta",
     ministers: [
       "Siisi Baidoo",
-      "Philip Adzole",
       "Sandra Boakye-Duah",
       "Kwabena Awuku",
       "Jason Anim Nyamekye",

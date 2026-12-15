@@ -14,14 +14,15 @@ export const metadata: Metadata = {
 // Everyone who has ministered at TWC, from every edition. Most appearances first.
 export default async function MinistersPage() {
   const editions = await getEditions();
-  const ministers = ministersFrom(editions);
+  // Only people with a photo get a card (the board asked for no empty placeholders).
+  const ministers = ministersFrom(editions).filter((m) => m.photo);
   const first = Math.min(...editions.map((e) => e.year));
   return (
     <>
       <PageHero
         eyebrow="Who has ministered"
         title="Ministers"
-        intro={`${ministers.length} ministers, choirs and groups have led worship at The Worship Convocation since ${first}.`}
+        intro={`Ministers, choirs and groups who have led worship at The Worship Convocation since ${first}.`}
         image="/images/gallery/2024/minister-on-stage-dunamis.jpg"
       />
       <section className="py-16 sm:py-24">

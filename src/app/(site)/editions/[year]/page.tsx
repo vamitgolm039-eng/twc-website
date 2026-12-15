@@ -38,6 +38,8 @@ export default async function EditionPage({ params }: Props) {
 
   // Order on the page (as the board asked): ministers, then ministration videos, then photos of the event.
   const allMinisters = [...e.ministers, ...e.alsoMinistering];
+  const withPhoto = allMinisters.filter((m) => minPhotos[m]);
+  const withoutPhoto = allMinisters.filter((m) => !minPhotos[m]);
   const yearItems = gallery.filter((g) => g.tag === String(e.year));
   const clips = yearItems.filter((g) => g.type === "youtube" && !e.youtube.includes(g.youtubeId ?? ""));
   const photos = yearItems.filter((g) => g.type === "image" && !g.src.includes("/editions/"));
@@ -106,27 +108,31 @@ export default async function EditionPage({ params }: Props) {
         </div>
       </section>
 
-      {/* 1. MINISTERS */}
+      {/* 1. MINISTERS: photo cards only; anyone without a photo yet is listed by name underneath */}
+      {allMinisters.length > 0 && (
       <section className="bg-mist py-16 sm:py-20">
         <div className="container-x">
           <p className="eyebrow">Who ministered</p>
           <h2 className="mt-2 text-3xl font-black">Ministers</h2>
+          {withPhoto.length > 0 && (
           <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {allMinisters.map((m) => (
+            {withPhoto.map((m) => (
               <li key={m} className="overflow-hidden rounded-2xl bg-white shadow-sm">
-                {minPhotos[m] ? (
-                  <Image src={minPhotos[m]} alt={m} width={400} height={480} sizes="(min-width:1024px) 22vw, (min-width:640px) 30vw, 45vw" className={`aspect-[5/6] w-full object-cover ${photoPosition(minPhotos[m])}`} />
-                ) : (
-                  <div className="flex aspect-[5/6] w-full items-center justify-center bg-navy-950 font-display text-4xl font-black text-sky-300" aria-hidden="true">
-                    {m.replace(/^(Ps|Min|Rev|Dr)\.\s*/i, "").split(/\s+/).filter((w) => /^[A-Z]/.test(w)).slice(0, 2).map((w) => w[0]).join("")}
-                  </div>
-                )}
+                <Image src={minPhotos[m]} alt={m} width={400} height={480} sizes="(min-width:1024px) 22vw, (min-width:640px) 30vw, 45vw" className={`aspect-[5/6] w-full object-cover ${photoPosition(minPhotos[m])}`} />
                 <p className="p-3 text-sm font-bold text-navy-950">{m}</p>
               </li>
             ))}
           </ul>
+          )}
+          {withoutPhoto.length > 0 && (
+            <p className="mt-6 text-slate-700">
+              <span className="font-bold text-navy-950">{withPhoto.length > 0 ? "Also ministering: " : ""}</span>
+              {withoutPhoto.join(" · ")}
+            </p>
+          )}
         </div>
       </section>
+      )}
 
       {/* 2. MINISTRATIONS */}
       {(e.youtube.length > 0 || clips.length > 0 || e.videos.length > 0) && (
