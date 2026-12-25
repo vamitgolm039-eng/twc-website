@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
 import { getEditions } from "@/lib/content";
-import { initials, ministersFrom, photoPosition } from "@/lib/ministers";
+import { initials, ministersFrom } from "@/lib/ministers";
 
 export const metadata: Metadata = {
   title: "Ministers",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/ministers" },
 };
 
-// Everyone who has ministered at TWC, from every edition. Most appearances first.
+// Everyone who has ministered at TWC, from every edition. Most recent appearance first.
 export default async function MinistersPage() {
   const editions = await getEditions();
   // Only people with a photo get a card (the board asked for no empty placeholders).
@@ -37,7 +37,7 @@ export default async function MinistersPage() {
                     width={400}
                     height={480}
                     sizes="(min-width:1024px) 18vw, (min-width:640px) 30vw, 45vw"
-                    className={`aspect-[5/6] w-full object-cover ${photoPosition(m.photo)}`}
+                    className="aspect-[5/6] w-full object-cover object-top"
                   />
                 ) : (
                   <div aria-hidden="true" className="flex aspect-[5/6] w-full items-center justify-center bg-navy-950 font-display text-5xl font-black text-sky-300">

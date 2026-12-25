@@ -7,7 +7,8 @@ export type MinisterEntry = {
 };
 
 // Everyone who has ministered at TWC, built from the editions (no separate list to keep up to date).
-// Most appearances first, then alphabetical; the newest photo wins.
+// Most recent appearance first (this year's ministers at the top, 2023's at the bottom), then most appearances,
+// then alphabetical; the newest photo wins.
 export function ministersFrom(editions: Edition[]): MinisterEntry[] {
   const byName = new Map<string, MinisterEntry>();
   for (const e of [...editions].sort((a, b) => a.year - b.year)) {
@@ -18,7 +19,8 @@ export function ministersFrom(editions: Edition[]): MinisterEntry[] {
       byName.set(name, m);
     }
   }
-  return [...byName.values()].sort((a, b) => b.years.length - a.years.length || a.name.localeCompare(b.name));
+  const latest = (m: MinisterEntry) => m.years[m.years.length - 1].year;
+  return [...byName.values()].sort((a, b) => latest(b) - latest(a) || b.years.length - a.years.length || a.name.localeCompare(b.name));
 }
 
 // Hours of worship from a time label like "Friday, 8 PM – 5 AM" (overnight) or "10 AM – 4 PM".
@@ -40,6 +42,3 @@ export const initials = (name: string) =>
     .slice(0, 2)
     .map((w) => w[0]!.toUpperCase())
     .join("");
-
-// Where to aim the crop for portraits whose subject is off-centre in the original photo.
-export const photoPosition = (src: string) => (src.includes("stevebryte-makafui") ? "object-[72%_top]" : "object-top");

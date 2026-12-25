@@ -32,10 +32,10 @@ const nav: Entry[] = [
       { href: "/volunteer", label: "Volunteer", hint: "Serve on one of our teams" },
       { href: "/invite", label: "Invite a friend", hint: "Your own card for your status" },
       { href: "/give", label: "Give", hint: "Support the convocation & outreach" },
-      { href: "/partners", label: "Partner with us", hint: "See what your giving does" },
+      { href: "/contact", label: "Contact us", hint: "Ask us anything" },
     ],
   },
-  { href: "/contact", label: "Contact" },
+  { href: "/partners", label: "Partner with us" },
 ];
 
 const isGroup = (e: Entry): e is { label: string; items: Item[] } => "items" in e;
@@ -81,7 +81,7 @@ export function Header() {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const groupActive = (items: Item[]) => items.some((i) => isActive(i.href));
   const pill = (active: boolean) =>
-    `inline-flex items-center gap-1 rounded-full px-[7px] py-2 text-[13px] font-semibold whitespace-nowrap transition-colors xl:px-3 xl:text-sm ${
+    `inline-flex items-center gap-1 rounded-full px-[5px] py-2 text-[13px] font-semibold whitespace-nowrap transition-colors xl:px-2 xl:text-sm 2xl:px-3 ${
       active ? "bg-white/10 text-white" : "text-white/80 hover:bg-white/5 hover:text-white"
     }`;
 

@@ -89,9 +89,10 @@ export const editions: Edition[] = [
       "Elvis Bentil",
       "Stevebryte Makafui",
     ],
-    alsoMinistering: ["Sarah Blay", "Shelter Elinam Adeti", "Jaydex", "The Lifted Music (TLM)"],
+    alsoMinistering: ["Sarah Blay", "Shelter Elinam Adeti", "Jaydex", "The Lifted Music (TLM)", "Dennis Darkwa"],
     // Reusing their TWC'26 portraits until photos from this edition are supplied.
     ministerPhotos: {
+      "Dennis Darkwa": "/images/ministers/dennis-darkwa.jpg",
       "Sandra Boakye-Duah": "/images/ministers/sandra-boakye-duah.jpg",
       "Perez Musik": "/images/ministers/perez-musik.jpg",
       "Luigi Maclean": "/images/ministers/luigi-maclean.jpg",
@@ -116,9 +117,11 @@ export const editions: Edition[] = [
     time: "Friday, 8 PM – 4 AM",
     venue: "Victory Presbyterian Church, Adenta Frafraha (GPS: GD-017-1473)",
     ministers: ["Kweku Teye", "Brian Kuffour", "Siisi Baidoo", "Sandra Boakye-Duah", "Ama Glow", "Perez Musik"],
-    alsoMinistering: ["Vivi Adjei", "Angela Hayford", "Victory Voices", "Rose Makafui", "Ekow-Theophilus Acquah"],
+    alsoMinistering: ["Vivi Adjei", "Angela Hayford", "Victory Voices", "Rose Makafui", "Ekow-Theophilus Acquah", "Stevebryte Makafui", "Charles Dada"],
     // Reusing their TWC'26 portraits until photos from this edition are supplied.
     ministerPhotos: {
+      "Stevebryte Makafui": "/images/ministers/2026/stevebryte-makafui.jpg",
+      "Charles Dada": "/images/ministers/charles-dada.jpg",
       "Siisi Baidoo": "/images/ministers/siisi-baidoo.jpg",
       "Sandra Boakye-Duah": "/images/ministers/sandra-boakye-duah.jpg",
       "Ama Glow": "/images/ministers/ama-glow.jpg",
@@ -146,13 +149,14 @@ export const editions: Edition[] = [
       "Siisi Baidoo",
       "Sandra Boakye-Duah",
       "Kwabena Awuku",
-      "Jason Anim Nyamekye",
+      "Jason Anim Nyamekyeh",
       "Ama Glow",
       "Brian Kuffour",
     ],
     alsoMinistering: ["Stevebryte Makafui"],
     // Reusing their TWC'26 portraits until photos from this edition are supplied.
     ministerPhotos: {
+      "Jason Anim Nyamekyeh": "/images/ministers/jason-anim-nyamekyeh.jpg",
       "Siisi Baidoo": "/images/ministers/siisi-baidoo.jpg",
       "Sandra Boakye-Duah": "/images/ministers/sandra-boakye-duah.jpg",
       "Kwabena Awuku": "/images/ministers/kwabena-awuku.jpg",

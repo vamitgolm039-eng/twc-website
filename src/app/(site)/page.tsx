@@ -244,6 +244,23 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {/* CONTACT (moved here from the top menu, which now has "Partner with us") */}
+      <section id="contact" className="scroll-mt-20 bg-mist py-14">
+        <div className="container-x flex flex-col items-center justify-between gap-6 text-center lg:flex-row lg:text-left">
+          <div>
+            <h2 className="text-2xl font-black sm:text-3xl">Talk to us</h2>
+            <p className="mt-2 text-slate-600">
+              Call <a href={`tel:${site.phoneIntl}`} className="font-bold whitespace-nowrap text-royal-700 hover:underline">{site.phoneDisplay}</a> or email{" "}
+              <a href={`mailto:${site.email}`} className="font-bold break-all text-royal-700 hover:underline">{site.email}</a>
+            </p>
+          </div>
+          <div className="flex flex-wrap justify-center gap-3">
+            <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-primary">WhatsApp</a>
+            <Link href="/contact" className="btn-ghost">Send a message</Link>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

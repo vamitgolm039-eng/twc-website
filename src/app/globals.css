@@ -103,41 +103,54 @@ p.headline {
   letter-spacing: -0.01em;
 }
 
-/* Opening intro (components/Intro.tsx): photo montage, three words, then the brand. */
-.intro-shot {
-  animation: intro-shot 2.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+/* Opening intro (components/Intro.tsx). Each line opens in its own way:
+   one night = a single photo drifting in; many churches = separate strips arriving one by one;
+   one convocation = a line of gold light that parts like doors. Then the brand. Delays are set in Intro.tsx. */
+.intro-drift { animation: intro-drift 11s linear both; }
+@keyframes intro-drift {
+  from { transform: scale(1.02); }
+  to { transform: scale(1.16); }
 }
-/* The first photo is there from the first moment, no fade from black. */
-.intro-shot-first { animation-name: intro-shot-first; }
-@keyframes intro-shot-first {
-  from { transform: scale(1.18); }
-  to { transform: scale(1.04); }
+.intro-strip { animation: intro-strip 1.3s cubic-bezier(0.76, 0, 0.24, 1) both; }
+@keyframes intro-strip {
+  from { clip-path: inset(var(--from) var(--right) var(--to) var(--left)); }
+  to { clip-path: inset(0 var(--right) 0 var(--left)); }
 }
-@keyframes intro-shot {
-  from { opacity: 0; transform: scale(1.18); }
-  25% { opacity: 1; }
-  to { opacity: 1; transform: scale(1.04); }
+.intro-doors { animation: intro-doors 1.6s cubic-bezier(0.76, 0, 0.24, 1) both; }
+@keyframes intro-doors {
+  from { clip-path: inset(0 50% 0 50%); }
+  to { clip-path: inset(0 0 0 0); }
 }
-.intro-word {
-  animation: intro-word 1.3s ease both;
+.intro-beam {
+  background: linear-gradient(to bottom, transparent, #f7d774 20%, #fff6d8 50%, #f7d774 80%, transparent);
+  box-shadow: 0 0 28px 6px rgb(247 215 116 / 0.55);
+  animation: intro-beam-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both, intro-beam-part 1.6s cubic-bezier(0.76, 0, 0.24, 1) forwards;
 }
-@keyframes intro-word {
-  0% { opacity: 0; transform: translateY(16px); filter: blur(8px); }
-  25%, 75% { opacity: 1; transform: none; filter: blur(0); }
-  100% { opacity: 0; transform: translateY(-10px); filter: blur(6px); }
+@keyframes intro-beam-grow {
+  from { opacity: 0; clip-path: inset(50% -40px 50% -40px); }
+  to { opacity: 1; clip-path: inset(0 -40px 0 -40px); }
 }
-.intro-dim {
-  animation: intro-fade 1s ease 4.1s both;
+@keyframes intro-beam-part {
+  75% { opacity: 1; }
+  to { opacity: 0; transform: translateX(var(--part)); }
 }
+.intro-letter { animation: intro-letter 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes intro-letter {
+  from { opacity: 0; transform: translateY(0.35em); filter: blur(12px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+.intro-line-out { animation: intro-line-out 0.6s ease-in forwards; }
+@keyframes intro-line-out {
+  to { opacity: 0; transform: scale(1.06); filter: blur(10px); }
+}
+.intro-dim { animation: intro-fade 1.4s ease both; }
 @keyframes intro-fade {
   from { opacity: 0; }
   to { opacity: 0.6; }
 }
-.intro-brand {
-  animation: intro-brand 1.1s cubic-bezier(0.22, 1, 0.36, 1) 4.3s both;
-}
+.intro-brand { animation: intro-brand 1.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @keyframes intro-brand {
-  from { opacity: 0; transform: scale(0.94); filter: blur(6px); }
+  from { opacity: 0; transform: scale(0.92); filter: blur(10px); }
   to { opacity: 1; transform: none; filter: blur(0); }
 }
 
@@ -152,17 +165,17 @@ p.headline {
 @media (prefers-reduced-motion: reduce) {
   /* Same sequence, but only fades: no zooming, sliding or blurring. */
   .goal-fill { animation: none; }
-  .intro-shot, .intro-brand { animation-name: intro-calm-in; }
-  .intro-shot-first { animation: none; }
-  .intro-word { animation-name: intro-calm-word; }
+  .intro-drift { animation: none; }
+  .intro-strip, .intro-doors, .intro-letter, .intro-brand { animation-name: intro-calm-in; }
+  .intro-line-out { animation-name: intro-calm-out; }
+  .intro-beam { display: none; }
 }
 @keyframes intro-calm-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-@keyframes intro-calm-word {
-  0%, 100% { opacity: 0; }
-  25%, 75% { opacity: 1; }
+@keyframes intro-calm-out {
+  to { opacity: 0; }
 }
 
 /* Homepage slideshow (components/HeroSlides.tsx): the dot of the current slide fills up while it waits. */

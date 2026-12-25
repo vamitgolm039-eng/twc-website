@@ -6,7 +6,6 @@ import { GalleryGrid } from "@/components/GalleryGrid";
 import { PageHero } from "@/components/PageHero";
 import { ordinal } from "@/data/editions";
 import { site } from "@/data/site";
-import { photoPosition } from "@/lib/ministers";
 import { getEdition, getEditions, getGallery } from "@/lib/content";
 
 type Props = { params: Promise<{ year: string }> };
@@ -118,7 +117,7 @@ export default async function EditionPage({ params }: Props) {
           <ul className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {withPhoto.map((m) => (
               <li key={m} className="overflow-hidden rounded-2xl bg-white shadow-sm">
-                <Image src={minPhotos[m]} alt={m} width={400} height={480} sizes="(min-width:1024px) 22vw, (min-width:640px) 30vw, 45vw" className={`aspect-[5/6] w-full object-cover ${photoPosition(minPhotos[m])}`} />
+                <Image src={minPhotos[m]} alt={m} width={400} height={480} sizes="(min-width:1024px) 22vw, (min-width:640px) 30vw, 45vw" className="aspect-[5/6] w-full object-cover object-top" />
                 <p className="p-3 text-sm font-bold text-navy-950">{m}</p>
               </li>
             ))}
