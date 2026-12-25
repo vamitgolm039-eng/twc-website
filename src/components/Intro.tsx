@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
-// Full-screen opening shown on a visitor's first homepage view in a session (about 7 seconds).
-// Skipped for returning visits in the same session. With reduced motion it shows a still brand screen.
-const KEY = "twc-intro-seen";
+// Full-screen opening, shown every time the homepage is opened or refreshed (about 6 seconds, with a Skip button).
+// Clicking back to the homepage from another page of the site doesn't replay it. With reduced motion it only fades.
+let played = false;
 const LENGTH_MS = 6200; // goes into the site by itself shortly after the logo appears
 
 // The sharpest worship photos we have (about 1000px wide or more).
@@ -17,19 +17,11 @@ const shots = [
 ];
 const words = ["One night.", "Many churches.", "One convocation."];
 
-// Runs before the page paints, so people who have already seen the intro never see it flash.
-const preCheck = `try{if(localStorage.getItem("${KEY}")){var s=document.createElement("style");s.textContent="#twc-intro{display:none!important}";document.head.appendChild(s)}}catch(e){}`;
-
 export function Intro() {
-  const [state, setState] = useState<"playing" | "leaving" | "gone">("playing");
+  const [state, setState] = useState<"playing" | "leaving" | "gone">(() => (played ? "gone" : "playing"));
 
   useEffect(() => {
-    const el = document.getElementById("twc-intro");
-    if (!el || getComputedStyle(el).display === "none") {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- reads browser-only state after the page loads
-      setState("gone");
-      return;
-    }
+    if (played) return;
     document.documentElement.style.overflow = "hidden";
     const t = setTimeout(() => close(), LENGTH_MS);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
@@ -42,9 +34,9 @@ export function Intro() {
   }, []);
 
   function close() {
-    try {
-      localStorage.setItem(KEY, "1");
-    } catch {}
+    if (played) return;
+    played = true;
+    window.dispatchEvent(new Event("twc-intro-done")); // the slideshow waits for this
     document.documentElement.style.overflow = "";
     setState("leaving");
     setTimeout(() => setState("gone"), 700);
@@ -53,8 +45,6 @@ export function Intro() {
   if (state === "gone") return null;
 
   return (
-    <>
-      <script dangerouslySetInnerHTML={{ __html: preCheck }} />
       <div
         id="twc-intro"
         onClick={close}
@@ -63,7 +53,7 @@ export function Intro() {
         className={`fixed inset-0 z-[100] overflow-hidden bg-ink transition-opacity duration-700 ${state === "leaving" ? "pointer-events-none opacity-0" : "opacity-100"}`}
       >
         {shots.map((src, i) => (
-          <div key={src} className="intro-shot absolute inset-0" style={{ animationDelay: `${i * 1.3}s` }}>
+          <div key={src} className={`intro-shot absolute inset-0 ${i === 0 ? "intro-shot-first" : ""}`} style={{ animationDelay: `${i * 1.3}s` }}>
             <Image src={src} alt="" fill priority={i === 0} sizes="100vw" className="object-cover" />
           </div>
         ))}
@@ -75,7 +65,7 @@ export function Intro() {
             <p
               key={w}
               className="intro-word absolute font-serif text-5xl font-semibold text-white sm:text-7xl"
-              style={{ animationDelay: `${0.3 + i * 1.3}s` }}
+              style={{ animationDelay: `${i * 1.3}s` }}
             >
               {w}
             </p>
@@ -98,6 +88,5 @@ export function Intro() {
           Skip
         </button>
       </div>
-    </>
   );
 }

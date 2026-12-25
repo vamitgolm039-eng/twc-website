@@ -16,7 +16,7 @@ Most content is edited in the **admin dashboard** at `/admin` (sign in with a te
 | Gold banner at the top of every page | Admin → **Announcements** |
 | Founder's story, team heads + photos, featured video on Home | Admin → **Site content** |
 | Gallery photos + YouTube clips, which photos show on Home | Admin → **Gallery** |
-| Testimonies (approve before they appear, feature the best) | Admin → **Testimonies** |
+| Testimonies: written, audio and video (approve before they appear), WhatsApp screenshots (admins only) | Admin → **Testimonies** |
 | Contact messages, partnership enquiries, volunteers, feedback | Admin → **Inbox** |
 | Newsletter emails to subscribers (admins send) | Admin → **Newsletter** |
 | Who can sign in (Admin / Editor) | Admin → **Team access** (admins only) |

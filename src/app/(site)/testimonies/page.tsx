@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { youtubeId } from "@/lib/admin";
+import Image from "next/image";
 import { PageHero } from "@/components/PageHero";
 import { TestimonyForm } from "@/components/TestimonyForm";
 import { getEditions, getTestimonies } from "@/lib/content";
+import { testimonyMedia } from "@/lib/testimony-media";
 
 export const metadata: Metadata = {
   title: "Testimonies",
-  description: "What God has done at The Worship Convocation: testimonies from worshippers, and a place to share your own.",
+  description: "What God has done at The Worship Convocation: testimonies from worshippers, and a place to share your own in writing, audio or video.",
   alternates: { canonical: "/testimonies" },
 };
 
@@ -27,13 +28,27 @@ export default async function TestimoniesPage() {
         <section className="py-16 sm:py-24">
           <div className="container-x">
             <ul className="columns-1 gap-5 md:columns-2 lg:columns-3">
-              {testimonies.map((t) => (
+              {testimonies.map((t) => {
+                const m = testimonyMedia(t);
+                return (
                 <li key={t.id} className="mb-5 break-inside-avoid rounded-3xl bg-mist p-7">
-                  <span className="font-display text-5xl leading-none font-black text-sky-400" aria-hidden="true">“</span>
-                  {t.video_url && youtubeId(t.video_url) && (
+                  {m?.kind === "image" && (
+                    <a href={m.src} target="_blank" rel="noopener noreferrer" className="mb-4 block overflow-hidden rounded-2xl border border-slate-200 bg-white" aria-label={`Open ${t.name}'s message full size`}>
+                      <Image src={m.src} alt={`Screenshot of a testimony message from ${t.name}`} width={900} height={1200} sizes="(min-width:1024px) 30vw, (min-width:768px) 45vw, 90vw" quality={85} className="h-auto w-full" />
+                    </a>
+                  )}
+                  {m?.kind === "video" && <video controls playsInline preload="metadata" src={m.src} aria-label={`${t.name}'s video testimony`} className="mb-4 max-h-[32rem] w-full rounded-2xl bg-navy-950" />}
+                  {m?.kind === "audio" && (
+                    <div className="mb-4 rounded-2xl bg-white p-4">
+                      <p className="mb-2 text-sm font-bold text-navy-950">Listen to {t.name}</p>
+                      <audio controls preload="metadata" src={m.src} aria-label={`${t.name}'s audio testimony`} className="w-full" />
+                    </div>
+                  )}
+                  {t.body && <span className="font-display text-5xl leading-none font-black text-sky-400" aria-hidden="true">“</span>}
+                  {m?.kind === "youtube" && (
                     <div className="mt-3 aspect-video overflow-hidden rounded-2xl bg-navy-950">
                       <iframe
-                        src={`https://www.youtube-nocookie.com/embed/${youtubeId(t.video_url)}`}
+                        src={`https://www.youtube-nocookie.com/embed/${m.id}`}
                         title={`${t.name}'s video testimony`}
                         loading="lazy"
                         allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -42,16 +57,17 @@ export default async function TestimoniesPage() {
                       />
                     </div>
                   )}
-                  <p className="mt-2 whitespace-pre-line text-slate-700">{t.body}</p>
-                  {t.video_url && !youtubeId(t.video_url) && (
-                    <a href={t.video_url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 font-bold text-royal-700 hover:underline">
+                  {t.body && <p className="mt-2 whitespace-pre-line text-slate-700">{t.body}</p>}
+                  {m?.kind === "link" && (
+                    <a href={m.href} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 font-bold text-royal-700 hover:underline">
                       ▶ Watch the video testimony
                     </a>
                   )}
                   <p className="mt-5 font-bold text-navy-950">{t.name}</p>
                   {t.edition_year && <p className="text-sm text-slate-500">TWC {t.edition_year}</p>}
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </div>
         </section>
@@ -68,7 +84,7 @@ export default async function TestimoniesPage() {
           <div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 p-6 shadow-sm sm:p-10">
             <p className="eyebrow">Share yours</p>
             <h2 className="mt-2 text-3xl font-extrabold">Tell us what God did</h2>
-            <p className="mt-2 mb-8 text-slate-600">Healing, breakthrough, salvation, peace. Every testimony gives glory to God and builds someone&apos;s faith. The team reads each one before it&apos;s published.</p>
+            <p className="mt-2 mb-8 text-slate-600">Healing, breakthrough, salvation, peace. Every testimony gives glory to God and builds someone&apos;s faith. Write it, record your voice or send a video. The team checks each one before it&apos;s published.</p>
             <TestimonyForm years={editions.map((e) => e.year)} />
           </div>
         </div>

@@ -5,6 +5,7 @@ import { eventEnd, getLastEvent, getNextEvent } from "@/lib/content";
 import { sendEmail } from "@/lib/email";
 import { DAILY_REMINDER_CAP, dueReminder, reminderEmail, thankYouEmail } from "@/lib/reminders";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { cleanUnusedUploads } from "@/lib/testimony-media";
 
 // Runs every morning at 7 AM (see vercel.json). Vercel calls it with the CRON_SECRET; nobody else can.
 // It sends, as due: the one-week reminder, the day-before reminder, and the thank-you email the morning after.
@@ -25,6 +26,10 @@ function allowed(req: Request) {
 
 export async function GET(req: Request) {
   if (!allowed(req)) return NextResponse.json({ error: "Not allowed" }, { status: 401 });
+
+  // Also tidy up testimony recordings that were uploaded but never sent. Never lets a problem here stop the emails.
+  const store = getSupabaseAdmin();
+  if (store) await cleanUnusedUploads(store).catch((e) => console.error("[testimony cleanup]", e));
 
   const [next, last] = await Promise.all([getNextEvent(), getLastEvent()]);
   const jobs: Job[] = [];

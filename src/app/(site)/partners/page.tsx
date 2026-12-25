@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
+import { GalleryGrid } from "@/components/GalleryGrid";
 import { PageHero, SectionHeading } from "@/components/PageHero";
+import { donationPhotos } from "@/data/partner-photos";
 import { partners, site } from "@/data/site";
-import { getEditions } from "@/lib/content";
+import { getEditions, getGallery, getOutreach } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Partner with us",
-  description: "Partner with The Worship Convocation in cash or in kind, and help keep our all-night gatherings of worship and prayer in Accra free for everyone.",
+  description: "Partner with The Worship Convocation in cash or in kind, and see what your support does: donations, outreach and free nights of worship in Accra.",
   alternates: { canonical: "/partners" },
 };
 
@@ -26,24 +28,79 @@ const ways = [
   },
 ];
 
+// The Potter's Village donation, told in three steps.
+const steps = [
+  { photo: "/images/gallery/outreach/potters-village-27.jpg", alt: donationPhotos[0].alt, title: "Partners give", text: "Food, drinks and supplies are gathered and taken to the home." },
+  { photo: "/images/gallery/outreach/potters-village-30.jpg", alt: donationPhotos[1].alt, title: "We take it there ourselves", text: "Our volunteers spend the day with the children and share what was given by hand." },
+  { photo: "/images/gallery/outreach/potters-village-23.jpg", alt: "The TWC team receiving a certificate at The Potter's Village", title: "You see where it went", text: "Every outreach is photographed, so partners can see what their giving did." },
+];
+
+const day = (d: string) => new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d));
+
 export default async function PartnersPage() {
-  const editions = await getEditions();
+  const [editions, gallery, outreach] = await Promise.all([getEditions(), getGallery(), getOutreach()]);
+  const shown = new Set([...donationPhotos, { src: "/images/gallery/outreach/potters-village-certificate.jpg" }].map((p) => p.src));
+  const photos = [...donationPhotos, ...gallery.filter((g) => g.tag === "outreach" && g.type === "image" && !shown.has(g.src))];
   return (
     <>
       <PageHero
         eyebrow="Partner with us"
-        title="Help us keep TWC going"
-        intro="TWC is free to attend and run by young volunteers. Partners make every convocation, livestream and outreach possible."
-        image="/images/hero/worship-lights.jpg"
+        title="See what your giving does"
+        intro="TWC is free to attend and run by young volunteers. Partners make every convocation, livestream and outreach possible. Here is what that looks like."
+        image="/images/gallery/outreach/potters-village-27.jpg"
       >
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#enquire" className="btn-primary">Become a partner</a>
+          <a href="#photos" className="btn-outline">See the photos</a>
           <Link href="/partner-pack" className="btn-outline">Partnership pack (PDF)</Link>
           <a href={`tel:${site.phoneIntl}`} className="btn-outline">Call {site.phoneDisplay}</a>
         </div>
       </PageHero>
 
       <section className="py-16 sm:py-24">
+        <div className="container-x">
+          <SectionHeading eyebrow="Where your gift goes" title="From your hands to theirs" intro="This is our donation to The Potter's Village (Home) – Ghana on 26 December 2025." />
+          <ol className="mt-10 grid gap-8 md:grid-cols-3">
+            {steps.map((s, i) => (
+              <li key={s.title}>
+                <Image src={s.photo} alt={s.alt} width={1600} height={1066} sizes="(min-width:768px) 32vw, 100vw" quality={85} className="aspect-[3/2] w-full rounded-3xl object-cover" />
+                <h3 className="mt-5 text-xl font-extrabold">{i + 1}. {s.title}</h3>
+                <p className="mt-2 text-slate-600">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="bg-mist py-16 sm:py-24">
+        <div className="container-x grid gap-10 lg:grid-cols-2 lg:items-center">
+          <div>
+            <SectionHeading eyebrow="On record" title="Received and acknowledged" />
+            <ul className="mt-8 space-y-6">
+              {outreach.map((a) => (
+                <li key={a.title + a.date} className="border-l-4 border-gold-500 pl-5">
+                  <p className="text-sm font-semibold text-slate-500">{day(a.date)}</p>
+                  <p className="text-lg font-bold text-navy-950">{a.title}</p>
+                  <p className="mt-1 text-slate-600">{a.summary}</p>
+                </li>
+              ))}
+            </ul>
+            <Link href="/outreach" className="btn-ghost mt-8">More about our outreach</Link>
+          </div>
+          <Image src="/images/gallery/outreach/potters-village-certificate.jpg" alt="Certificate of honour from The Potter's Village (Home) – Ghana, recognising TWC's donation, 26 December 2025" width={1154} height={836} sizes="(min-width:1024px) 45vw, 100vw" quality={85} className="w-full rounded-2xl border border-slate-200 bg-white" />
+        </div>
+      </section>
+
+      <section id="photos" className="scroll-mt-24 py-16 sm:py-24">
+        <div className="container-x">
+          <SectionHeading eyebrow="Photos" title="What partners made possible" intro="Donation day at The Potter's Village, and our Heart Serve workshop. Tap a photo to see it full size." />
+          <div className="mt-10">
+            <GalleryGrid items={photos} />
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-slate-100 py-16 sm:py-24">
         <div className="container-x">
           <ul className="grid gap-4 rounded-3xl bg-mist p-6 text-center sm:grid-cols-3 sm:p-8">
             {[

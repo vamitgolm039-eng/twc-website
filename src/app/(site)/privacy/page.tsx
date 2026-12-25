@@ -25,12 +25,12 @@ export default function Privacy() {
         <li><strong>Newsletter:</strong> your email address, and your name if you registered for an event.</li>
         <li><strong>Contact and partnership messages:</strong> your name, email, phone (optional) and your message.</li>
         <li><strong>Volunteering:</strong> your name, email, phone, church (optional), the teams you chose and anything you tell us about your skills.</li>
-        <li><strong>Testimonies:</strong> your name, email, the convocation you attended, your testimony and a video link (optional).</li>
+        <li><strong>Testimonies:</strong> your name, email, the convocation you attended, your testimony, and an audio or video recording or a video link (optional). Recordings stay private until our team approves them.</li>
         <li><strong>Prayer requests:</strong> the name you give (or &ldquo;Anonymous&rdquo;) and your request.</li>
         <li><strong>Prayer watch:</strong> your name and the half-hour you chose to pray.</li>
         <li><strong>Feedback:</strong> your ratings and comments, and your name and email only if you choose to give them.</li>
       </ul>
-      <p>We only collect what you type into our forms. We don&apos;t use advertising or tracking cookies.</p>
+      <p>We only collect what you type or record in our forms. The camera and microphone are only used if you press record. We don&apos;t use advertising or tracking cookies.</p>
 
       <h2>How we use it</h2>
       <ul className="list-disc space-y-2 pl-5">

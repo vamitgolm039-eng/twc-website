@@ -6,11 +6,11 @@ export function useSubmit(endpoint: string) {
   const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
   const [error, setError] = useState("");
 
-  async function submit(e: React.FormEvent<HTMLFormElement>, extra: Record<string, unknown> = {}) {
+  async function submit(e: React.FormEvent<HTMLFormElement>, extra: Record<string, unknown> | (() => Promise<Record<string, unknown>>) = {}) {
     e.preventDefault();
     const form = e.currentTarget;
     const fd = new FormData(form);
-    const data: Record<string, unknown> = { ...extra };
+    const data: Record<string, unknown> = typeof extra === "function" ? {} : { ...extra };
     fd.forEach((v, k) => {
       if (!k.endsWith("[]")) data[k] = v;
     });
@@ -25,6 +25,7 @@ export function useSubmit(endpoint: string) {
     setState("loading");
     setError("");
     try {
+      if (typeof extra === "function") Object.assign(data, await extra()); // e.g. upload a file first
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "content-type": "application/json" },

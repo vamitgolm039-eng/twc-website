@@ -32,7 +32,7 @@ const nav: Entry[] = [
       { href: "/volunteer", label: "Volunteer", hint: "Serve on one of our teams" },
       { href: "/invite", label: "Invite a friend", hint: "Your own card for your status" },
       { href: "/give", label: "Give", hint: "Support the convocation & outreach" },
-      { href: "/partners", label: "Partner with us", hint: "In cash or in kind" },
+      { href: "/partners", label: "Partner with us", hint: "See what your giving does" },
     ],
   },
   { href: "/contact", label: "Contact" },

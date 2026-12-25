@@ -107,6 +107,12 @@ p.headline {
 .intro-shot {
   animation: intro-shot 2.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/* The first photo is there from the first moment, no fade from black. */
+.intro-shot-first { animation-name: intro-shot-first; }
+@keyframes intro-shot-first {
+  from { transform: scale(1.18); }
+  to { transform: scale(1.04); }
+}
 @keyframes intro-shot {
   from { opacity: 0; transform: scale(1.18); }
   25% { opacity: 1; }
@@ -147,6 +153,7 @@ p.headline {
   /* Same sequence, but only fades: no zooming, sliding or blurring. */
   .goal-fill { animation: none; }
   .intro-shot, .intro-brand { animation-name: intro-calm-in; }
+  .intro-shot-first { animation: none; }
   .intro-word { animation-name: intro-calm-word; }
 }
 @keyframes intro-calm-in {
