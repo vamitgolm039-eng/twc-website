@@ -68,7 +68,7 @@ export const activities: Activity[] = [
     date: "2025-12-26",
     place: "The Potter's Village (Home) – Ghana",
     summary: "The team visited the children with gifts and donations, and was honoured with a certificate of appreciation.",
-    image: "/images/gallery/outreach/potters-village-group.jpg",
+    image: "/images/gallery/outreach/potters-village-25.jpg",
     href: "/outreach",
   },
 ];

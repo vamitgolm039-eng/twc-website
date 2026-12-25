@@ -26,7 +26,7 @@ export default async function PrayerPage() {
         eyebrow="Prayer Wall"
         title="Carry one another's burdens"
         intro="Share what you're trusting God for, and pray for others. Every request is prayed over by the TWC team."
-        image="/images/gallery/2025/altar-call-black-and-white.jpg"
+        image="/images/gallery/2025/twc25-88.jpg"
       >
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#ask" className="btn-primary">Share a prayer request</a>

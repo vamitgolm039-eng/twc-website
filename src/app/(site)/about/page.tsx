@@ -193,7 +193,7 @@ export default async function AboutPage() {
 
       {/* CLOSING */}
       <section className="relative isolate overflow-hidden bg-navy-950 py-24 text-center text-white sm:py-32">
-        <Image src="/images/hero/worship-crowd.jpg" alt="" fill sizes="100vw" className="-z-20 object-cover opacity-50 grayscale" />
+        <Image src="/images/hero/worship-lights.jpg" alt="" fill sizes="100vw" className="-z-20 object-cover opacity-50 grayscale" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/40 to-navy-950/85" />
         <div className="container-x">
           <p className="headline mx-auto max-w-4xl text-4xl text-white sm:text-6xl">

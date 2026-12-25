@@ -10,9 +10,9 @@ const LENGTH_MS = 6200; // goes into the site by itself shortly after the logo a
 
 // The sharpest worship photos we have (about 1000px wide or more).
 const shots = [
-  "/images/hero/worship-crowd.jpg",
+  "/images/hero/worship-lights.jpg",
   "/images/gallery/journey/stage-lights-wide.jpg",
-  "/images/gallery/2025/praise-with-handkerchiefs.jpg",
+  "/images/gallery/2025/twc25-142.jpg",
   "/images/gallery/journey/hand-raised-in-worship.jpg",
 ];
 const words = ["One night.", "Many churches.", "One convocation."];

@@ -49,7 +49,7 @@ export function FrameMaker({ editions }: { editions: FrameEdition[] }) {
       const serif = `${css.getPropertyValue("--font-eb-garamond").trim() || "Georgia"}, Georgia, serif`;
       const sans = `${css.getPropertyValue("--font-dm-sans").trim() || "system-ui"}, system-ui, sans-serif`;
       await Promise.all([document.fonts.load(`600 100px ${serif}`), document.fonts.load(`700 40px ${sans}`)]).catch(() => {});
-      const [logo, img] = await Promise.all([loadImage("/images/brand/logo.png"), loadImage(photo ?? "/images/hero/worship-crowd.jpg")]);
+      const [logo, img] = await Promise.all([loadImage("/images/brand/logo.png"), loadImage(photo ?? "/images/hero/worship-lights.jpg")]);
       if (cancelled) return;
 
       ctx.fillStyle = "#050d2e";

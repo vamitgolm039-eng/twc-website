@@ -38,7 +38,7 @@ export default async function SharePage() {
         eyebrow="Share TWC"
         title="Bring a friend to TWC"
         intro="Make your own card for your WhatsApp or Instagram status: an invitation before the night, or an “I was there” frame for your photo after it."
-        image="/images/gallery/2025/praise-with-handkerchiefs.jpg"
+        image="/images/gallery/2025/twc25-142.jpg"
       >
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#invite" className="btn-primary">Make an invitation</a>

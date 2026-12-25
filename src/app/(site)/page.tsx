@@ -5,7 +5,9 @@ import { SectionHeading } from "@/components/PageHero";
 import { ordinal } from "@/data/editions";
 import { getEditions, getGallery, getImpact, getNextEvent, getWatch } from "@/lib/content";
 import { Intro } from "@/components/Intro";
+import { EveryFace } from "@/components/EveryFace";
 import { HeroSlides } from "@/components/HeroSlides";
+import moments from "@/data/moments.json";
 import { conviction, site } from "@/data/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -68,7 +70,7 @@ export default async function Home() {
       <HeroSlides
         slides={[
           {
-            image: "/images/hero/worship-crowd.jpg",
+            image: "/images/hero/worship-lights.jpg",
             position: "object-bottom",
             eyebrow: next ? "Next convocation" : "Interdenominational worship & prayer · Accra",
             title: (
@@ -162,6 +164,9 @@ export default async function Home() {
           />
         </div>
       </section>
+
+      {/* EVERY FACE: scroll from one photo out to all of them */}
+      <EveryFace count={moments.length} />
 
       {/* THE JOURNEY: every edition */}
       <section className="smoke py-16 text-white sm:py-24">

@@ -27,7 +27,7 @@ export default async function PartnerPackPage() {
   return (
     <article className="bg-white print:text-black">
       <header className="smoke relative isolate overflow-hidden text-white print:bg-navy-950">
-        <Image src="/images/hero/worship-crowd.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-30" />
+        <Image src="/images/hero/worship-lights.jpg" alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-30" />
         <div className="container-x py-16 sm:py-20">
           <Image src="/images/brand/logo.png" alt={site.name} width={696} height={461} className="w-40" />
           <p className="eyebrow mt-8">Partnership pack</p>

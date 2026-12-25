@@ -12,7 +12,7 @@ export type InviteEvent = {
 
 const W = 1080;
 const H = 1920;
-const BG = "/images/hero/worship-crowd.jpg";
+const BG = "/images/hero/worship-lights.jpg";
 const LOGO = "/images/brand/logo.png";
 
 function loadImage(src: string) {

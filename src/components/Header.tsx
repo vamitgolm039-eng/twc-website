@@ -19,6 +19,7 @@ const nav: Entry[] = [
       { href: "/ministers", label: "Ministers", hint: "Everyone who has ministered at TWC" },
       { href: "/watch", label: "TWC TV", hint: "Every video, searchable" },
       { href: "/gallery", label: "Gallery", hint: "Photos and videos from every night" },
+      { href: "/moments", label: "Find yourself", hint: "Were you there? Find your photo" },
       { href: "/invite#frame", label: "Photo frame", hint: "“I was there” frame for your photo" },
     ],
   },

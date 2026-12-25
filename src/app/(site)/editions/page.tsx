@@ -18,7 +18,7 @@ export default async function EditionsPage() {
   const editions = [...(await getEditions())].sort((a, b) => a.year - b.year);
   return (
     <>
-      <PageHero eyebrow="The journey so far" title="Past editions" intro={`${editions.length} convocations since 2023, and over 2,000 worshippers gathered in worship.`} image="/images/hero/worship-crowd.jpg" />
+      <PageHero eyebrow="The journey so far" title="Past editions" intro={`${editions.length} convocations since 2023, and over 2,000 worshippers gathered in worship.`} image="/images/hero/worship-lights.jpg" />
       <section className="py-16 sm:py-24">
         <div className="container-x mx-auto max-w-5xl">
           <Timeline

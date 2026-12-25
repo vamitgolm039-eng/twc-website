@@ -138,5 +138,5 @@ export const outreachGoal: OutreachGoal = {
   unit: "bags",
   costPerUnit: 150, // GH₵ per bag, shown as "GH₵ 150 fills one bag"
   deadline: "2027-01-31",
-  image: "/images/gallery/outreach/children-with-gifts.jpg",
+  image: "/images/gallery/outreach/potters-village-23.jpg",
 };
