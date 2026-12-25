@@ -38,7 +38,7 @@ export function TwoStepForm({ mode, next, email }: { mode: "setup" | "verify"; n
       const { data: enrolled, error: enrollErr } = await supabase.auth.mfa.enroll({
         factorType: "totp",
         friendlyName: `TWC dashboard ${new Date().toISOString().slice(0, 16)}`,
-        issuer: "TWC Dashboard",
+        issuer: "The Worship Convocation",
       });
       if (cancelled) return;
       if (enrollErr || !enrolled) return setError("Couldn't start the setup. Reload the page to try again.");
@@ -109,7 +109,7 @@ export function TwoStepForm({ mode, next, email }: { mode: "setup" | "verify"; n
           </p>
         </>
       ) : (
-        <p className="text-sm leading-relaxed text-slate-600">Open your authenticator app and type the 6-digit code for <strong>TWC Dashboard</strong>.</p>
+        <p className="text-sm leading-relaxed text-slate-600">Open your authenticator app and type the 6-digit code for <strong>The Worship Convocation</strong> (or <strong>TWC Dashboard</strong> if you set it up earlier).</p>
       )}
 
       <form onSubmit={submit} className="mt-4 grid gap-4">
