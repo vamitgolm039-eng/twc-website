@@ -6,16 +6,16 @@ import { getEditions } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Past Editions",
-  description: "Every Worship Convocation so far: More than Worship (2023), Dunamis (2024), El Bethel (2025) and The Altar (2026).",
+  description: "Every Worship Convocation so far: The Altar (2026), El Bethel (2025), Dunamis (2024) and More than Worship (2023).",
   alternates: { canonical: "/editions" },
 };
 
 // The venue's name without the address or GPS details.
 const venueName = (v: string) => v.split(/[(,–]/)[0].trim();
 
-// Every edition in order, oldest first, on the same unfolding timeline as "Our story".
+// Every edition, newest first, on the same unfolding timeline as "Our story" (which runs oldest first).
 export default async function EditionsPage() {
-  const editions = [...(await getEditions())].sort((a, b) => a.year - b.year);
+  const editions = [...(await getEditions())].sort((a, b) => b.year - a.year);
   return (
     <>
       <PageHero eyebrow="The journey so far" title="Past editions" intro={`${editions.length} convocations since 2023, and over 2,000 worshippers gathered in worship.`} image="/images/hero/worship-lights.jpg" />
