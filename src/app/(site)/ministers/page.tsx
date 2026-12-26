@@ -1,17 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { PageHero } from "@/components/PageHero";
 import { getEditions } from "@/lib/content";
 import { initials, ministersFrom } from "@/lib/ministers";
 
 export const metadata: Metadata = {
   title: "Ministers",
-  description: "Every minister, choir and group that has ministered at The Worship Convocation since 2023, and the years they led us in worship.",
+  description: "Every minister, choir and group that has ministered at The Worship Convocation since 2023.",
   alternates: { canonical: "/ministers" },
 };
 
-// Everyone who has ministered at TWC, from every edition. Best-known names first (see WELL_KNOWN in lib/ministers.ts).
+// Everyone who has ministered at TWC, from every edition. Most recent convocation first, then best-known names (see lib/ministers.ts).
 export default async function MinistersPage() {
   const editions = await getEditions();
   // Only people with a photo get a card (the board asked for no empty placeholders).
@@ -44,21 +43,7 @@ export default async function MinistersPage() {
                     {initials(m.name)}
                   </div>
                 )}
-                <div className="flex flex-1 flex-col p-4">
-                  <h2 className="text-base leading-tight font-extrabold text-navy-950">{m.name}</h2>
-                  <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
-                    {m.years.map((y) => (
-                      <Link
-                        key={y.year}
-                        href={`/editions/${y.year}`}
-                        title={y.theme}
-                        className="rounded-full bg-mist px-2.5 py-0.5 text-xs font-bold text-royal-700 hover:bg-royal-700 hover:text-white"
-                      >
-                        {y.year}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
+                <h2 className="p-4 text-base leading-tight font-extrabold text-navy-950">{m.name}</h2>
               </li>
             ))}
           </ul>

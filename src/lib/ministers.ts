@@ -6,7 +6,7 @@ export type MinisterEntry = {
   years: { year: number; theme: string }[]; // oldest first
 };
 
-// The order visitors see on the Ministers page: the names most people know come first, to draw attention.
+// Popularity order, used among ministers whose latest convocation was the same year: the names most people know come first.
 // Based on public followings (Instagram and YouTube, December 2026) and the team's own choice. Move a line up or down to change the order.
 const WELL_KNOWN = [
   "Team Eternity Ghana",
@@ -32,7 +32,7 @@ const WELL_KNOWN = [
 ];
 
 // Everyone who has ministered at TWC, built from the editions (no separate list to keep up to date).
-// Best-known names first, then most recent appearance, then most appearances, then alphabetical; the newest photo wins.
+// Most recent appearance first, then best-known names, then most appearances, then alphabetical; the newest photo wins.
 export function ministersFrom(editions: Edition[]): MinisterEntry[] {
   const byName = new Map<string, MinisterEntry>();
   for (const e of [...editions].sort((a, b) => a.year - b.year)) {
@@ -45,7 +45,7 @@ export function ministersFrom(editions: Edition[]): MinisterEntry[] {
   }
   const latest = (m: MinisterEntry) => m.years[m.years.length - 1].year;
   const known = (m: MinisterEntry) => (WELL_KNOWN.includes(m.name) ? WELL_KNOWN.indexOf(m.name) : WELL_KNOWN.length);
-  return [...byName.values()].sort((a, b) => known(a) - known(b) || latest(b) - latest(a) || b.years.length - a.years.length || a.name.localeCompare(b.name));
+  return [...byName.values()].sort((a, b) => latest(b) - latest(a) || known(a) - known(b) || b.years.length - a.years.length || a.name.localeCompare(b.name));
 }
 
 // Hours of worship from a time label like "Friday, 8 PM – 5 AM" (overnight) or "10 AM – 4 PM".
