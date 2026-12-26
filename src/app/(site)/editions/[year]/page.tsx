@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AlbumPreview } from "@/components/AlbumPreview";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { PageHero } from "@/components/PageHero";
+import { getAlbum } from "@/data/albums";
 import { ordinal } from "@/data/editions";
 import { site } from "@/data/site";
 import { getEdition, getEditions, getGallery } from "@/lib/content";
@@ -42,6 +44,7 @@ export default async function EditionPage({ params }: Props) {
   const yearItems = gallery.filter((g) => g.tag === String(e.year));
   const clips = yearItems.filter((g) => g.type === "youtube" && !e.youtube.includes(g.youtubeId ?? ""));
   const photos = yearItems.filter((g) => g.type === "image" && !g.src.includes("/editions/"));
+  const album = getAlbum(e.year);
   const idx = editions.indexOf(e);
   const newer = editions[idx - 1];
   const older = editions[idx + 1];
@@ -64,7 +67,7 @@ export default async function EditionPage({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }} />
-      <PageHero eyebrow={`${ordinal(e.number)} convocation · ${e.year}`} title={e.theme} intro={e.summary}>
+      <PageHero eyebrow={`${ordinal(e.number)} convocation · ${e.year}`} title={e.theme} intro={e.summary} image={album?.cover.src}>
         <p className="mt-4 font-display text-lg font-bold text-sky-300">
           {e.scripture}
           {e.tagline ? ` · ${e.tagline}` : ""}
@@ -168,7 +171,9 @@ export default async function EditionPage({ params }: Props) {
         </section>
       )}
 
-      {/* 3. PHOTOS OF THE EVENT */}
+      {/* 3. PHOTOS OF THE EVENT: the album when there is one, plus any photos added in the admin */}
+      {album && <AlbumPreview album={album} theme={e.theme} title={<>The night, in <span className="accent text-sky-300">pictures</span></>} />}
+      {(!album || photos.length > 0) && (
       <section className="border-t border-slate-100 py-16 sm:py-20">
         <div className="container-x">
           <p className="eyebrow">On the night</p>
@@ -182,6 +187,7 @@ export default async function EditionPage({ params }: Props) {
           )}
         </div>
       </section>
+      )}
 
       <nav aria-label="Other editions" className="border-t border-slate-200">
         <div className="container-x flex justify-between gap-4 py-8 text-sm font-bold">

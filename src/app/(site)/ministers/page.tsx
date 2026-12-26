@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/ministers" },
 };
 
-// Everyone who has ministered at TWC, from every edition. Most recent appearance first.
+// Everyone who has ministered at TWC, from every edition. Best-known names first (see WELL_KNOWN in lib/ministers.ts).
 export default async function MinistersPage() {
   const editions = await getEditions();
   // Only people with a photo get a card (the board asked for no empty placeholders).
@@ -46,9 +46,6 @@ export default async function MinistersPage() {
                 )}
                 <div className="flex flex-1 flex-col p-4">
                   <h2 className="text-base leading-tight font-extrabold text-navy-950">{m.name}</h2>
-                  <p className="mt-1 text-xs font-semibold text-slate-500">
-                    {m.years.length > 1 ? `Ministered ${m.years.length} times` : "Ministered once"}
-                  </p>
                   <div className="mt-auto flex flex-wrap gap-1.5 pt-3">
                     {m.years.map((y) => (
                       <Link

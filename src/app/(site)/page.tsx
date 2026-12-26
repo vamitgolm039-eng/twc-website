@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { AlbumPreview } from "@/components/AlbumPreview";
+import { GalleryGrid } from "@/components/GalleryGrid";
 import { SectionHeading } from "@/components/PageHero";
-import { ordinal } from "@/data/editions";
 import { getEditions, getGallery, getImpact, getNextEvent, getWatch } from "@/lib/content";
 import { Intro } from "@/components/Intro";
 import { EveryFace } from "@/components/EveryFace";
 import { HeroSlides } from "@/components/HeroSlides";
+import { albumClips, albums } from "@/data/albums";
 import moments from "@/data/moments.json";
 import { conviction, site } from "@/data/site";
 
@@ -28,11 +30,10 @@ export default async function Home() {
   };
   // Every convocation side by side, oldest first: TWC is the story, not one night.
   const journey = [...editions].sort((a, b) => a.year - b.year);
-  // A few short videos, newest edition first (the rest are on each edition's page).
-  const videos = [...editions]
-    .sort((a, b) => b.year - a.year)
-    .flatMap((e) => e.videos.map((v) => ({ ...v, year: e.year, theme: e.theme })))
-    .slice(0, 4);
+  // The newest album, and four short videos from that night (not the invitations, which are over).
+  const album = albums[0];
+  const albumTheme = editions.find((e) => e.year === album.year)?.theme ?? "the convocation";
+  const videos = albumClips(album, ["the-vibes", "gods-faithfulness", "holy-spirit-takes-over", "never-fails"]);
   const stats = [
     [String(editions.length), editions.length === 1 ? "Convocation" : "Convocations"],
     [impact.worshippers, "Worshippers"],
@@ -70,9 +71,9 @@ export default async function Home() {
       <HeroSlides
         slides={[
           {
-            image: "/images/hero/worship-lights.jpg",
-            position: "object-bottom",
-            eyebrow: next ? "Next convocation" : "Interdenominational worship & prayer · Accra",
+            image: "/images/hero/congregation.jpg", // the worshippers themselves
+            position: "object-[50%_30%]",
+            eyebrow: next ? "Next convocation" : "Interdenominational worship · Accra",
             title: (
               <>
                 A convocation of <span className="accent text-sky-300">worshippers.</span>
@@ -82,8 +83,8 @@ export default async function Home() {
             links: [{ href: "/events#register", label: next ? "Register free" : "Get notified", primary: true }],
           },
           {
-            image: "/images/gallery/2024/minister-on-stage-dunamis.jpg",
-            position: "object-[50%_30%]",
+            image: "/images/hero/hands-lifted.jpg", // a full church, hands lifted to one Name
+            position: "object-[70%_40%]",
             eyebrow: "Our story",
             title: (
               <>
@@ -94,19 +95,20 @@ export default async function Home() {
             links: [{ href: "/about", label: "Our story", primary: true }],
           },
           {
-            image: "/images/gallery/journey/stage-lights-wide.jpg",
+            image: "/images/hero/worship-night.jpg", // the TWC stage, behind the four flyers
             eyebrow: "The journey so far",
+            stay: 7000, // four flyers take longer to look at
             title: (
               <>
                 {editions.length} convocations, <span className="accent text-sky-300">one</span> story.
               </>
             ),
             links: [{ href: "/editions", label: "Past editions", primary: true }],
-            chips: journey.map((e) => ({ href: `/editions/${e.year}`, label: `${e.year} · ${e.theme}` })),
+            cards: journey.map((e) => ({ href: `/editions/${e.year}`, image: e.flyer, title: e.theme, label: String(e.year) })),
           },
           {
-            image: "/images/gallery/2024/vivi-adjei-ministering.jpg",
-            position: "object-[50%_35%]",
+            image: "/images/hero/one-voice.jpg", // the choir singing together
+            position: "object-[40%_25%]",
             eyebrow: "Watch",
             title: (
               <>
@@ -115,12 +117,12 @@ export default async function Home() {
             ),
             links: [
               { href: "#watch", label: "Watch the videos", primary: true },
-              { href: "/gallery", label: "Gallery" },
+              { href: "/albums/2026", label: "The Altar album" },
             ],
           },
           {
-            image: "/images/ministers/2026/team-eternity-ghana.jpg",
-            position: "object-[50%_30%]",
+            image: "/images/hero/in-the-crowd.jpg", // seen from inside the crowd, as if you were there
+            position: "object-[45%_40%]",
             eyebrow: "Get involved",
             title: (
               <>
@@ -165,40 +167,8 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* EVERY FACE: scroll from one photo out to all of them */}
-      <EveryFace count={moments.length} />
-
-      {/* THE JOURNEY: every edition */}
-      <section className="smoke py-16 text-white sm:py-24">
-        <div className="container-x">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="eyebrow">The journey so far</p>
-              <h2 className="mt-3 text-3xl font-black text-white sm:text-4xl">
-                {editions.length} convocations since {journey[0]?.year}
-              </h2>
-              <p className="mt-3 max-w-xl text-white/80">Each year has its own theme and its own word. Same mission, same Name lifted high.</p>
-            </div>
-            <Link href="/editions" className="btn-outline">All editions</Link>
-          </div>
-          <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {journey.map((e) => (
-              <li key={e.year}>
-                <Link href={`/editions/${e.year}`} className="group block h-full overflow-hidden rounded-2xl bg-white/5 ring-1 ring-white/10 transition hover:-translate-y-1 hover:ring-gold-500/60">
-                  <Image src={e.flyer} alt={`${e.theme} flyer`} width={1200} height={2133} sizes="(min-width:1024px) 22vw, 45vw" className="aspect-[4/5] w-full object-cover object-top" />
-                  <div className="p-4 sm:p-5">
-                    <p className="text-xs font-bold tracking-widest text-gold-400 uppercase">
-                      {ordinal(e.number)} · {e.year}
-                    </p>
-                    <h3 className="mt-1 text-lg font-black text-white sm:text-xl">{e.theme}</h3>
-                    <p className="mt-1 text-sm text-white/70">{e.scripture}</p>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+      {/* THE LATEST ALBUM */}
+      <AlbumPreview album={album} theme={albumTheme} title={<>{albumTheme}, in <span className="accent text-sky-300">pictures</span></>} />
 
       {/* VIDEOS */}
       {videos.length > 0 && (
@@ -208,15 +178,9 @@ export default async function Home() {
               <SectionHeading eyebrow="Watch" title="Moments from the convocation" />
               <Link href="/gallery" className="btn-ghost">More in the gallery</Link>
             </div>
-            <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
-              {videos.map((v) => (
-                <li key={v.src}>
-                  <video src={v.src} poster={v.poster} controls preload="none" playsInline className="aspect-[9/16] w-full rounded-2xl bg-black object-cover" />
-                  <p className="mt-3 text-sm font-semibold text-navy-950">{v.title}</p>
-                  <p className="text-xs text-slate-500">{v.theme} · {v.year}</p>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-10">
+              <GalleryGrid items={videos} layout="row" />
+            </div>
           </div>
         </section>
       )}
@@ -261,6 +225,9 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {/* EVERY FACE: last on the page, to play with. Scroll from one photo out to all of them */}
+      <EveryFace count={moments.length} />
     </>
   );
 }

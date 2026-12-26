@@ -93,6 +93,7 @@ export const editions: Edition[] = [
     // Reusing their TWC'26 portraits until photos from this edition are supplied.
     ministerPhotos: {
       "Dennis Darkwa": "/images/ministers/dennis-darkwa.jpg",
+      "The Lifted Music (TLM)": "/images/ministers/the-lifted-music.jpg",
       "Sandra Boakye-Duah": "/images/ministers/sandra-boakye-duah.jpg",
       "Perez Musik": "/images/ministers/perez-musik.jpg",
       "Luigi Maclean": "/images/ministers/luigi-maclean.jpg",

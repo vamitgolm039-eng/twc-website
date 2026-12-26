@@ -23,7 +23,7 @@ export function GalleryGrid({
   items: GalleryItem[];
   tags?: Tag[];
   initialTag?: Tag["id"];
-  layout?: "album" | "strip";
+  layout?: "album" | "strip" | "row";
 }) {
   const [tag, setTag] = useState<Tag["id"]>(initialTag);
   const [kind, setKind] = useState<"all" | "photos" | "videos">("all");
@@ -72,12 +72,13 @@ export function GalleryGrid({
   const current = open === null ? null : ordered[open];
   const openItem = (it: GalleryItem) => setOpen(indexOf.get(it) ?? null);
 
-  if (layout === "strip") {
+  if (layout !== "album") {
+    const row = layout === "row"; // "row": an even grid of a few videos; "strip": swipe sideways
     return (
       <>
-        <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0">
+        <ul className={row ? "grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" : "-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0"}>
           {items.map((it) => (
-            <li key={it.src} className="w-40 shrink-0 snap-start sm:w-48">
+            <li key={it.src} className={row ? "" : "w-40 shrink-0 snap-start sm:w-48"}>
               <VideoCard item={it} onOpen={() => setOpen(items.indexOf(it))} />
             </li>
           ))}
@@ -270,6 +271,32 @@ function VideoCard({ item, onOpen }: { item: GalleryItem; onOpen: () => void }) 
   );
 }
 
+/** Full-screen viewer for any list of items: arrows, swipe and Escape all work. */
+export function useLightbox<T extends GalleryItem>(items: T[]) {
+  const [at, setAt] = useState<number | null>(null);
+  const total = items.length;
+  const isOpen = at !== null;
+  const step = useCallback((d: number) => setAt((o) => (o === null ? o : (o + d + total) % total)), [total]);
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAt(null);
+      if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowLeft") step(-1);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [isOpen, step]);
+  return {
+    open: (item: T) => setAt(items.indexOf(item)),
+    lightbox: at !== null && items[at] ? <Lightbox item={items[at]} index={at} total={total} onClose={() => setAt(null)} onStep={step} /> : null,
+  };
+}
+
 function Lightbox({ item, index, total, onClose, onStep }: { item: GalleryItem; index: number; total: number; onClose: () => void; onStep: (d: number) => void }) {
   const touchX = useRef<number | null>(null);
   return (
@@ -295,6 +322,11 @@ function Lightbox({ item, index, total, onClose, onStep }: { item: GalleryItem; 
           {total > 1 && <span className="mr-2 font-bold text-white">{index + 1} / {total}</span>}
           {item.alt}
         </p>
+        {item.type === "image" && item.src.startsWith("/") && (
+          <a href={item.src} download onClick={(e) => e.stopPropagation()} className="ml-auto flex h-11 shrink-0 items-center rounded-full bg-white/10 px-4 text-sm font-semibold hover:bg-white/20">
+            Save photo
+          </a>
+        )}
         <button type="button" onClick={onClose} aria-label="Close" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">
           <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M6 6l12 12M18 6L6 18" />

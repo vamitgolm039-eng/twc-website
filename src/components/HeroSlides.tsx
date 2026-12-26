@@ -12,7 +12,8 @@ export type Slide = {
   title: ReactNode; // the catchy line
   text?: string;
   links: { href: string; label: string; primary?: boolean }[];
-  chips?: { href: string; label: string }[]; // small extra links, e.g. each past edition
+  cards?: { href: string; image: string; title: string; label: string }[]; // picture links, e.g. every edition's flyer
+  stay?: number; // milliseconds, when a slide needs longer than the others
 };
 
 const INTERVAL = 4000; // how long each slide stays (milliseconds)
@@ -27,6 +28,7 @@ export function HeroSlides({ slides }: { slides: Slide[] }) {
   const start = useRef<number | null>(null);
   const n = slides.length;
   const playing = ready && !paused;
+  const stay = slides[i].stay ?? INTERVAL;
 
   const go = useCallback((to: number) => setI(((to % n) + n) % n), [n]);
 
@@ -42,15 +44,15 @@ export function HeroSlides({ slides }: { slides: Slide[] }) {
 
   useEffect(() => {
     if (!playing || n < 2) return;
-    const t = setTimeout(() => go(i + 1), INTERVAL);
+    const t = setTimeout(() => go(i + 1), stay);
     return () => clearTimeout(t);
-  }, [playing, i, n, go]);
+  }, [playing, i, n, go, stay]);
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label="The Worship Convocation"
-      className="relative isolate h-[88svh] min-h-[560px] overflow-hidden bg-navy-950 text-white"
+      className="relative isolate h-[88svh] min-h-[560px] overflow-clip bg-navy-950 text-white"
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") go(i + 1);
         if (e.key === "ArrowLeft") go(i - 1);
@@ -83,33 +85,39 @@ export function HeroSlides({ slides }: { slides: Slide[] }) {
               sizes="100vw"
               className={`-z-20 object-cover transition-transform duration-[5000ms] ease-out motion-reduce:transition-none ${s.position ?? "object-center"} ${on ? "scale-105" : "scale-100"}`}
             />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/45 via-navy-950/40 to-navy-950/90" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/55 via-navy-950/50 to-navy-950/90" />
             <div className="container-x flex h-full flex-col items-center justify-end pb-24 text-center sm:justify-center sm:pb-0">
-              {s.eyebrow && <p className={`eyebrow transition-all duration-700 motion-reduce:translate-y-0 ${on ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}>{s.eyebrow}</p>}
+              {s.eyebrow && <p className={`eyebrow text-white! drop-shadow-md transition-all duration-700 motion-reduce:translate-y-0 ${on ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}>{s.eyebrow}</p>}
               <h2
-                className={`headline mx-auto mt-5 max-w-5xl text-5xl text-white transition-all duration-700 sm:text-7xl lg:text-[6.5rem] ${
+                className={`headline mx-auto max-w-5xl text-white transition-all duration-700 ${s.cards ? "mt-3 text-4xl sm:text-5xl lg:text-6xl" : "mt-5 text-5xl sm:text-7xl lg:text-[6.5rem]"} ${
                   on ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
                 }`}
               >
                 {s.title}
               </h2>
               {s.text && <p className={`mx-auto mt-6 max-w-xl text-lg text-white/85 transition-all duration-700 ${on ? "opacity-100" : "opacity-0"}`}>{s.text}</p>}
-              <div className={`mt-8 flex flex-wrap justify-center gap-3 transition-all duration-700 ${on ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}>
+              {s.cards && (
+                <ul className={`mt-5 grid w-full max-w-[min(17rem,34svh)] grid-cols-2 gap-2.5 transition-all duration-700 sm:max-w-3xl sm:grid-cols-4 sm:gap-4 lg:max-w-4xl ${on ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
+                  {s.cards.map((c) => (
+                    <li key={c.href}>
+                      <Link href={c.href} className="group block overflow-hidden rounded-xl bg-navy-950/70 text-left ring-1 ring-white/20 transition hover:-translate-y-1 hover:ring-gold-500">
+                        <Image src={c.image} alt={`${c.title} flyer`} width={400} height={500} sizes="(min-width:640px) 220px, 130px" className="aspect-square w-full object-cover object-top sm:aspect-[4/5]" />
+                        <span className="block px-2 py-1.5 sm:px-3 sm:py-3">
+                          <span className="block text-[11px] font-bold tracking-widest text-gold-400 sm:text-xs">{c.label}</span>
+                          <span className="block truncate font-display text-[11px] font-bold text-white sm:text-sm">{c.title}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className={`${s.cards ? "mt-5" : "mt-8"} flex flex-wrap justify-center gap-3 transition-all duration-700 ${on ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}>
                 {s.links.map((l) => (
                   <Link key={l.href + l.label} href={l.href} className={l.primary ? "btn-primary px-8" : "btn-outline"}>
                     {l.label}
                   </Link>
                 ))}
               </div>
-              {s.chips && (
-                <div className={`mt-5 flex flex-wrap justify-center gap-2 transition-opacity duration-700 ${on ? "opacity-100" : "opacity-0"}`}>
-                  {s.chips.map((c) => (
-                    <Link key={c.href} href={c.href} className="rounded-full border border-white/25 px-3 py-1 text-sm font-semibold text-white/85 hover:bg-white hover:text-navy-950">
-                      {c.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
             </div>
           </div>
         );
@@ -137,7 +145,7 @@ export function HeroSlides({ slides }: { slides: Slide[] }) {
                 <span
                   key={`${i}-${playing}`}
                   className={`absolute inset-y-0 left-0 rounded-full bg-white ${k < i ? "w-full" : k === i ? (playing ? "w-full slide-progress" : "w-full") : "w-0"}`}
-                  style={k === i && playing ? { animationDuration: `${INTERVAL}ms` } : undefined}
+                  style={k === i && playing ? { animationDuration: `${stay}ms` } : undefined}
                 />
               </button>
             ))}
