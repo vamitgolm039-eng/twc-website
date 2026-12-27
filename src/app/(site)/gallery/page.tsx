@@ -16,7 +16,7 @@ export default async function GalleryPage() {
   const [gallery, editions, watch] = await Promise.all([getGallery(), getEditions(), getWatch()]);
   return (
     <>
-      <PageHero eyebrow="Gallery" title="Moments from TWC" intro="Photos and videos from our convocations and outreach. Tap any picture to view it full screen." image="/images/gallery/journey/hand-raised-in-worship.jpg">
+      <PageHero eyebrow="Gallery" title="Moments from TWC" intro="Photos and videos from our convocations and outreach. Tap any picture to view it full screen." image="/images/hero/one-voice.jpg" focus="50% 25%">
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#watch" className="btn-primary">Watch a livestream</a>
           <a href="/invite#frame" className="btn-outline">Were you there? Frame your photo</a>

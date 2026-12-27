@@ -4,8 +4,9 @@ import Link from "next/link";
 import { AlbumPreview } from "@/components/AlbumPreview";
 import { AlbumShelf } from "@/components/AlbumShelf";
 import { GalleryGrid } from "@/components/GalleryGrid";
+import { BeyondTheNight } from "@/components/BeyondTheNight";
 import { SectionHeading } from "@/components/PageHero";
-import { getEditions, getGallery, getImpact, getNextEvent, getWatch } from "@/lib/content";
+import { getEditions, getGallery, getImpact, getNextEvent, getOutreach, getTestimonies, getWatch } from "@/lib/content";
 import { Intro } from "@/components/Intro";
 import { EveryFace } from "@/components/EveryFace";
 import { HeroSlides } from "@/components/HeroSlides";
@@ -20,7 +21,7 @@ const fmtDate = (iso: string) =>
 // The homepage is kept short on purpose: who TWC is, the journey so far and a few videos.
 // Everything else (outreach, gallery, testimonies, prayer) has its own page in the menu.
 export default async function Home() {
-  const [next, editions, watch, impact, gallery] = await Promise.all([getNextEvent(), getEditions(), getWatch(), getImpact(), getGallery()]);
+  const [next, editions, watch, impact, gallery, outreach, testimonies] = await Promise.all([getNextEvent(), getEditions(), getWatch(), getImpact(), getGallery(), getOutreach(), getTestimonies()]);
   // The photo beside "Who we are": the first one ticked "Show on Home" in the admin, or a default.
   const photo = gallery.find((g) => g.featured && g.type === "image" && !g.src.includes("/editions/")) ?? {
     src: "/images/gallery/journey/hand-raised-in-worship.jpg",
@@ -162,7 +163,8 @@ export default async function Home() {
             width={photo.w}
             height={photo.h}
             sizes="(min-width:1024px) 45vw, 100vw"
-            className="w-full rounded-3xl object-cover"
+            quality={85}
+            className="aspect-[4/3] w-full rounded-2xl object-cover"
           />
         </div>
       </section>
@@ -188,11 +190,13 @@ export default async function Home() {
         </section>
       )}
 
+      {/* OUTREACH, PARTNERS AND TESTIMONIES */}
+      <BeyondTheNight outreach={[...outreach].sort((a, b) => b.date.localeCompare(a.date))[0]} testimonies={testimonies} />
+
       {/* ONE CLOSING INVITATION */}
       <section className="py-16 sm:py-20">
         <div className="container-x mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl font-black sm:text-4xl">Be part of TWC</h2>
-          <p className="mt-4 text-lg text-slate-600">Serve on a team, or give to keep the convocation free for everyone and support our outreach.</p>
+          <SectionHeading center title="Be part of TWC" intro="Serve on a team, or give to keep the convocation free for everyone and support our outreach." />
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/volunteer" className="btn-primary">Volunteer</Link>
             <Link href="/give" className="btn-gold">Give</Link>

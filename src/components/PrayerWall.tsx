@@ -45,7 +45,7 @@ export function PrayerWall({ prayers, limit }: { prayers: Prayer[]; limit?: numb
         const done = prayed.includes(p.id);
         const n = counts[p.id] ?? 0;
         return (
-          <li key={p.id} className="mb-5 break-inside-avoid rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+          <li key={p.id} className="mb-5 break-inside-avoid rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             {p.status === "answered" && (
               <span className="mb-3 inline-block rounded-full bg-gold-500 px-3 py-1 text-xs font-bold text-navy-950">Answered prayer 🙌</span>
             )}

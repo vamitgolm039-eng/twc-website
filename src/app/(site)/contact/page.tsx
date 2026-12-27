@@ -14,15 +14,15 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <PageHero eyebrow="Contact" title="We'd love to hear from you" intro="Questions, ministry, volunteering, feedback, media or prayer. Send us a message and we'll respond as soon as we can." />
+      <PageHero image="/images/hero/in-the-crowd.jpg" eyebrow="Contact" title="We'd love to hear from you" intro="Questions, ministry, volunteering, feedback, media or prayer. Send us a message and we'll respond as soon as we can." />
       <section className="py-16 sm:py-24">
         <div className="container-x grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="rounded-3xl border border-slate-200 p-6 shadow-sm sm:p-8">
+          <div className="rounded-2xl border border-slate-200 p-6 shadow-sm sm:p-8">
             <h2 className="mb-6 text-2xl font-extrabold">Send a message</h2>
             <ContactForm />
           </div>
           <aside className="space-y-6">
-            <div className="smoke rounded-3xl p-7 text-white">
+            <div className="smoke rounded-2xl p-7 text-white">
               <h2 className="text-xl font-bold text-white">Reach us directly</h2>
               <dl className="mt-5 space-y-4">
                 <div>
@@ -44,7 +44,7 @@ export default function ContactPage() {
                 </div>
               </dl>
             </div>
-            <div className="rounded-3xl border border-slate-200 p-7">
+            <div className="rounded-2xl border border-slate-200 p-7">
               <h2 className="text-xl font-bold">Want to partner with us?</h2>
               <p className="mt-2 text-slate-600">Partnership in cash or in kind has its own form.</p>
               <Link href="/partners#enquire" className="btn-ghost mt-5">Partner with us</Link>

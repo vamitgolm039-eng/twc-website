@@ -63,7 +63,7 @@ export default async function PartnersPage() {
           <ol className="mt-10 grid gap-8 md:grid-cols-3">
             {steps.map((s, i) => (
               <li key={s.title}>
-                <Image src={s.photo} alt={s.alt} width={1600} height={1066} sizes="(min-width:768px) 32vw, 100vw" quality={85} className="aspect-[3/2] w-full rounded-3xl object-cover" />
+                <Image src={s.photo} alt={s.alt} width={1600} height={1066} sizes="(min-width:768px) 32vw, 100vw" quality={85} className="aspect-[3/2] w-full rounded-2xl object-cover" />
                 <h3 className="mt-5 text-xl font-extrabold">{i + 1}. {s.title}</h3>
                 <p className="mt-2 text-slate-600">{s.text}</p>
               </li>
@@ -102,15 +102,15 @@ export default async function PartnersPage() {
 
       <section className="border-t border-slate-100 py-16 sm:py-24">
         <div className="container-x">
-          <ul className="grid gap-4 rounded-3xl bg-mist p-6 text-center sm:grid-cols-3 sm:p-8">
+          <ul className="grid gap-4 rounded-2xl bg-mist p-6 text-center sm:grid-cols-3 sm:p-8">
             {[
               [`${editions.length}`, "Convocations since 2023"],
               ["2,000+", "Worshippers gathered"],
               ["Live", "Streamed on YouTube"],
             ].map(([n, l]) => (
               <li key={l}>
-                <p className="font-display text-4xl font-black text-navy-950">{n}</p>
-                <p className="mt-1 text-sm font-semibold text-slate-600">{l}</p>
+                <p className="font-serif text-4xl font-semibold text-royal-700 sm:text-5xl">{n}</p>
+                <p className="mt-1 text-xs font-bold tracking-widest text-slate-500 uppercase">{l}</p>
               </li>
             ))}
           </ul>
@@ -138,7 +138,7 @@ export default async function PartnersPage() {
                 Partners are acknowledged on our flyers, on stage, in the livestream and on this website.
               </p>
             </div>
-            <Image src="/images/editions/2026-partner-with-us.jpg" alt="Partner with us: Fidelity Bank 1050901268015, MoMo 053 885 0032" width={1024} height={1280} sizes="(min-width:1024px) 40vw, 100vw" className="mx-auto w-full max-w-md rounded-3xl shadow-xl" />
+            <Image src="/images/editions/2026-partner-with-us.jpg" alt="Partner with us: Fidelity Bank 1050901268015, MoMo 053 885 0032" width={1024} height={1280} sizes="(min-width:1024px) 40vw, 100vw" className="mx-auto w-full max-w-md rounded-2xl shadow-xl" />
           </div>
         </div>
       </section>
@@ -161,7 +161,7 @@ export default async function PartnersPage() {
 
       <section id="enquire" className="scroll-mt-24 py-16 sm:py-24">
         <div className="container-x grid gap-12 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="rounded-3xl border border-slate-200 p-6 shadow-sm sm:p-8">
+          <div className="rounded-2xl border border-slate-200 p-6 shadow-sm sm:p-8">
             <h2 className="text-2xl font-extrabold">Partnership enquiry</h2>
             <p className="mt-2 mb-6 text-slate-600">
               Tell us about you or your organisation and what you&apos;d like to give, in cash or in kind. We&apos;ll call you.
@@ -169,7 +169,7 @@ export default async function PartnersPage() {
             </p>
             <ContactForm variant="partner" />
           </div>
-          <aside className="smoke self-start rounded-3xl p-7 text-white">
+          <aside className="smoke self-start rounded-2xl p-6 sm:p-8 text-white">
             <h2 className="text-xl font-bold text-white">Give directly</h2>
             <dl className="mt-5 space-y-3 text-white/85">
               <div><dt className="text-xs font-bold tracking-widest text-sky-300 uppercase">Bank</dt><dd>{site.bank.bank}, {site.bank.branch}</dd></div>

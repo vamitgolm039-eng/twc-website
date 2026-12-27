@@ -31,7 +31,7 @@ export default async function TestimoniesPage() {
               {testimonies.map((t) => {
                 const m = testimonyMedia(t);
                 return (
-                <li key={t.id} className="mb-5 break-inside-avoid rounded-3xl bg-mist p-7">
+                <li key={t.id} className="mb-5 break-inside-avoid rounded-2xl bg-mist p-6 sm:p-8">
                   {m?.kind === "image" && (
                     <a href={m.src} target="_blank" rel="noopener noreferrer" className="mb-4 block overflow-hidden rounded-2xl border border-slate-200 bg-white" aria-label={`Open ${t.name}'s message full size`}>
                       <Image src={m.src} alt={`Screenshot of a testimony message from ${t.name}`} width={900} height={1200} sizes="(min-width:1024px) 30vw, (min-width:768px) 45vw, 90vw" quality={85} className="h-auto w-full" />
@@ -81,7 +81,7 @@ export default async function TestimoniesPage() {
 
       <section id="share" className="scroll-mt-24 py-16 sm:py-24">
         <div className="container-x">
-          <div className="mx-auto max-w-3xl rounded-3xl border border-slate-200 p-6 shadow-sm sm:p-10">
+          <div className="mx-auto max-w-3xl rounded-2xl border border-slate-200 p-6 shadow-sm sm:p-10">
             <p className="eyebrow">Share yours</p>
             <h2 className="mt-2 text-3xl font-extrabold">Tell us what God did</h2>
             <p className="mt-2 mb-8 text-slate-600">Healing, breakthrough, salvation, peace. Every testimony gives glory to God and builds someone&apos;s faith. Write it, record your voice or send a video. The team checks each one before it&apos;s published.</p>

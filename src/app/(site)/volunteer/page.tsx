@@ -18,7 +18,7 @@ export default async function VolunteerPage() {
         eyebrow="Volunteer"
         title="Serve with TWC"
         intro="Every convocation is carried by young people who give their gifts and their nights to serve God and His people. There's a place for you."
-        image="/images/gallery/journey/stage-lights-wide.jpg"
+        image="/images/gallery/workshop/heart-serve-50.jpg"
       >
         <a href="#join" className="btn-primary mt-8">Sign up to serve</a>
       </PageHero>
@@ -42,13 +42,13 @@ export default async function VolunteerPage() {
             </ul>
             <p className="mt-6 font-display font-bold text-sky-400">“Serve one another humbly in love.” (Galatians 5:13)</p>
           </div>
-          <Image src="/images/gallery/journey/worship-convocation-tee.jpg" alt="A volunteer in a Worship Convocation T-shirt" width={554} height={398} sizes="(min-width:1024px) 50vw, 100vw" className="w-full rounded-3xl object-cover" />
+          <Image src="/images/gallery/journey/worship-convocation-tee.jpg" alt="A volunteer in a Worship Convocation T-shirt" width={554} height={398} sizes="(min-width:1024px) 50vw, 100vw" className="w-full rounded-2xl object-cover" />
         </div>
       </section>
 
       <section id="join" className="scroll-mt-24 bg-mist py-16 sm:py-24">
         <div className="container-x">
-          <div className="mx-auto max-w-3xl rounded-3xl bg-white p-6 shadow-sm sm:p-10">
+          <div className="mx-auto max-w-3xl rounded-2xl bg-white p-6 shadow-sm sm:p-10">
             <p className="eyebrow">Join a team</p>
             <h2 className="mt-2 text-3xl font-extrabold">Sign up to volunteer</h2>
             <p className="mt-2 mb-8 text-slate-600">Tell us where you&apos;d like to serve. The team lead will contact you before the next convocation.</p>

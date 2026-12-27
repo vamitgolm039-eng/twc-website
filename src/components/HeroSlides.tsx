@@ -85,11 +85,13 @@ export function HeroSlides({ slides }: { slides: Slide[] }) {
               sizes="100vw"
               className={`-z-20 object-cover transition-transform duration-[5000ms] ease-out motion-reduce:transition-none ${s.position ?? "object-center"} ${on ? "scale-105" : "scale-100"}`}
             />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/55 via-navy-950/50 to-navy-950/90" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/60 via-navy-950/20 to-navy-950/95" />
+            {/* a soft shadow behind the words only, so the photo keeps its light */}
+            <div className={`absolute inset-0 -z-10 ${s.cards ? "bg-navy-950/45" : "bg-[radial-gradient(60%_55%_at_50%_70%,rgb(6_18_63/0.72),transparent)] sm:bg-[radial-gradient(55%_55%_at_50%_50%,rgb(6_18_63/0.7),transparent)]"}`} />
             <div className="container-x flex h-full flex-col items-center justify-end pb-24 text-center sm:justify-center sm:pb-0">
               {s.eyebrow && <p className={`eyebrow text-white! drop-shadow-md transition-all duration-700 motion-reduce:translate-y-0 ${on ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}>{s.eyebrow}</p>}
               <h2
-                className={`headline mx-auto max-w-5xl text-white transition-all duration-700 ${s.cards ? "mt-3 text-4xl sm:text-5xl lg:text-6xl" : "mt-5 text-5xl sm:text-7xl lg:text-[6.5rem]"} ${
+                className={`headline mx-auto max-w-5xl text-white transition-all duration-700 ${s.cards ? "mt-3 text-4xl sm:text-5xl lg:text-6xl" : "mt-5 text-5xl sm:text-8xl lg:text-[7.5rem] xl:text-[8.5rem]"} ${
                   on ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
                 }`}
               >
@@ -113,7 +115,7 @@ export function HeroSlides({ slides }: { slides: Slide[] }) {
               )}
               <div className={`${s.cards ? "mt-5" : "mt-8"} flex flex-wrap justify-center gap-3 transition-all duration-700 ${on ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}>
                 {s.links.map((l) => (
-                  <Link key={l.href + l.label} href={l.href} className={l.primary ? "btn-primary px-8" : "btn-outline"}>
+                  <Link key={l.href + l.label} href={l.href} className={l.primary ? "btn-primary min-h-13 px-10 text-base" : "btn-outline min-h-13 px-8 text-base"}>
                     {l.label}
                   </Link>
                 ))}

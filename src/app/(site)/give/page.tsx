@@ -16,7 +16,7 @@ export default function GivePage() {
       <PageHero eyebrow="Give · Partner with us" title="Help us keep TWC going" intro="Your gift keeps the convocation free for everyone and funds our outreach to orphans, widows, the aged and the less privileged." image="/images/gallery/outreach/potters-village-25.jpg" />
       <section className="py-16 sm:py-24">
         <div className="container-x grid gap-6 md:grid-cols-2">
-          <div className="rounded-3xl border border-slate-200 p-7 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 p-7 shadow-sm">
             <p className="eyebrow">Bank transfer</p>
             <h2 className="mt-2 text-2xl font-extrabold">{b.bank}</h2>
             <dl className="mt-5 space-y-3">
@@ -33,7 +33,7 @@ export default function GivePage() {
               ))}
             </dl>
           </div>
-          <div className="rounded-3xl border border-slate-200 p-7 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 p-7 shadow-sm">
             <p className="eyebrow">Mobile money</p>
             <h2 className="mt-2 text-2xl font-extrabold">{site.momo.network}</h2>
             <p className="mt-5 font-display text-4xl font-black text-royal-700 select-all">{site.momo.number}</p>

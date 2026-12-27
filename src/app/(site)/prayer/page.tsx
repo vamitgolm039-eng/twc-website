@@ -82,7 +82,7 @@ export default async function PrayerPage() {
               <span className="mt-1 block text-sm font-semibold text-sky-400 not-italic">James 5:16</span>
             </blockquote>
           </div>
-          <div className="rounded-3xl border border-slate-200 p-6 shadow-sm sm:p-8">
+          <div className="rounded-2xl border border-slate-200 p-6 shadow-sm sm:p-8">
             <PrayerForm />
           </div>
         </div>

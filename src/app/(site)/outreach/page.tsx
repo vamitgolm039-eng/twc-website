@@ -59,7 +59,7 @@ export default async function OutreachPage() {
               <span className="mt-1 block text-sm font-semibold text-sky-400 not-italic">James 1:27</span>
             </blockquote>
           </div>
-          <div className="rounded-3xl bg-mist p-6 sm:p-8">
+          <div className="rounded-2xl bg-mist p-6 sm:p-8">
             <p className="eyebrow">Latest outreach</p>
             <h2 className="mt-2 text-2xl font-extrabold">The Potter&apos;s Village, December 2025</h2>
             <p className="mt-3 text-slate-600">
@@ -71,7 +71,7 @@ export default async function OutreachPage() {
               width={1154}
               height={836}
               sizes="(min-width:1024px) 40vw, 100vw"
-              className="mt-6 w-full rounded-2xl border border-slate-200"
+              className="mt-6 w-full rounded-xl border border-slate-200"
             />
           </div>
         </div>
@@ -101,11 +101,10 @@ export default async function OutreachPage() {
 
       <section id="help" className="smoke scroll-mt-24 py-16 text-white sm:py-24">
         <div className="container-x">
-          <p className="eyebrow">Ways to help</p>
-          <h2 className="mt-3 max-w-2xl text-3xl font-black text-white sm:text-4xl">Help us reach the next home, school and family</h2>
+          <SectionHeading dark eyebrow="Ways to help" title="Help us reach the next home, school and family" />
           <ul className="mt-10 grid gap-5 md:grid-cols-3">
             {ways.map((w) => (
-              <li key={w.title} className="flex flex-col rounded-3xl border border-white/10 bg-white/5 p-7">
+              <li key={w.title} className="flex flex-col rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-8">
                 <h3 className="text-2xl font-black text-white">{w.title}</h3>
                 <p className="mt-3 flex-1 text-white/80">{w.text}</p>
                 <Link href={w.href} className="btn-outline mt-6 self-start">

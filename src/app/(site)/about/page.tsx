@@ -40,7 +40,6 @@ const venueName = (v: string) => v.split(/[(,–]/)[0].trim();
 
 export default async function AboutPage() {
   const [founder, team, editions] = await Promise.all([getFounder(), getTeam(), getEditions()]);
-  const teamHasHeads = team.some((t) => t.head);
   const story = [...editions].sort((a, b) => a.year - b.year);
   return (
     <>
@@ -161,29 +160,26 @@ export default async function AboutPage() {
           <SectionHeading
             eyebrow="Meet the team"
             title="The people behind TWC"
-            intro={`An interdenominational family of young people serving in ${team.length} departments.${teamHasHeads ? "" : " Photos and names of each department's head will be added soon."}`}
+            intro={`An interdenominational family of young people serving in ${team.length} departments.`}
           />
-          <ul className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <figure className="mt-10">
+            <Image src="/images/gallery/workshop/heart-serve-43.jpg" alt="The TWC team together at the Heart Serve workshop" width={1600} height={1066} quality={85} sizes="(min-width:1152px) 1088px, 100vw" className="aspect-[4/3] w-full rounded-2xl object-cover object-[50%_60%] sm:aspect-[2/1]" />
+            <figcaption className="mt-3 text-sm text-slate-500">The team at our Heart Serve workshop</figcaption>
+          </figure>
+          {/* A department's card shows its head once a name or a photo is added in Admin > Site content. */}
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {team.map((t) => (
-              <li key={t.name} className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 transition-shadow hover:shadow-md">
-                {t.photo ? (
-                  <Image src={t.photo} alt={t.head || t.name} width={400} height={480} sizes="(min-width:1024px) 18vw, (min-width:640px) 30vw, 45vw" className="aspect-[5/6] w-full object-cover object-top" />
-                ) : (
-                  // Blank space kept for the head's photo until it is added in Admin > Site content.
-                  <div className="flex aspect-[5/6] w-full flex-col items-center justify-center gap-2 bg-mist text-slate-300">
-                    <svg viewBox="0 0 24 24" className="size-14" fill="currentColor" aria-hidden="true">
-                      <path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm0 2c-4.4 0-8 2.2-8 5v1a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1c0-2.8-3.6-5-8-5Z" />
-                    </svg>
-                    <span className="text-xs font-semibold text-slate-400">Photo coming soon</span>
-                  </div>
+              <li key={t.name} className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
+                {t.photo && (
+                  <Image src={t.photo} alt={t.head || t.name} width={400} height={480} quality={85} sizes="(min-width:1024px) 18vw, (min-width:640px) 45vw, 90vw" className="aspect-[5/6] w-full object-cover object-top" />
                 )}
-                <div className="flex flex-1 flex-col p-4">
-                  <div className="flex items-center gap-2 text-royal-700">
+                <div className="flex flex-1 flex-col p-5">
+                  <span className="text-royal-600">
                     <TeamIcon name={t.icon} />
-                    <h3 className="text-base leading-tight font-extrabold text-navy-950">{t.name}</h3>
-                  </div>
-                  <p className="mt-2 text-xs text-slate-600">{t.description}</p>
-                  <p className="mt-auto pt-3 text-sm font-semibold text-royal-700">{t.head || "Head: to be announced"}</p>
+                  </span>
+                  <h3 className="mt-3 text-xl leading-tight text-navy-950">{t.name}</h3>
+                  <p className="mt-2 text-sm text-slate-600">{t.description}</p>
+                  {t.head && <p className="mt-auto pt-3 text-sm font-semibold text-royal-700">{t.head}</p>}
                 </div>
               </li>
             ))}

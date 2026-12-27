@@ -25,7 +25,7 @@ export default async function FeedbackPage() {
       />
       <section className="py-16 sm:py-24">
         <div className="container-x">
-          <div className="mx-auto max-w-2xl rounded-3xl border border-slate-200 p-6 shadow-sm sm:p-10">
+          <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 p-6 shadow-sm sm:p-10">
             <FeedbackForm editions={options} />
           </div>
         </div>

@@ -103,8 +103,8 @@ export function Timeline({ steps, tone = "light" }: { steps: TimelineStep[]; ton
                 )}
               </div>
               <div className="flex justify-center">
-                <div className={`w-full max-w-sm rounded-3xl outline-offset-[14px] sm:outline-offset-[20px] ${dark ? "outline-white/20" : "outline-sky-200"} outline`}>
-                  <Image src={s.image} alt={s.alt} width={1200} height={1500} sizes="(min-width:1024px) 28vw, 80vw" className="aspect-[4/5] w-full rounded-3xl object-cover object-top shadow-xl" />
+                <div className={`w-full max-w-sm rounded-2xl outline-offset-[14px] sm:outline-offset-[20px] ${dark ? "outline-white/20" : "outline-sky-200"} outline`}>
+                  <Image src={s.image} alt={s.alt} width={1200} height={1500} sizes="(min-width:1024px) 28vw, 80vw" className="aspect-[4/5] w-full rounded-2xl object-cover object-top shadow-xl" />
                 </div>
               </div>
             </div>

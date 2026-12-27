@@ -196,7 +196,7 @@ export default async function EventsPage() {
 
             <div
               id="register"
-              className="scroll-mt-24 rounded-3xl border border-slate-200 p-6 shadow-sm sm:p-8"
+              className="scroll-mt-24 rounded-2xl border border-slate-200 p-6 shadow-sm sm:p-8"
             >
               <p className="eyebrow">Registration · free</p>
               <h2 className="mt-2 text-2xl font-extrabold">
@@ -255,7 +255,7 @@ export default async function EventsPage() {
               </div>
             )}
             {watchOpen && (
-              <div className={`${coming >= 10 || churches.total >= 5 ? "mt-16" : ""} smoke flex flex-col items-start justify-between gap-6 rounded-3xl p-8 text-white sm:flex-row sm:items-center`}>
+              <div className={`${coming >= 10 || churches.total >= 5 ? "mt-16" : ""} smoke flex flex-col items-start justify-between gap-6 rounded-2xl p-8 text-white sm:flex-row sm:items-center`}>
                 <div>
                   <p className="eyebrow">Prayer watch</p>
                   <p className="mt-2 text-2xl font-extrabold text-white">Cover the night in prayer before it starts</p>
@@ -271,7 +271,7 @@ export default async function EventsPage() {
       {!ev && (
         <section id="register" className="scroll-mt-24 py-16 sm:py-24">
           <div className="container-x">
-            <div className="mx-auto max-w-2xl rounded-3xl border border-slate-200 p-6 text-center shadow-sm sm:p-10">
+            <div className="mx-auto max-w-2xl rounded-2xl border border-slate-200 p-6 text-center shadow-sm sm:p-10">
               <p className="eyebrow">Details coming soon</p>
               <h2 className="mt-2 text-3xl font-extrabold">
                 Be the first to know
@@ -308,7 +308,7 @@ export default async function EventsPage() {
             A night of worship & prayer
           </h2>
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
-            <div className="rounded-3xl bg-white/5 p-7">
+            <div className="rounded-2xl bg-white/5 p-7">
               <h3 className="text-xl font-bold text-white">What to expect</h3>
               <ul className="mt-4 space-y-3 text-white/85">
                 {experience.expect.map((x) => (
@@ -316,7 +316,7 @@ export default async function EventsPage() {
                 ))}
               </ul>
             </div>
-            <div className="rounded-3xl bg-white/5 p-7">
+            <div className="rounded-2xl bg-white/5 p-7">
               <h3 className="text-xl font-bold text-white">Schedule</h3>
               <ol className="mt-4 space-y-3">
                 {experience.schedule.map((s) => (
@@ -329,7 +329,7 @@ export default async function EventsPage() {
                 ))}
               </ol>
             </div>
-            <div className="rounded-3xl bg-white/5 p-7">
+            <div className="rounded-2xl bg-white/5 p-7">
               <h3 className="text-xl font-bold text-white">What to bring</h3>
               <ul className="mt-4 space-y-3 text-white/85">
                 {experience.bring.map((x) => (
@@ -377,7 +377,7 @@ export default async function EventsPage() {
               {g.items.map((t) => (
                 <li
                   key={t.title + t.date}
-                  className="flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white"
+                  className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white"
                 >
                   <div className="relative aspect-[4/3] bg-mist">
                     <Image
