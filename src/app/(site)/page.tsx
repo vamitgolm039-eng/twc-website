@@ -8,6 +8,7 @@ import { BeyondTheNight } from "@/components/BeyondTheNight";
 import { SectionHeading } from "@/components/PageHero";
 import { getEditions, getGallery, getImpact, getNextEvent, getOutreach, getTestimonies, getWatch } from "@/lib/content";
 import { Intro } from "@/components/Intro";
+import { CopyButton } from "@/components/CopyButton";
 import { EveryFace } from "@/components/EveryFace";
 import { HeroSlides } from "@/components/HeroSlides";
 import { albumClips, albums } from "@/data/albums";
@@ -81,7 +82,7 @@ export default async function Home() {
               </>
             ),
             text: next?.startsAt ? `${next.title} · ${fmtDate(next.startsAt)} · ${next.venue}` : "Next convocation: details coming soon.",
-            links: [{ href: "/events#register", label: next ? "Register free" : "Get notified", primary: true }],
+            links: [{ href: "/events#register", label: next?.registrationOpen ? "Register free" : "Get notified", primary: true }],
           },
           {
             image: "/images/hero/hands-lifted.jpg", // a full church, hands lifted to one Name
@@ -205,11 +206,17 @@ export default async function Home() {
           <div className="mt-10 grid gap-4 text-left sm:grid-cols-2">
             <div className="rounded-2xl bg-mist p-6">
               <p className="eyebrow">{site.momo.network}</p>
-              <p className="mt-2 font-display text-3xl font-black text-royal-700 select-all">{site.momo.number}</p>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <p className="font-display text-3xl font-black text-royal-700 select-all">{site.momo.number}</p>
+                <CopyButton value={site.momo.number} label="the MoMo number" />
+              </div>
             </div>
             <div className="rounded-2xl bg-mist p-6">
               <p className="eyebrow">{site.bank.bank} · {site.bank.branch}</p>
-              <p className="mt-2 font-display text-3xl font-black text-royal-700 select-all">{site.bank.accountNumber}</p>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <p className="font-display text-3xl font-black text-royal-700 select-all">{site.bank.accountNumber}</p>
+                <CopyButton value={site.bank.accountNumber} label="the bank account number" />
+              </div>
               <p className="mt-1 text-sm text-slate-600">{site.bank.accountName}</p>
             </div>
           </div>

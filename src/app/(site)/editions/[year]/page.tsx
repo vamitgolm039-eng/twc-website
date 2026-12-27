@@ -8,7 +8,7 @@ import { EditionMoments } from "@/components/EditionMoments";
 import { MinisterCard, ministerGrid } from "@/components/MinisterCard";
 import { SectionHeading } from "@/components/PageHero";
 import { getAlbum } from "@/data/albums";
-import { ordinal } from "@/data/editions";
+import { ordinal, promoClips } from "@/data/editions";
 import { site } from "@/data/site";
 import { getEdition, getEditions, getGallery } from "@/lib/content";
 
@@ -48,14 +48,16 @@ export default async function EditionPage({ params }: Props) {
   // Full recordings: the ones added in the admin first, then the album's full ministrations.
   const sets = (album?.sets ?? []).filter((x) => !e.youtube.includes(x.youtubeId));
   const full = new Set([...e.youtube, ...sets.map((x) => x.youtubeId)]);
-  const clips = yearItems.filter((g) => g.type === "youtube" && !full.has(g.youtubeId ?? ""));
+  const posted = yearItems.filter((g) => g.type === "youtube" && !full.has(g.youtubeId ?? ""));
+  const clips = posted.filter((g) => !promoClips.has(g.youtubeId ?? "")); // recorded at the convocation
+  const promos = posted.filter((g) => promoClips.has(g.youtubeId ?? "")); // posted before it
   const photos = yearItems.filter((g) => g.type === "image" && !g.src.includes("/editions/"));
   const when = e.year === 2023 ? "day" : "night"; // the first convocation was held in the daytime
   const accent = album?.accent ?? "#6cc0ff"; // the colour of that year
-  const hasVideos = full.size > 0 || clips.length > 0 || e.videos.length > 0;
+  const hasVideos = full.size > 0 || posted.length > 0 || e.videos.length > 0;
   const jumps = [
     allMinisters.length > 0 && ["ministers", "Ministers"],
-    hasVideos && ["watch", "Watch"],
+    hasVideos && ["watch", "Ministrations"],
     (album || e.highlights.length > 0) && ["highlights", "Highlights"],
     ["pictures", "Pictures"],
     ["details", "Date and venue"],
@@ -138,7 +140,7 @@ export default async function EditionPage({ params }: Props) {
       {hasVideos && (
         <section id="watch" className="scroll-mt-[7.4rem] lg:scroll-mt-[8.4rem] py-16 sm:py-24">
           <div className="container-x">
-            <SectionHeading title={`Watch the ${when} again`} />
+            <SectionHeading title="Ministrations" />
             {full.size > 0 && (
               <ul className="mt-10 grid gap-x-6 gap-y-8 md:grid-cols-2">
                 {[...e.youtube.map((id) => ({ youtubeId: id, title: "", length: "" })), ...sets].map((v, i) => (
@@ -155,7 +157,7 @@ export default async function EditionPage({ params }: Props) {
                 <GalleryGrid items={clips} layout="strip" />
               </div>
             )}
-            {e.videos.length > 0 && (
+            {(e.videos.length > 0 || promos.length > 0) && (
               <>
                 <h3 className="mt-12 text-2xl">Promos &amp; invitations</h3>
                 <ul className="-mx-4 mt-6 flex snap-x gap-4 overflow-x-auto px-4 pb-4">
@@ -166,6 +168,11 @@ export default async function EditionPage({ params }: Props) {
                     </li>
                   ))}
                 </ul>
+                {promos.length > 0 && (
+                  <div className="mt-6">
+                    <GalleryGrid items={promos} layout="strip" />
+                  </div>
+                )}
               </>
             )}
           </div>

@@ -12,9 +12,10 @@ export const metadata: Metadata = {
 };
 
 export default async function MomentsPage() {
-  const moments = data as Moment[];
+  // Newest year first ("26-…" before "25-…"); within a year the order stays as it is in the file.
+  const moments = (data as Moment[]).toSorted((a, b) => Number(b[0].slice(0, 2)) - Number(a[0].slice(0, 2)));
   const editions = await getEditions();
-  const years = ["25", "24", "23"].map((id) => {
+  const years = ["26", "25", "24", "23"].map((id) => {
     const e = editions.find((x) => String(x.year) === `20${id}`);
     return { id, label: e ? `20${id} · ${e.theme}` : `20${id}` };
   });

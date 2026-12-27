@@ -49,7 +49,7 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
-export function Header() {
+export function Header({ registerLabel }: { registerLabel: string }) {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
   const pathname = usePathname();
@@ -148,8 +148,8 @@ export function Header() {
           <Link href="/give" className="btn-gold hidden min-h-10 px-5 sm:inline-flex lg:hidden xl:inline-flex">
             Give
           </Link>
-          <Link href="/events#register" className="btn-primary min-h-10 px-5">
-            Register
+          <Link href="/events#register" className="btn-primary min-h-10 px-5 whitespace-nowrap">
+            {registerLabel}
           </Link>
           <button
             type="button"
@@ -208,7 +208,7 @@ export function Header() {
                 Give
               </Link>
               <Link href="/events#register" className="btn-primary">
-                Register
+                {registerLabel}
               </Link>
             </li>
           </ul>

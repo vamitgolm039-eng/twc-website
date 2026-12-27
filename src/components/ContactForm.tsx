@@ -3,7 +3,7 @@
 import { useSubmit } from "./useSubmit";
 
 // The contact page covers everything except partnership; the partners page uses variant="partner",
-// which only offers partnership (in cash or in kind) and needs a phone number.
+// which only offers partnership (in cash or in kind). The phone number is optional on both, as the Privacy Policy says.
 const contactSubjects = ["General enquiry", "Ministering at TWC", "Volunteering", "Feedback on a convocation", "Prayer request", "Media", "Other"];
 const partnerSubjects = ["Partnership: cash", "Partnership: in kind"];
 
@@ -34,9 +34,9 @@ export function ContactForm({ variant = "contact" }: { variant?: "contact" | "pa
       </div>
       <div>
         <label htmlFor="c-phone" className="label">
-          Phone{partner ? " / WhatsApp *" : ""} {!partner && <span className="font-normal text-slate-500">(optional)</span>}
+          Phone{partner ? " / WhatsApp" : ""} <span className="font-normal text-slate-500">(optional)</span>
         </label>
-        <input id="c-phone" name="phone" type="tel" required={partner} minLength={partner ? 7 : undefined} autoComplete="tel" className="field" />
+        <input id="c-phone" name="phone" type="tel" autoComplete="tel" className="field" />
       </div>
       <div>
         <label htmlFor="c-subject" className="label">{partner ? "How would you like to partner? *" : "Subject"}</label>

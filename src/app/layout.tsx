@@ -28,7 +28,7 @@ export const viewport: Viewport = { themeColor: "#06123f" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${ebGaramond.variable} ${dmSans.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${ebGaramond.variable} ${dmSans.variable}`}>
       <body className="flex min-h-dvh flex-col">{children}</body>
     </html>
   );

@@ -5,7 +5,7 @@ import { Footer } from "@/components/Footer";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Header } from "@/components/Header";
 import { site } from "@/data/site";
-import { endedWithin, getActiveAnnouncement, getLastEvent, getWatch } from "@/lib/content";
+import { endedWithin, getActiveAnnouncement, getLastEvent, getNextEvent, getWatch } from "@/lib/content";
 
 // Tells search engines who we are (name, logo, contact, social profiles).
 const orgJsonLd = {
@@ -32,7 +32,9 @@ const orgJsonLd = {
 export const revalidate = 600;
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [announcement, watch, last] = await Promise.all([getActiveAnnouncement(), getWatch(), getLastEvent()]);
+  const [announcement, watch, last, next] = await Promise.all([getActiveAnnouncement(), getWatch(), getLastEvent(), getNextEvent()]);
+  // "Register" only while an event is open for registration; otherwise the same button offers to let people know.
+  const registerLabel = next?.registrationOpen ? "Register" : "Get notified";
   const showFeedback = endedWithin(last, 14);
   return (
     <>
@@ -63,11 +65,11 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           )}
         </div>
       )}
-      <Header />
+      <Header registerLabel={registerLabel} />
       <main id="main" className="flex-1">
         {children}
       </main>
-      <Footer showFeedback={showFeedback} />
+      <Footer showFeedback={showFeedback} registerLabel={registerLabel} />
       <BackToTop />
       <WhatsAppButton />
       {/* Anonymous visitor counts (no cookies). Turn on in Vercel: Project > Analytics > Enable. */}

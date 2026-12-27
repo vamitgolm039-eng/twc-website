@@ -3,11 +3,25 @@
 import Image from "next/image";
 import { type CSSProperties, useEffect, useState } from "react";
 
-// Full-screen opening, shown every time the homepage is opened or refreshed (about 11 seconds, with a Skip button).
-// Clicking back to the homepage from another page of the site doesn't replay it. With reduced motion it only fades.
+// Full-screen opening, played once per visitor (remembered in this browser's localStorage) and over within 3 seconds.
+// It has a Skip button, and visitors who ask their device for less motion never see it.
+const SEEN = "twc-intro-seen";
 let played = false;
-const BEAT = 2.7; // seconds each line stays; raise it to slow the whole opening down
-const LENGTH_MS = (BEAT * 3 + 3) * 1000; // three lines, then the logo, then into the site by itself
+const BEAT = 0.45; // seconds between one line and the next
+const LOGO = 1.6; // when the lines give way to the logo
+const FADE_MS = 400;
+const LENGTH_MS = 2900 - FADE_MS; // with the fade: just under 3 seconds in all
+
+const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const seenBefore = () => {
+  try {
+    return localStorage.getItem(SEEN) !== null;
+  } catch {
+    return false; // storage is blocked in this browser
+  }
+};
+// Runs while the page is still loading, so someone who has seen the opening never gets a flash of it (see globals.css).
+const HIDE_EARLY = `try{if(localStorage.getItem("${SEEN}")!==null||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("no-intro")}catch(e){}`;
 
 // The sharpest worship photos we have (about 1000px wide or more).
 const shots = [
@@ -24,8 +38,18 @@ export function Intro() {
 
   useEffect(() => {
     if (played) return;
+    if (seenBefore() || lessMotion()) {
+      const now = setTimeout(() => {
+        played = true;
+        window.dispatchEvent(new Event("twc-intro-done"));
+        setState("gone");
+      }, 0);
+      return () => clearTimeout(now);
+    }
     document.documentElement.style.overflow = "hidden";
-    const t = setTimeout(() => close(), LENGTH_MS);
+    // The opening starts as soon as the page is drawn, which on a slow phone is before this code runs: take off the time already played.
+    const shown = Number(document.getElementById("twc-intro")?.getAnimations()[0]?.currentTime ?? 0);
+    const t = setTimeout(() => close(), Math.max(0, LENGTH_MS - shown));
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     return () => {
@@ -38,21 +62,29 @@ export function Intro() {
   function close() {
     if (played) return;
     played = true;
+    try {
+      localStorage.setItem(SEEN, "1");
+    } catch {
+      // storage is blocked in this browser: it will simply play again next time
+    }
     window.dispatchEvent(new Event("twc-intro-done")); // the slideshow waits for this
     document.documentElement.style.overflow = "";
     setState("leaving");
-    setTimeout(() => setState("gone"), 1000);
+    setTimeout(() => setState("gone"), FADE_MS);
   }
 
   if (state === "gone") return null;
 
   return (
+    <>
+      <script dangerouslySetInnerHTML={{ __html: HIDE_EARLY }} />
       <div
         id="twc-intro"
         onClick={close}
         role="dialog"
         aria-label="Welcome to The Worship Convocation"
-        className={`fixed inset-0 z-[100] overflow-hidden bg-ink transition-opacity duration-1000 ${state === "leaving" ? "pointer-events-none opacity-0" : "opacity-100"}`}
+        style={{ animationDelay: `${LENGTH_MS}ms`, animationDuration: `${FADE_MS}ms` }}
+        className={`intro-end fixed inset-0 z-[100] overflow-hidden bg-ink transition-opacity duration-400 ${state === "leaving" ? "pointer-events-none opacity-0" : "opacity-100"}`}
       >
         {/* One night: a single photo, slowly drifting closer */}
         <div className="intro-drift absolute inset-0">
@@ -66,7 +98,7 @@ export function Intro() {
             className="intro-strip absolute inset-0"
             style={
               {
-                ...after(BEAT + k * 0.11),
+                ...after(BEAT + k * 0.03),
                 "--left": `${(k * 100) / STRIPS}%`,
                 "--right": `${Math.max(0, 100 - ((k + 1) * 100) / STRIPS - 0.1)}%`, // tiny overlap hides the seams
                 "--from": k % 2 ? "100%" : "0%",
@@ -88,33 +120,21 @@ export function Intro() {
           <div
             key={part}
             className="intro-beam absolute inset-y-0 left-1/2 w-0.5"
-            style={{ animationDelay: `${BEAT * 2 - 0.7}s, ${BEAT * 2}s`, "--part": part } as CSSProperties}
+            style={{ animationDelay: `${BEAT * 2 - 0.2}s, ${BEAT * 2}s`, "--part": part } as CSSProperties}
           />
         ))}
-        <div className="intro-dim absolute inset-0 bg-ink" style={after(BEAT * 3 - 0.2)} />
+        <div className="intro-dim absolute inset-0 bg-ink" style={after(LOGO - 0.1)} />
 
         <div className="absolute inset-0 grid place-items-center px-6 text-center">
-          {lines.map((line, i) => (
-            <p key={line} className="intro-line-out absolute font-serif text-5xl font-semibold text-white sm:text-8xl" style={after((i + 1) * BEAT - 0.5)}>
-              <span className="sr-only">{line}</span>
-              {/* letters light up one after another */}
-              <span aria-hidden="true">
-                {line.split(" ").map((word, w, all) => (
-                  <span key={word}>
-                    {w > 0 && " "}
-                    <span className="inline-block whitespace-nowrap">
-                      {[...word].map((ch, k) => (
-                        <span key={k} className="intro-letter inline-block" style={after(i * BEAT + 0.3 + (all.slice(0, w).join("").length + k) * 0.05)}>
-                          {ch}
-                        </span>
-                      ))}
-                    </span>
-                  </span>
-                ))}
+          {/* the three lines arrive one under the other, so there is time to read them all */}
+          <p className="intro-line-out absolute grid gap-2 font-serif text-5xl leading-none font-semibold text-white sm:gap-4 sm:text-8xl" style={after(LOGO - 0.25)}>
+            {lines.map((line, i) => (
+              <span key={line} className="intro-letter block" style={after(i * BEAT + 0.05)}>
+                {line}
               </span>
-            </p>
-          ))}
-          <div className="intro-brand flex flex-col items-center" style={after(BEAT * 3 + 0.1)}>
+            ))}
+          </p>
+          <div className="intro-brand flex flex-col items-center" style={after(LOGO)}>
             <div className="relative">
               <div className="absolute -inset-6 rounded-full bg-sky-400/30 blur-3xl" aria-hidden="true" />
               <Image src="/images/brand/logo.png" alt="" width={696} height={461} className="relative w-56 sm:w-72" />
@@ -132,5 +152,6 @@ export function Intro() {
           Skip
         </button>
       </div>
+    </>
   );
 }

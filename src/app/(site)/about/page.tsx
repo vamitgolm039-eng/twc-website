@@ -71,7 +71,7 @@ export default async function AboutPage() {
           <div className="text-center">
             <p className="eyebrow">The story</p>
             <h2 className="headline mt-4 text-4xl text-navy-950 sm:text-6xl">
-              {story.length} nights, <span className="accent text-royal-600">one</span> conviction.
+              {story.length} convocations, <span className="accent text-royal-600">one</span> conviction.
             </h2>
           </div>
           <div className="mx-auto mt-16 max-w-5xl">

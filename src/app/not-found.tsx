@@ -1,11 +1,13 @@
+import { getNextEvent } from "@/lib/content";
 import Link from "next/link";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const registerLabel = (await getNextEvent())?.registrationOpen ? "Register" : "Get notified";
   return (
     <>
-      <Header />
+      <Header registerLabel={registerLabel} />
       <main id="main" className="flex-1">
         <section className="smoke flex min-h-[60vh] items-center">
           <div className="container-x py-24 text-center">
@@ -16,7 +18,7 @@ export default function NotFound() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer registerLabel={registerLabel} />
     </>
   );
 }

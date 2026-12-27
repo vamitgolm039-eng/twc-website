@@ -5,7 +5,7 @@ import { InstallApp } from "./InstallApp";
 import { NewsletterForm } from "./NewsletterForm";
 import { SocialIcons } from "./SocialIcons";
 
-const cols = (showFeedback: boolean) => [
+const cols = (showFeedback: boolean, registerLabel: string) => [
   {
     title: "Explore",
     links: [
@@ -23,7 +23,7 @@ const cols = (showFeedback: boolean) => [
   {
     title: "Get involved",
     links: [
-      { href: "/events#register", label: "Register" },
+      { href: "/events#register", label: registerLabel },
       ...(showFeedback ? [{ href: "/feedback", label: "How was the night? Tell us" }] : []),
       { href: "/invite", label: "Invite & share" },
       { href: "/volunteer", label: "Volunteer" },
@@ -35,19 +35,19 @@ const cols = (showFeedback: boolean) => [
 ];
 
 /** `showFeedback`: true for two weeks after a convocation, when the feedback form is worth asking for. */
-export function Footer({ showFeedback = false }: { showFeedback?: boolean }) {
+export function Footer({ showFeedback = false, registerLabel }: { showFeedback?: boolean; registerLabel: string }) {
   return (
     <footer className="smoke text-white/80">
       <div className="container-x grid gap-12 py-14 lg:grid-cols-[1.3fr_1fr_1fr_1.4fr]">
         <div>
           <Image src="/images/brand/logo.png" alt="The Worship Convocation" width={696} height={461} className="h-16 w-auto" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed">
-            An interdenominational ministry hosting all-night revivals of worship and prayer since {site.founded}.
+            An interdenominational ministry hosting revivals of worship and prayer since {site.founded}.
           </p>
           <SocialIcons className="mt-5" />
         </div>
 
-        {cols(showFeedback).map((c) => (
+        {cols(showFeedback, registerLabel).map((c) => (
           <div key={c.title}>
             <h2 className="font-display text-sm font-bold tracking-widest text-white uppercase">{c.title}</h2>
             <ul className="mt-4 space-y-2.5 text-sm">

@@ -20,6 +20,13 @@ export type Edition = {
   youtube: string[]; // YouTube video IDs (livestreams, full sets, messages)
 };
 
+/** YouTube clips posted before the 2026 night (30 September to 27 October): adverts, previews and invitations.
+    They are shown under "Promos & invitations", never under "Ministrations". */
+export const promoClips = new Set([
+  "OogNiW5Enmc", "9lOmbSuL2Eo", "6vDXjUTptAA", "6ttMnIBfbn4", "J-lCKJ35024", "rsTU1vz7WS0",
+  "Ml-9NImXVDs", "BQg2qjfuBv0", "3DlOVhGoVcI", "-aFhQC4KjN8", "gWVl1rbKp3Y", "7h0xrikaDPc", "KYq7AmfwkGE",
+]);
+
 export const editions: Edition[] = [
   {
     year: 2026,

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { CopyButton } from "@/components/CopyButton";
 import { PageHero } from "@/components/PageHero";
 import { site } from "@/data/site";
 
@@ -26,9 +27,12 @@ export default function GivePage() {
                 ["Branch", b.branch],
                 ["SWIFT code", b.swift],
               ].map(([k, v]) => (
-                <div key={k} className="flex flex-wrap justify-between gap-2 border-b border-slate-100 pb-3">
+                <div key={k} className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
                   <dt className="text-sm text-slate-500">{k}</dt>
-                  <dd className="font-display font-bold text-navy-950 select-all">{v}</dd>
+                  <dd className="flex items-center gap-3 font-display font-bold text-navy-950">
+                    <span className="select-all">{v}</span>
+                    {v === b.accountNumber && <CopyButton value={v} label="the bank account number" />}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -36,7 +40,10 @@ export default function GivePage() {
           <div className="rounded-2xl border border-slate-200 p-7 shadow-sm">
             <p className="eyebrow">Mobile money</p>
             <h2 className="mt-2 text-2xl font-extrabold">{site.momo.network}</h2>
-            <p className="mt-5 font-display text-4xl font-black text-royal-700 select-all">{site.momo.number}</p>
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p className="font-display text-4xl font-black text-royal-700 select-all">{site.momo.number}</p>
+              <CopyButton value={site.momo.number} label="the MoMo number" />
+            </div>
             <p className="mt-2 text-sm text-slate-500">Name: The Worship Convocation</p>
             <div className="mt-8 rounded-2xl bg-mist p-5">
               <p className="font-bold text-navy-950">Sponsorship & partnership</p>

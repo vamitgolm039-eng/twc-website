@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
+import { CopyButton } from "@/components/CopyButton";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { PageHero, SectionHeading } from "@/components/PageHero";
 import { donationPhotos } from "@/data/partner-photos";
@@ -41,6 +42,9 @@ export default async function PartnersPage() {
   const [editions, gallery, outreach] = await Promise.all([getEditions(), getGallery(), getOutreach()]);
   const shown = new Set([...donationPhotos, { src: "/images/gallery/outreach/potters-village-certificate.jpg" }].map((p) => p.src));
   const photos = [...donationPhotos, ...gallery.filter((g) => g.tag === "outreach" && g.type === "image" && !shown.has(g.src))];
+  // Partners whose logo is already shown above this line are not thanked twice ("Sunny FM" is the "Sunny 88.7 FM" logo).
+  const logos = partners.media.map((p) => p.name.split(" ")[0]);
+  const thanksAlso = partners.pastMedia.filter((p) => !logos.includes(p.split(" ")[0]));
   return (
     <>
       <PageHero
@@ -52,7 +56,7 @@ export default async function PartnersPage() {
         <div className="mt-8 flex flex-wrap gap-3">
           <a href="#enquire" className="btn-primary">Become a partner</a>
           <a href="#photos" className="btn-outline">See the photos</a>
-          <Link href="/partner-pack" className="btn-outline">Partnership pack (PDF)</Link>
+          <Link href="/partner-pack" className="btn-outline">Partnership pack</Link>
           <a href={`tel:${site.phoneIntl}`} className="btn-outline">Call {site.phoneDisplay}</a>
         </div>
       </PageHero>
@@ -154,7 +158,7 @@ export default async function PartnersPage() {
             ))}
           </ul>
           <p className="mt-8 text-center text-sm text-slate-500">
-            With thanks also to past media partners {partners.pastMedia.join(", ")}.
+            With thanks also to past media partners {thanksAlso.join(", ")}.
           </p>
         </div>
       </section>
@@ -164,7 +168,7 @@ export default async function PartnersPage() {
           <div className="rounded-2xl border border-slate-200 p-6 shadow-sm sm:p-8">
             <h2 className="text-2xl font-extrabold">Partnership enquiry</h2>
             <p className="mt-2 mb-6 text-slate-600">
-              Tell us about you or your organisation and what you&apos;d like to give, in cash or in kind. We&apos;ll call you.
+              Tell us about you or your organisation and what you&apos;d like to give, in cash or in kind. We&apos;ll get back to you.
               For anything else, please use the <Link href="/contact" className="font-semibold text-royal-700 underline">contact page</Link>.
             </p>
             <ContactForm variant="partner" />
@@ -174,8 +178,8 @@ export default async function PartnersPage() {
             <dl className="mt-5 space-y-3 text-white/85">
               <div><dt className="text-xs font-bold tracking-widest text-sky-300 uppercase">Bank</dt><dd>{site.bank.bank}, {site.bank.branch}</dd></div>
               <div><dt className="text-xs font-bold tracking-widest text-sky-300 uppercase">Account name</dt><dd>{site.bank.accountName}</dd></div>
-              <div><dt className="text-xs font-bold tracking-widest text-sky-300 uppercase">Account number</dt><dd className="font-display text-lg font-bold text-white">{site.bank.accountNumber}</dd></div>
-              <div><dt className="text-xs font-bold tracking-widest text-sky-300 uppercase">{site.momo.network}</dt><dd className="font-display text-lg font-bold text-white">{site.momo.number}</dd></div>
+              <div><dt className="text-xs font-bold tracking-widest text-sky-300 uppercase">Account number</dt><dd className="flex flex-wrap items-center justify-between gap-2 font-display text-lg font-bold text-white">{site.bank.accountNumber}<CopyButton dark value={site.bank.accountNumber} label="the bank account number" /></dd></div>
+              <div><dt className="text-xs font-bold tracking-widest text-sky-300 uppercase">{site.momo.network}</dt><dd className="flex flex-wrap items-center justify-between gap-2 font-display text-lg font-bold text-white">{site.momo.number}<CopyButton dark value={site.momo.number} label="the MoMo number" /></dd></div>
             </dl>
             <Link href="/give" className="btn-gold mt-6">More ways to give</Link>
           </aside>
