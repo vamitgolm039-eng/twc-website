@@ -36,7 +36,7 @@ export default async function WatchPage() {
 
   return (
     <>
-      <PageHero eyebrow="TWC TV" title="Watch" intro={`${items.length} videos from every convocation: ministrations, invitations and moments from the night.`} image="/images/gallery/2024/vivi-adjei-ministering.jpg" />
+      <PageHero eyebrow="TWC TV" title="Watch" intro="Videos from every convocation: ministrations, invitations and moments from the night." image="/images/gallery/2024/vivi-adjei-ministering.jpg" />
       <section className="py-12 sm:py-16">
         <div className="container-x">
           <WatchGrid items={items} />

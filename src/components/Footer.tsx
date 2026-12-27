@@ -12,7 +12,7 @@ const cols = (showFeedback: boolean) => [
       { href: "/about", label: "Our story" },
       { href: "/events", label: "Events & activities" },
       { href: "/editions", label: "Past editions" },
-      { href: "/albums/2026", label: "The Altar album" },
+      { href: "/albums", label: "Albums" },
       { href: "/gallery", label: "Gallery" },
       { href: "/moments", label: "Find yourself" },
       { href: "/outreach", label: "Outreach" },

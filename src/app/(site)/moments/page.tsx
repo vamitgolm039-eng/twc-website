@@ -7,7 +7,7 @@ import { getEditions } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Find yourself",
-  description: "Hundreds of photos from The Worship Convocation. Find yourself, save your photo and send it to a friend.",
+  description: "Photos from The Worship Convocation. Find yourself, save your photo and send it to a friend.",
   alternates: { canonical: "/moments" },
 };
 
@@ -20,7 +20,7 @@ export default async function MomentsPage() {
   });
   return (
     <>
-      <PageHero eyebrow="Every face" title="Were you there? Find yourself." intro={`${moments.length} photos from our convocations. Tap one to see it full screen, save it or send it to a friend.`} image="/images/hero/worship-lights.jpg" />
+      <PageHero eyebrow="Every face" title="Were you there? Find yourself." intro="Photos from our convocations. Tap one to see it full screen, save it or send it to a friend." image="/images/hero/worship-lights.jpg" />
       <section className="py-10 sm:py-14">
         <div className="container-x">
           <MomentsWall moments={moments} years={years} />

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { AlbumPreview } from "@/components/AlbumPreview";
+import { AlbumShelf } from "@/components/AlbumShelf";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { SectionHeading } from "@/components/PageHero";
 import { getEditions, getGallery, getImpact, getNextEvent, getWatch } from "@/lib/content";
@@ -9,7 +10,6 @@ import { Intro } from "@/components/Intro";
 import { EveryFace } from "@/components/EveryFace";
 import { HeroSlides } from "@/components/HeroSlides";
 import { albumClips, albums } from "@/data/albums";
-import moments from "@/data/moments.json";
 import { conviction, site } from "@/data/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -170,6 +170,9 @@ export default async function Home() {
       {/* THE LATEST ALBUM */}
       <AlbumPreview album={album} theme={albumTheme} title={<>{albumTheme}, in <span className="accent text-sky-300">pictures</span></>} />
 
+      {/* THE NIGHTS BEFORE IT */}
+      <AlbumShelf editions={editions} skip={album.year} title={<>And the years <span className="accent text-sky-300">before it</span></>} />
+
       {/* VIDEOS */}
       {videos.length > 0 && (
         <section id="watch" className="scroll-mt-20 py-16 sm:py-24">
@@ -227,7 +230,7 @@ export default async function Home() {
       </section>
 
       {/* EVERY FACE: last on the page, to play with. Scroll from one photo out to all of them */}
-      <EveryFace count={moments.length} />
+      <EveryFace />
     </>
   );
 }

@@ -172,7 +172,7 @@ export default async function EditionPage({ params }: Props) {
       )}
 
       {/* 3. PHOTOS OF THE EVENT: the album when there is one, plus any photos added in the admin */}
-      {album && <AlbumPreview album={album} theme={e.theme} title={<>The night, in <span className="accent text-sky-300">pictures</span></>} />}
+      {album && <AlbumPreview album={album} theme={e.theme} title={<>The {e.year === 2023 ? "day" : "night"}, in <span className="accent text-sky-300">pictures</span></>} />}
       {(!album || photos.length > 0) && (
       <section className="border-t border-slate-100 py-16 sm:py-20">
         <div className="container-x">

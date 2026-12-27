@@ -53,9 +53,6 @@ export function WatchGrid({ items }: { items: WatchItem[] }) {
           ))}
         </div>
       </div>
-      <p className="mt-4 text-sm text-slate-500">
-        {shown.length} video{shown.length === 1 ? "" : "s"}
-      </p>
       {shown.length === 0 ? (
         <p className="mt-10 text-center text-slate-500">No video matches that yet.</p>
       ) : (

@@ -3,17 +3,23 @@
 //
 // 2026 source: TWC's own TikTok and Instagram posts from The Altar (November and December 2026).
 // Ministers are named from TWC's captions; clips TWC posted without a name keep TWC's own words.
+import { pastAlbums } from "@/data/albums-past";
 import type { GalleryItem } from "@/data/gallery";
 
-/** "big" fills a 2x2 square of the mosaic, "wide" two tiles side by side, otherwise one tile. */
-export type AlbumTile = GalleryItem & { size?: "big" | "wide"; focus?: string };
+/** "full" is one photo across the whole page, "big" a 2x2 square, "wide" two tiles side by side, otherwise one tile.
+    focus: which part of the photo to keep when it is cut to fit, e.g. "40% 50%". */
+export type AlbumTile = GalleryItem & { size?: "full" | "big" | "wide"; focus?: string };
 export type AlbumChapter = { id: string; name: string; line?: string; tiles: AlbumTile[]; verse?: { text: string; from: string } };
 export type Album = {
   year: number;
-  cover: { src: string; alt: string };
+  /** The colour of that night, used in small touches on its pages. */
+  accent: string;
+  cover: { src: string; alt: string; focus?: string };
   /** Photos used to introduce the album on other pages (the first one is shown large). */
   preview: AlbumTile[];
   livestream?: { youtubeId: string; title: string };
+  /** Full ministrations on YouTube. */
+  sets?: { youtubeId: string; title: string; length: string }[];
   chapters: AlbumChapter[];
 };
 
@@ -45,7 +51,7 @@ const v = (file: string, alt: string, wide = false): AlbumTile => ({
   size: wide ? "wide" : undefined,
 });
 
-// In every chapter the tiles add up to full rows of four (big = 4, wide = 2, the rest = 1, a verse = 2),
+// In every chapter the tiles add up to full rows of four (full = 8, big = 4, wide = 2, the rest = 1, a verse = 2),
 // so the mosaic never has gaps, on a phone or a computer.
 const altar: AlbumChapter[] = [
   {
@@ -199,20 +205,16 @@ const find = (file: string) => altar.flatMap((c) => c.tiles).find((t) => t.src.e
 export const albums: Album[] = [
   {
     year: 2026,
-    cover: { src: "/images/albums/2026/peprah-07.jpg", alt: "The house worshipping beneath the names of Jesus at The Altar" },
+    accent: "#6cc0ff",
+    cover: { src: "/images/albums/2026/peprah-07.jpg", alt: "The house worshipping beneath the names of Jesus at The Altar", focus: "45% 30%" },
     preview: ["peprah-07", "isaiah-07", "enuonyam-01", "teye-09", "bentil-04", "eternity-13"].map(find),
     livestream: { youtubeId: "aRdu6I8Tb5I", title: "The full night of The Altar" },
     chapters: altar,
   },
+  ...pastAlbums,
 ];
 
 export const getAlbum = (year: number) => albums.find((a) => a.year === year);
-
-export const albumCount = (a: Album) => {
-  const all = a.chapters.flatMap((c) => c.tiles);
-  const videos = all.filter((t) => t.type !== "image").length + (a.livestream ? 1 : 0);
-  return { photos: all.filter((t) => t.type === "image").length, videos };
-};
 
 /** The short clips of an album, for the "Watch" row on the homepage. */
 export const albumClips = (a: Album, files: string[]) =>

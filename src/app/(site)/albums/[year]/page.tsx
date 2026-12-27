@@ -3,9 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlbumView } from "@/components/AlbumView";
+import { AlbumYears } from "@/components/AlbumYears";
 import { GalleryGrid } from "@/components/GalleryGrid";
-import { albumCount, albums, getAlbum } from "@/data/albums";
-import { getEdition, getGallery } from "@/lib/content";
+import { albums, getAlbum } from "@/data/albums";
+import { getEdition, getEditions, getGallery } from "@/lib/content";
 
 type Props = { params: Promise<{ year: string }> };
 
@@ -16,10 +17,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const album = getAlbum(Number((await params).year));
   if (!album) return {};
   const theme = (await getEdition(album.year))?.theme ?? "The Worship Convocation";
-  const { photos, videos } = albumCount(album);
   return {
     title: `${theme} ${album.year}: the album`,
-    description: `${photos} photos and ${videos} videos from ${theme}, The Worship Convocation ${album.year}.`,
+    description: `Photos and videos from ${theme}, The Worship Convocation ${album.year}.`,
     alternates: { canonical: `/albums/${album.year}` },
     openGraph: { images: [album.cover.src] },
   };
@@ -28,30 +28,57 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AlbumPage({ params }: Props) {
   const album = getAlbum(Number((await params).year));
   if (!album) notFound();
-  const [edition, gallery] = await Promise.all([getEdition(album.year), getGallery()]);
+  const [edition, editions, gallery] = await Promise.all([getEdition(album.year), getEditions(), getGallery()]);
   const theme = edition?.theme ?? "The Worship Convocation";
-  const { photos, videos } = albumCount(album);
-  // Invitations and previews posted before the night (managed in Admin > Gallery).
-  const before = gallery.filter((g) => g.tag === String(album.year) && g.type !== "image" && g.youtubeId !== album.livestream?.youtubeId);
+  // The album to open after this one: the year before, and from the first year back to the newest.
+  const next = albums[(albums.indexOf(album) + 1) % albums.length];
+  const nextTheme = editions.find((e) => e.year === next.year)?.theme ?? String(next.year);
+  const when = album.year === 2023 ? "day" : "night"; // the first convocation was held in the daytime
+  // Videos added in Admin > Gallery that are not in the album already. For the newest year they are the invitations
+  // and previews posted before the night; for earlier years they are more clips from the night itself.
+  const inAlbum = new Set([album.livestream?.youtubeId, ...(album.sets ?? []).map((s) => s.youtubeId), ...album.chapters.flatMap((c) => c.tiles.map((t) => t.youtubeId))].filter(Boolean));
+  const extra = gallery.filter((g) => g.tag === String(album.year) && g.type !== "image" && !inAlbum.has(g.youtubeId));
+  const invitations = album === albums[0];
 
   return (
     <>
-      <section className="relative isolate flex min-h-[78svh] items-end overflow-hidden bg-navy-950">
-        <Image src={album.cover.src} alt={album.cover.alt} fill priority quality={85} sizes="100vw" className="-z-20 object-cover object-[45%_30%]" />
+      <section className="relative isolate flex min-h-[88svh] items-end overflow-hidden bg-navy-950">
+        <Image src={album.cover.src} alt={album.cover.alt} fill priority quality={85} sizes="100vw" style={{ objectPosition: album.cover.focus }} className="album-drift -z-20 object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950 via-navy-950/55 to-navy-950/10" />
         <div className="container-x pt-40 pb-12 sm:pb-16">
-          <h1 className="text-7xl leading-[0.9] text-white! italic sm:text-9xl">{theme}</h1>
+          <AlbumYears current={album.year} />
+          <h1 className="mt-8 text-7xl leading-[0.9] text-white! italic sm:text-9xl">{theme}</h1>
           <p className="mt-6 max-w-xl text-lg text-white/90">
-            The {album.year} album: {photos} photos and {videos} videos from one night of worship{edition ? ` at ${edition.venue}` : ""}.
+            The {album.year} album: one {when} of worship{edition ? ` at ${edition.venue.replace(/\s*\(GPS[^)]*\)/, "")}` : ""}.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
+            {album.sets && <a href="#full-sets" className="btn-primary">Watch full ministrations</a>}
             {album.livestream && <a href="#full-night" className="btn-primary">Watch the full night</a>}
             <Link href="/moments" className="btn-outline">Find yourself</Link>
           </div>
         </div>
       </section>
 
-      <AlbumView chapters={album.chapters} />
+      <AlbumView key={album.year} chapters={album.chapters} accent={album.accent} />
+
+      {album.sets && (
+        <section id="full-sets" className="scroll-mt-20 bg-ink py-16 text-white sm:py-24">
+          <div className="container-x">
+            <h2 className="text-3xl text-white! sm:text-5xl">Stay for the whole ministration</h2>
+            <ul className="mt-8 grid gap-x-6 gap-y-10 md:grid-cols-2">
+              {album.sets.map((s, i) => (
+                <li key={s.youtubeId} className={i === 0 ? "md:col-span-2" : ""}>
+                  <div className="aspect-video overflow-hidden rounded-2xl bg-black">
+                    <iframe src={`https://www.youtube-nocookie.com/embed/${s.youtubeId}`} title={`${s.title}, full ministration`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="size-full" />
+                  </div>
+                  <h3 className="mt-4 text-2xl text-white!">{s.title}</h3>
+                  <p className="text-white/70">{s.length}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {album.livestream && (
         <section id="full-night" className="scroll-mt-20 bg-ink py-16 text-white sm:py-24">
@@ -64,13 +91,13 @@ export default async function AlbumPage({ params }: Props) {
         </section>
       )}
 
-      {before.length > 0 && (
+      {extra.length > 0 && (
         <section className="py-16 sm:py-24">
           <div className="container-x">
-            <h2 className="text-3xl sm:text-4xl">Before the night</h2>
-            <p className="mt-3 text-lg text-slate-600">The invitations and previews that called everyone to {theme}.</p>
+            <h2 className="text-3xl sm:text-4xl">{invitations ? "Before the night" : "More clips"}</h2>
+            <p className="mt-3 text-lg text-slate-600">{invitations ? `The invitations and previews that called everyone to ${theme}.` : `More short videos from ${theme}.`}</p>
             <div className="mt-8">
-              <GalleryGrid items={before} layout="strip" />
+              <GalleryGrid items={extra} layout="strip" />
             </div>
           </div>
         </section>
@@ -78,13 +105,22 @@ export default async function AlbumPage({ params }: Props) {
 
       <section className="bg-mist py-14">
         <div className="container-x flex flex-wrap items-center justify-between gap-6">
-          <h2 className="text-2xl sm:text-3xl">Share the night with someone who missed it.</h2>
+          <h2 className="text-2xl sm:text-3xl">Share the {when} with someone who missed it.</h2>
           <div className="flex flex-wrap gap-3">
             <Link href={`/recap/${album.year}`} className="btn-primary">Get your “I was there” card</Link>
             <Link href={`/editions/${album.year}`} className="btn-ghost">About {theme}</Link>
           </div>
         </div>
       </section>
+
+      <Link href={`/albums/${next.year}`} className="group relative isolate flex min-h-[70svh] items-end overflow-hidden bg-navy-950">
+        <Image src={next.cover.src} alt="" fill quality={85} sizes="100vw" style={{ objectPosition: next.cover.focus }} className="-z-20 object-cover transition duration-1000 group-hover:scale-[1.03]" />
+        <span className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950 via-navy-950/40 to-navy-950/20" />
+        <span className="container-x block py-12 text-white sm:py-16">
+          <span className="block text-lg font-semibold" style={{ color: next.accent }}>Next album, {next.year}</span>
+          <span className="mt-2 block font-serif text-5xl leading-none font-semibold italic sm:text-8xl">{nextTheme}</span>
+        </span>
+      </Link>
     </>
   );
 }

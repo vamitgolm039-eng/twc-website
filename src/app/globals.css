@@ -187,3 +187,24 @@ p.headline {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
+
+/* Albums. The cover drifts slowly; photos rise into place as they are scrolled to (only in browsers that can
+   tie an animation to scrolling, everywhere else they are simply there). */
+@media (prefers-reduced-motion: no-preference) {
+  .album-drift { animation: album-drift 24s ease-out both; }
+  @supports (animation-timeline: view()) {
+    .album-rise {
+      animation: album-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+@keyframes album-drift {
+  from { transform: scale(1.12); }
+  to { transform: scale(1); }
+}
+@keyframes album-rise {
+  from { opacity: 0.25; transform: translateY(3rem) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}

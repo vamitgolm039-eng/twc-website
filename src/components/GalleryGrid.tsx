@@ -84,7 +84,7 @@ export function GalleryGrid({
           ))}
         </ul>
         {open !== null && items[open] && (
-          <Lightbox item={items[open]} index={open} total={items.length} onClose={close} onStep={(d) => setOpen((o) => (o === null ? o : (o + d + items.length) % items.length))} />
+          <Lightbox item={items[open]} total={items.length} onClose={close} onStep={(d) => setOpen((o) => (o === null ? o : (o + d + items.length) % items.length))} />
         )}
       </>
     );
@@ -108,7 +108,6 @@ export function GalleryGrid({
               }`}
             >
               {t.label}
-              <span className="ml-1.5 opacity-60">{t.id === "all" ? items.length : items.filter((i) => i.tag === t.id).length}</span>
             </button>
           ))}
         </div>
@@ -118,8 +117,8 @@ export function GalleryGrid({
           {(
             [
               ["all", "Everything"],
-              ["photos", `Photos ${photoCount}`],
-              ["videos", `Videos ${videoCount}`],
+              ["photos", "Photos"],
+              ["videos", "Videos"],
             ] as const
           ).map(([k, label]) => (
             <button
@@ -143,11 +142,6 @@ export function GalleryGrid({
             {g.label && (
               <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-slate-200 pb-3">
                 <h3 className="text-2xl font-black text-navy-950">{g.label}</h3>
-                <p className="text-sm font-semibold text-slate-500">
-                  {[g.photos.length && `${g.photos.length} photo${g.photos.length === 1 ? "" : "s"}`, g.videos.length && `${g.videos.length} video${g.videos.length === 1 ? "" : "s"}`]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
               </div>
             )}
 
@@ -193,7 +187,7 @@ export function GalleryGrid({
         ))}
       </div>
 
-      {current && open !== null && <Lightbox item={current} index={open} total={ordered.length} onClose={close} onStep={step} />}
+      {current && open !== null && <Lightbox item={current} total={ordered.length} onClose={close} onStep={step} />}
     </div>
   );
 }
@@ -228,7 +222,7 @@ function VideoGrid({ videos, onOpen }: { videos: GalleryItem[]; onOpen: (it: Gal
       {allTall.length > FIRST_VIDEOS && (
         <div className="text-center">
           <button type="button" onClick={() => setAll((a) => !a)} className="btn-ghost">
-            {all ? "Show fewer videos" : `Show all ${allTall.length} videos`}
+            {all ? "Show fewer videos" : "Show all videos"}
           </button>
         </div>
       )}
@@ -293,11 +287,11 @@ export function useLightbox<T extends GalleryItem>(items: T[]) {
   }, [isOpen, step]);
   return {
     open: (item: T) => setAt(items.indexOf(item)),
-    lightbox: at !== null && items[at] ? <Lightbox item={items[at]} index={at} total={total} onClose={() => setAt(null)} onStep={step} /> : null,
+    lightbox: at !== null && items[at] ? <Lightbox item={items[at]} total={total} onClose={() => setAt(null)} onStep={step} /> : null,
   };
 }
 
-function Lightbox({ item, index, total, onClose, onStep }: { item: GalleryItem; index: number; total: number; onClose: () => void; onStep: (d: number) => void }) {
+function Lightbox({ item, total, onClose, onStep }: { item: GalleryItem; total: number; onClose: () => void; onStep: (d: number) => void }) {
   const touchX = useRef<number | null>(null);
   return (
     <div
@@ -319,7 +313,6 @@ function Lightbox({ item, index, total, onClose, onStep }: { item: GalleryItem; 
 
       <div className="flex items-center justify-between gap-3 p-3 text-white">
         <p className="line-clamp-1 px-2 text-sm text-white/85">
-          {total > 1 && <span className="mr-2 font-bold text-white">{index + 1} / {total}</span>}
           {item.alt}
         </p>
         {item.type === "image" && item.src.startsWith("/") && (

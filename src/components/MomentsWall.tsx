@@ -84,12 +84,12 @@ export function MomentsWall({ moments, years }: { moments: Moment[]; years: Year
       </div>
 
       <ul className="grid grid-cols-3 gap-1 sm:grid-cols-5 lg:grid-cols-8">
-        {list.map(([id], i) => (
+        {list.map(([id]) => (
           <li key={id}>
             <button
               type="button"
               onClick={() => show(id)}
-              aria-label={`Open photo ${i + 1} of ${list.length}, ${labelOf(id)}`}
+              aria-label={`Open photo, ${labelOf(id)}`}
               className="group relative block aspect-[3/2] w-full overflow-hidden bg-navy-900 hover:z-10 focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-sky-400"
             >
               {/* Already the right size, so it skips the image optimiser. */}

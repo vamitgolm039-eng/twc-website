@@ -16,7 +16,7 @@ const nav: Entry[] = [
     items: [
       { href: "/events", label: "Next convocation", hint: "Date, venue & free registration" },
       { href: "/editions", label: "Past editions", hint: "Ministers, ministrations & photos" },
-      { href: "/albums/2026", label: "The Altar album", hint: "Photos and videos from 2026" },
+      { href: "/albums", label: "Albums", hint: "Every year in photos and videos" },
       { href: "/ministers", label: "Ministers", hint: "Everyone who has ministered at TWC" },
       { href: "/watch", label: "TWC TV", hint: "Every video, searchable" },
       { href: "/gallery", label: "Gallery", hint: "Photos and videos from every night" },

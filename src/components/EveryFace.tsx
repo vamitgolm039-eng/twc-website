@@ -15,7 +15,7 @@ const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ramp = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
-export function EveryFace({ count }: { count: number }) {
+export function EveryFace() {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [still, setStill] = useState(false); // device asks for less motion: fade instead of zoom
@@ -132,7 +132,7 @@ export function EveryFace({ count }: { count: number }) {
   return (
     <section ref={section} aria-label="Every face, one voice" className={`relative bg-navy-950 text-white ${still ? "h-[220vh]" : "h-[380vh]"}`}>
       <div className="sticky top-0 h-svh overflow-hidden">
-        <canvas ref={canvas} className="absolute inset-0 size-full" role="img" aria-label={`${count} photos from The Worship Convocation, together forming one worshipper with a hand raised`} />
+        <canvas ref={canvas} className="absolute inset-0 size-full" role="img" aria-label="Photos from The Worship Convocation, together forming one worshipper with a hand raised" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/15 to-transparent" />
         <div data-line className="container-x absolute inset-x-0 bottom-20 text-center sm:bottom-24">
           <h2 className="headline text-5xl text-white sm:text-7xl">
@@ -149,7 +149,7 @@ export function EveryFace({ count }: { count: number }) {
           <p className="headline text-5xl text-white sm:text-7xl">
             Every face. <span className="accent whitespace-nowrap text-gold-400">One voice.</span>
           </p>
-          <p className="mx-auto mt-4 max-w-md text-white/85">This picture is made of {count} real photos from TWC. Were you there?</p>
+          <p className="mx-auto mt-4 max-w-md text-white/85">This picture is made of real photos from TWC. Were you there?</p>
           <Link href="/moments" className="btn-primary mt-6 px-8">
             Find yourself
           </Link>

@@ -1,17 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AlbumChapter, AlbumTile } from "@/data/albums";
 import { useLightbox } from "@/components/GalleryGrid";
 
-const span = (t: AlbumTile) => (t.size === "big" ? "col-span-2 row-span-2" : t.size === "wide" ? "col-span-2" : "");
+const span = (t: AlbumTile) => (t.size === "full" ? "col-span-2 md:col-span-4 md:row-span-2" : t.size === "big" ? "col-span-2 row-span-2" : t.size === "wide" ? "col-span-2" : "");
 
 /**
  * A convocation's album: one chapter per minister, photos and videos together in a mosaic.
  * The bar of names follows the reader down the page; tapping any tile opens it full screen.
  */
-export function AlbumView({ chapters }: { chapters: AlbumChapter[] }) {
+export function AlbumView({ chapters, accent }: { chapters: AlbumChapter[]; accent: string }) {
   const tiles = chapters.flatMap((c) => c.tiles);
   const { open, lightbox } = useLightbox(tiles);
   const [active, setActive] = useState(chapters[0]?.id);
@@ -34,14 +34,8 @@ export function AlbumView({ chapters }: { chapters: AlbumChapter[] }) {
     if (ul && a) ul.scrollTo({ left: a.offsetLeft - (ul.clientWidth - a.offsetWidth) / 2, behavior: "smooth" });
   }, [active]);
 
-  const count = useCallback((c: AlbumChapter) => {
-    const videos = c.tiles.filter((t) => t.type !== "image").length;
-    const photos = c.tiles.length - videos;
-    return [photos && `${photos} photos`, videos && `${videos} ${videos === 1 ? "video" : "videos"}`].filter(Boolean).join(" · ");
-  }, []);
-
   return (
-    <div className="bg-navy-950 text-white">
+    <div className="bg-navy-950 text-white" style={{ "--album": accent } as React.CSSProperties}>
       <nav aria-label="Album chapters" className="sticky top-16 z-30 border-y border-white/10 bg-navy-950/95 backdrop-blur lg:top-20">
         <ul ref={bar} className="container-x relative flex gap-1 overflow-x-auto py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {chapters.map((c) => (
@@ -50,7 +44,7 @@ export function AlbumView({ chapters }: { chapters: AlbumChapter[] }) {
                 href={`#${c.id}`}
                 data-chapter={c.id}
                 aria-current={active === c.id ? "true" : undefined}
-                className={`block rounded-full px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors ${active === c.id ? "bg-white text-navy-950" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
+                className={`block rounded-full px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors ${active === c.id ? "bg-(--album) text-navy-950" : "text-white/75 hover:bg-white/10 hover:text-white"}`}
               >
                 {c.name}
               </a>
@@ -67,18 +61,17 @@ export function AlbumView({ chapters }: { chapters: AlbumChapter[] }) {
                 <h2 id={`${c.id}-name`} className="text-4xl text-white! italic sm:text-6xl lg:text-7xl">{c.name}</h2>
                 {c.line && <p className="mt-3 text-lg text-white/75">{c.line}</p>}
               </div>
-              <p className="text-sm text-white/65">{count(c)}</p>
             </header>
             <ul className="grid grid-flow-row-dense auto-rows-[calc((100vw-1.5rem)/2*1.4)] grid-cols-2 gap-2 md:auto-rows-[min(calc((100vw-3.5rem)/4*1.35),31rem)] md:grid-cols-4 lg:gap-3">
               {c.tiles.map((t) => (
-                <li key={t.src} className={span(t)}>
+                <li key={t.src} className={`album-rise ${span(t)}`}>
                   <Tile tile={t} onOpen={() => open(t)} />
                 </li>
               ))}
               {c.verse && (
                 <li className="smoke col-span-2 flex flex-col justify-center overflow-hidden rounded-xl p-6 sm:p-10">
-                  <p className="accent text-3xl leading-tight text-white sm:text-5xl">{c.verse.text}</p>
-                  <p className="mt-4 font-semibold text-sky-300">{c.verse.from}</p>
+                  <p className="accent text-3xl leading-tight text-balance text-white lg:text-4xl xl:text-5xl">{c.verse.text}</p>
+                  <p className="mt-4 font-semibold text-(--album)">{c.verse.from}</p>
                 </li>
               )}
             </ul>
@@ -90,27 +83,37 @@ export function AlbumView({ chapters }: { chapters: AlbumChapter[] }) {
   );
 }
 
+/** How large the browser should fetch a photo. A landscape photo cut to an upright tile is shown twice as wide as the tile. */
+const photoSizes = (t: AlbumTile) => {
+  const cut = t.w > t.h && t.size !== "wide" && t.size !== "full";
+  if (t.size === "full") return "(min-width:1536px) 1536px, 100vw";
+  if (t.size === "big") return cut ? "(min-width:1536px) 1520px, (min-width:768px) 100vw, 200vw" : "(min-width:1536px) 760px, (min-width:768px) 50vw, 100vw";
+  if (t.size === "wide") return "(min-width:1536px) 760px, (min-width:768px) 50vw, 100vw";
+  return cut ? "(min-width:1536px) 760px, (min-width:768px) 50vw, 100vw" : "(min-width:1536px) 380px, (min-width:768px) 25vw, 50vw";
+};
+
 /** One photo or video. Resting the mouse on a video plays it silently. */
 function Tile({ tile, onOpen }: { tile: AlbumTile; onOpen: () => void }) {
   const [preview, setPreview] = useState(false);
-  const video = tile.type === "video";
-  const two = tile.size === "big" || tile.size === "wide";
+  const video = tile.type !== "image"; // our own clip, or one on YouTube
+  const own = tile.type === "video";
   return (
     <button
       type="button"
       onClick={onOpen}
-      onMouseEnter={() => video && setPreview(true)}
+      onMouseEnter={() => own && setPreview(true)}
       onMouseLeave={() => setPreview(false)}
       aria-label={`${video ? "Play video" : "Open photo"}: ${tile.alt}`}
       className="group relative block size-full overflow-hidden rounded-xl bg-white/5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
     >
       <Image
-        src={video ? tile.poster! : tile.src}
+        src={own ? tile.poster! : tile.src}
         alt=""
         fill
         quality={85}
-        sizes={two ? "(min-width:1536px) 760px, (min-width:768px) 50vw, 100vw" : "(min-width:1536px) 380px, (min-width:768px) 25vw, 50vw"}
-        className={`object-cover transition duration-700 group-hover:scale-[1.03] ${tile.focus ?? (tile.size === "wide" ? "object-center" : "object-[50%_25%]")}`}
+        sizes={photoSizes(tile)}
+        style={{ objectPosition: tile.focus ?? (tile.size === "wide" || tile.size === "full" ? "50% 50%" : "50% 25%") }}
+        className="object-cover transition duration-700 group-hover:scale-[1.03]"
       />
       {preview && <video src={tile.src} muted loop playsInline autoPlay className="absolute inset-0 size-full object-cover" aria-hidden="true" />}
       {video && (

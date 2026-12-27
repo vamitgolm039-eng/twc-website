@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { AlbumPreview } from "@/components/AlbumPreview";
+import { AlbumShelf } from "@/components/AlbumShelf";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { PageHero, SectionHeading } from "@/components/PageHero";
-import { albums } from "@/data/albums";
 import { altarLivestream, galleryTagsFor } from "@/data/gallery";
 import { site } from "@/data/site";
 import { getEditions, getGallery, getWatch } from "@/lib/content";
@@ -23,10 +22,7 @@ export default async function GalleryPage() {
           <a href="/invite#frame" className="btn-outline">Were you there? Frame your photo</a>
         </div>
       </PageHero>
-      {albums.map((a) => {
-        const theme = editions.find((e) => e.year === a.year)?.theme ?? "The Worship Convocation";
-        return <AlbumPreview key={a.year} album={a} theme={theme} title={<>The {a.year} <span className="accent text-sky-300">album</span></>} />;
-      })}
+      <AlbumShelf editions={editions} title={<>Every year has an <span className="accent text-sky-300">album</span></>} />
       <section id="watch" className="scroll-mt-20 bg-mist py-16 sm:py-20">
         <div className="container-x">
           <div className="flex flex-wrap items-end justify-between gap-4">
