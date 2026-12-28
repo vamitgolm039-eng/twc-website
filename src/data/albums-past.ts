@@ -181,7 +181,7 @@ const elBethel: AlbumChapter[] = [
     line: "Short clips from El Bethel. Tap to play.",
     tiles: [
       c25("7MIJNq_5fW8", "The crowd beneath the TWC emblem"),
-      c25("HpE94Eobfu0", "Live at El Bethel"),
+      c25("HpE94Eobfu0", "A song in blue and violet light"),
       c25("toq9srsGlQg", "A song for the house"),
       c25("Hc5eQOE1t0I", "Dancing before the Lord"),
       c25("xQ9fFDkXytU", "Every note, every breath"),
