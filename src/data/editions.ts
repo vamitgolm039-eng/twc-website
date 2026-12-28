@@ -48,6 +48,7 @@ export const editions: Edition[] = [
     ],
     // Ministers: main TWC'26 flyer. Also ministering: second TWC'26 flyer and "Guest Minister" promos on YouTube.
     ministerPhotos: {
+      "Fruit of the Spirit Choir": "/images/ministers/fruit-of-the-spirit-choir.jpg",
       "Ps. Isaiah Fosu-Kwakye Jnr": "/images/ministers/2026/isaiah-fosu-kwakye-jnr.jpg",
       "Kofi Owusu Peprah": "/images/ministers/2026/kofi-owusu-peprah.jpg",
       "Team Eternity Ghana": "/images/ministers/2026/team-eternity-ghana.jpg",
@@ -99,6 +100,10 @@ export const editions: Edition[] = [
     alsoMinistering: ["Sarah Blay", "Shelter Elinam Adeti", "Jaydex", "The Lifted Music (TLM)", "Dennis Darkwa"],
     // Reusing their TWC'26 portraits until photos from this edition are supplied.
     ministerPhotos: {
+      "Rose Makafui": "/images/ministers/rose-makafui.jpg",
+      "Sarah Blay": "/images/ministers/sarah-blay.jpg",
+      "Shelter Elinam Adeti": "/images/ministers/shelter-elinam-adeti.jpg",
+      "Jaydex": "/images/ministers/jaydex.jpg",
       "Dennis Darkwa": "/images/ministers/dennis-darkwa.jpg",
       "The Lifted Music (TLM)": "/images/ministers/the-lifted-music.jpg",
       "Sandra Boakye-Duah": "/images/ministers/sandra-boakye-duah.jpg",
@@ -128,6 +133,9 @@ export const editions: Edition[] = [
     alsoMinistering: ["Vivi Adjei", "Angela Hayford", "Victory Voices", "Rose Makafui", "Ekow-Theophilus Acquah", "Stevebryte Makafui", "Charles Dada"],
     // Reusing their TWC'26 portraits until photos from this edition are supplied.
     ministerPhotos: {
+      "Rose Makafui": "/images/ministers/rose-makafui.jpg",
+      "Victory Voices": "/images/ministers/victory-voices.jpg",
+      "Ekow-Theophilus Acquah": "/images/ministers/ekow-theophilus-acquah.jpg",
       "Stevebryte Makafui": "/images/ministers/2026/stevebryte-makafui.jpg",
       "Charles Dada": "/images/ministers/charles-dada.jpg",
       "Siisi Baidoo": "/images/ministers/siisi-baidoo.jpg",
