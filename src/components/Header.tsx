@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { WhatsAppInBar } from "@/components/WhatsAppButton";
 
 type Item = { href: string; label: string; hint?: string };
 type Entry = Item | { label: string; items: Item[] };
@@ -144,11 +145,12 @@ export function Header({ registerLabel }: { registerLabel: string }) {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
+          <WhatsAppInBar />
           <Link href="/give" className="btn-gold hidden min-h-10 px-5 sm:inline-flex lg:hidden xl:inline-flex">
             Give
           </Link>
-          <Link href="/events#register" className="btn-primary min-h-10 px-5 whitespace-nowrap">
+          <Link href="/events#register" className="btn-primary min-h-10 px-4 whitespace-nowrap sm:px-5">
             {registerLabel}
           </Link>
           <button

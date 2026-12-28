@@ -4,9 +4,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlbumView } from "@/components/AlbumView";
 import { AlbumYears } from "@/components/AlbumYears";
+import { LineupRow } from "@/components/EditionMoments";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { albums, getAlbum } from "@/data/albums";
+import { promoClips } from "@/data/editions";
 import { getEdition, getEditions, getGallery } from "@/lib/content";
+import { lineupOf } from "@/lib/lineup";
 
 type Props = { params: Promise<{ year: string }> };
 
@@ -37,8 +40,10 @@ export default async function AlbumPage({ params }: Props) {
   // Videos added in Admin > Gallery that are not in the album already. For the newest year they are the invitations
   // and previews posted before the night; for earlier years they are more clips from the night itself.
   const inAlbum = new Set([album.livestream?.youtubeId, ...(album.sets ?? []).map((s) => s.youtubeId), ...album.chapters.flatMap((c) => c.tiles.map((t) => t.youtubeId))].filter(Boolean));
-  const extra = gallery.filter((g) => g.tag === String(album.year) && g.type !== "image" && !inAlbum.has(g.youtubeId));
   const invitations = album === albums[0];
+  const before = (g: (typeof gallery)[number]) => g.type === "video" || promoClips.has(g.youtubeId ?? ""); // posted before the night, not filmed at it
+  const extra = gallery.filter((g) => g.tag === String(album.year) && g.type !== "image" && !inAlbum.has(g.youtubeId) && (!invitations || before(g)));
+  const lineup = edition ? lineupOf(edition, editions, album) : [];
 
   return (
     <>
@@ -59,15 +64,25 @@ export default async function AlbumPage({ params }: Props) {
         </div>
       </section>
 
+      {/* Every minister of that year, all shown the same way */}
+      {lineup.length > 0 && (
+        <section className="bg-navy-950 pt-16 pb-12 text-white sm:pt-24" style={{ "--edition": album.accent } as React.CSSProperties}>
+          <div className="container-x">
+            <h2 className="headline text-4xl text-white! sm:text-6xl">Everyone who <span className="accent text-(--edition)">ministered</span></h2>
+          </div>
+          <div className="mt-8 sm:mt-10"><LineupRow lineup={lineup} year={album.year} /></div>
+        </section>
+      )}
+
       <AlbumView key={album.year} chapters={album.chapters} accent={album.accent} />
 
       {album.sets && (
         <section id="full-sets" className="scroll-mt-20 bg-ink py-16 text-white sm:py-24">
           <div className="container-x">
             <h2 className="text-3xl text-white! sm:text-5xl">Stay for the whole ministration</h2>
-            <ul className="mt-8 grid gap-x-6 gap-y-10 md:grid-cols-2">
-              {album.sets.map((s, i) => (
-                <li key={s.youtubeId} className={i === 0 ? "md:col-span-2" : ""}>
+            <ul className={`mt-8 grid gap-x-6 gap-y-10 ${album.sets.length % 3 === 0 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+              {album.sets.map((s) => (
+                <li key={s.youtubeId}>
                   <div className="aspect-video overflow-hidden rounded-2xl bg-black">
                     <iframe src={`https://www.youtube-nocookie.com/embed/${s.youtubeId}`} title={`${s.title}, full ministration`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen className="size-full" />
                   </div>

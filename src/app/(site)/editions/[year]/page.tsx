@@ -4,13 +4,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlbumPreview } from "@/components/AlbumPreview";
 import { GalleryGrid } from "@/components/GalleryGrid";
-import { EditionMoments } from "@/components/EditionMoments";
+import { EditionMoments, LineupRow } from "@/components/EditionMoments";
 import { MinisterCard, ministerGrid } from "@/components/MinisterCard";
 import { SectionHeading } from "@/components/PageHero";
 import { getAlbum } from "@/data/albums";
 import { ordinal, promoClips } from "@/data/editions";
 import { site } from "@/data/site";
 import { getEdition, getEditions, getGallery } from "@/lib/content";
+import { lineupOf } from "@/lib/lineup";
 
 type Props = { params: Promise<{ year: string }> };
 
@@ -36,15 +37,12 @@ export default async function EditionPage({ params }: Props) {
   const editions = await getEditions();
   const e = editions.find((x) => x.year === Number(year));
   if (!e) notFound();
-  const minPhotos = e.ministerPhotos;
   const gallery = await getGallery();
 
   // Order on the page (as the board asked): ministers, then ministration videos, then the event in photos.
-  const allMinisters = [...e.ministers, ...e.alsoMinistering];
-  const withPhoto = allMinisters.filter((m) => minPhotos[m]);
-  const withoutPhoto = allMinisters.filter((m) => !minPhotos[m]);
   const yearItems = gallery.filter((g) => g.tag === String(e.year));
   const album = getAlbum(e.year);
+  const lineup = lineupOf(e, editions, album);
   // Full recordings: the ones added in the admin first, then the album's full ministrations.
   const sets = (album?.sets ?? []).filter((x) => !e.youtube.includes(x.youtubeId));
   const full = new Set([...e.youtube, ...sets.map((x) => x.youtubeId)]);
@@ -56,9 +54,9 @@ export default async function EditionPage({ params }: Props) {
   const accent = album?.accent ?? "#6cc0ff"; // the colour of that year
   const hasVideos = full.size > 0 || posted.length > 0 || e.videos.length > 0;
   const jumps = [
-    allMinisters.length > 0 && ["ministers", "Ministers"],
+    lineup.length > 0 && ["ministers", "Ministers"],
     hasVideos && ["watch", "Ministrations"],
-    (album || e.highlights.length > 0) && ["highlights", "Highlights"],
+    (album || lineup.length > 0 || e.highlights.length > 0) && ["highlights", "Highlights"],
     ["pictures", "Pictures"],
     ["details", "Date and venue"],
   ].filter(Boolean) as [string, string][];
@@ -116,22 +114,14 @@ export default async function EditionPage({ params }: Props) {
         </ul>
       </nav>
 
-      {/* 1. MINISTERS: photo cards only; anyone without a photo yet is listed by name underneath */}
-      {allMinisters.length > 0 && (
+      {/* 1. MINISTERS: the same card for every one of them */}
+      {lineup.length > 0 && (
       <section id="ministers" className="scroll-mt-[7.4rem] lg:scroll-mt-[8.4rem] bg-mist py-16 sm:py-24">
         <div className="container-x">
           <SectionHeading title="Who ministered" />
-          {withPhoto.length > 0 && (
           <ul className={`mt-10 ${ministerGrid}`}>
-            {withPhoto.map((m) => <MinisterCard key={m} name={m} photo={minPhotos[m]} />)}
+            {lineup.map((m) => <MinisterCard key={m.name} name={m.name} photo={m.photo} />)}
           </ul>
-          )}
-          {withoutPhoto.length > 0 && (
-            <p className="mt-8 text-lg text-slate-700">
-              <span className="font-bold text-navy-950">{withPhoto.length > 0 ? "Also ministering: " : ""}</span>
-              {withoutPhoto.join(" · ")}
-            </p>
-          )}
         </div>
       </section>
       )}
@@ -142,9 +132,9 @@ export default async function EditionPage({ params }: Props) {
           <div className="container-x">
             <SectionHeading title="Ministrations" />
             {full.size > 0 && (
-              <ul className="mt-10 grid gap-x-6 gap-y-8 md:grid-cols-2">
-                {[...e.youtube.map((id) => ({ youtubeId: id, title: "", length: "" })), ...sets].map((v, i) => (
-                  <li key={v.youtubeId} className={i === 0 ? "md:col-span-2" : ""}>
+              <ul className={`mt-10 grid gap-x-6 gap-y-8 ${full.size === 1 ? "" : full.size % 3 === 0 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+                {[...e.youtube.map((id) => ({ youtubeId: id, title: "", length: "" })), ...sets].map((v) => (
+                  <li key={v.youtubeId}>
                     <iframe src={`https://www.youtube-nocookie.com/embed/${v.youtubeId}`} title={v.title ? `${v.title}, full ministration` : `${e.theme}: full ministration`} loading="lazy" allowFullScreen className="aspect-video w-full rounded-2xl bg-navy-950" />
                     {v.title && <h3 className="mt-4 text-2xl">{v.title}</h3>}
                     {v.length && <p className="text-slate-600">Full ministration, {v.length}</p>}
@@ -179,8 +169,8 @@ export default async function EditionPage({ params }: Props) {
         </section>
       )}
 
-      {/* 3. HIGHLIGHTS: what the admin has written, then the chapters of the album */}
-      {(album || e.highlights.length > 0) && (
+      {/* 3. HIGHLIGHTS: what the admin has written, every minister, then the other chapters of the album */}
+      {(album || lineup.length > 0 || e.highlights.length > 0) && (
         <section id="highlights" className="scroll-mt-[7.4rem] lg:scroll-mt-[8.4rem] bg-ink py-16 text-white sm:py-24">
           <div className="container-x">
             <h2 className="headline text-4xl text-white sm:text-5xl lg:text-6xl">
@@ -197,7 +187,8 @@ export default async function EditionPage({ params }: Props) {
               </ul>
             )}
           </div>
-          {album && <div className="mt-10"><EditionMoments album={album} /></div>}
+          {lineup.length > 0 && <div className="mt-10"><LineupRow lineup={lineup} year={e.year} /></div>}
+          {album && <div className="mt-6"><EditionMoments album={album} lineup={lineup} /></div>}
         </section>
       )}
 

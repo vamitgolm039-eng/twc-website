@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 // Everyone who has ministered at TWC, from every edition. Most recent convocation first, then best-known names (see lib/ministers.ts).
 export default async function MinistersPage() {
   const editions = await getEditions();
-  // Only people with a photo get a card (the board asked for no empty placeholders).
-  const ministers = ministersFrom(editions).filter((m) => m.photo);
+  // Everyone gets a card (the board: do not show some and leave others out).
+  const ministers = ministersFrom(editions);
   const first = Math.min(...editions.map((e) => e.year));
   return (
     <>
@@ -29,7 +29,7 @@ export default async function MinistersPage() {
         <div className="container-x">
           <h2 className="sr-only">Everyone who has ministered</h2>
           <ul className={ministerGrid}>
-            {ministers.map((m) => <MinisterCard key={m.name} name={m.name} photo={m.photo!} />)}
+            {ministers.map((m) => <MinisterCard key={m.name} name={m.name} photo={m.photo} />)}
           </ul>
         </div>
       </section>
