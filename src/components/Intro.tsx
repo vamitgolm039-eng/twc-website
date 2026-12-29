@@ -3,13 +3,13 @@
 import Image from "next/image";
 import { type CSSProperties, useEffect, useState } from "react";
 
-// Full-screen opening, played every time the site is opened (not when moving between its pages) and over within 3 seconds.
+// Full-screen opening, played every time the site is opened (not when moving between its pages) and over in 6 seconds.
 // It has a Skip button, and visitors who ask their device for less motion never see it.
 let played = false;
-const BEAT = 0.45; // seconds between one line and the next
-const LOGO = 1.6; // when the lines give way to the logo
-const FADE_MS = 400;
-const LENGTH_MS = 2900 - FADE_MS; // with the fade: just under 3 seconds in all
+const BEAT = 1.2; // seconds between one line and the next
+const LOGO = 3.8; // when the lines give way to the logo
+const FADE_MS = 600;
+const LENGTH_MS = 6000 - FADE_MS; // with the fade: 6 seconds in all
 
 const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Runs while the page is still loading, so someone who asked for less motion never gets a flash of it (see globals.css).
@@ -69,7 +69,7 @@ export function Intro() {
         role="dialog"
         aria-label="Welcome to The Worship Convocation"
         style={{ animationDelay: `${LENGTH_MS}ms`, animationDuration: `${FADE_MS}ms` }}
-        className={`intro-end fixed inset-0 z-[100] overflow-hidden bg-ink transition-opacity duration-400 ${state === "leaving" ? "pointer-events-none opacity-0" : "opacity-100"}`}
+        className={`intro-end fixed inset-0 z-[100] overflow-hidden bg-ink transition-opacity duration-600 ${state === "leaving" ? "pointer-events-none opacity-0" : "opacity-100"}`}
       >
         {/* One night: a single photo, slowly drifting closer */}
         <div className="intro-drift absolute inset-0">
@@ -83,7 +83,7 @@ export function Intro() {
             className="intro-strip absolute inset-0"
             style={
               {
-                ...after(BEAT + k * 0.03),
+                ...after(BEAT + k * 0.06),
                 "--left": `${(k * 100) / STRIPS}%`,
                 "--right": `${Math.max(0, 100 - ((k + 1) * 100) / STRIPS - 0.1)}%`, // tiny overlap hides the seams
                 "--from": k % 2 ? "100%" : "0%",
@@ -105,14 +105,14 @@ export function Intro() {
           <div
             key={part}
             className="intro-beam absolute inset-y-0 left-1/2 w-0.5"
-            style={{ animationDelay: `${BEAT * 2 - 0.2}s, ${BEAT * 2}s`, "--part": part } as CSSProperties}
+            style={{ animationDelay: `${BEAT * 2 - 0.4}s, ${BEAT * 2}s`, "--part": part } as CSSProperties}
           />
         ))}
-        <div className="intro-dim absolute inset-0 bg-ink" style={after(LOGO - 0.1)} />
+        <div className="intro-dim absolute inset-0 bg-ink" style={after(LOGO - 0.2)} />
 
         <div className="absolute inset-0 grid place-items-center px-6 text-center">
           {/* the three lines arrive one under the other, so there is time to read them all */}
-          <p className="intro-line-out absolute grid gap-2 font-serif text-5xl leading-none font-semibold text-white sm:gap-4 sm:text-8xl" style={after(LOGO - 0.25)}>
+          <p className="intro-line-out absolute grid gap-2 font-serif text-5xl leading-none font-semibold text-white sm:gap-4 sm:text-8xl" style={after(LOGO - 0.4)}>
             {lines.map((line, i) => (
               <span key={line} className="intro-letter block" style={after(i * BEAT + 0.05)}>
                 {line}
