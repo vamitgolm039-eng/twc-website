@@ -112,7 +112,7 @@ p.headline {
 @keyframes intro-end {
   to { opacity: 0; visibility: hidden; }
 }
-.intro-drift { animation: intro-drift 7s linear both; }
+.intro-drift { animation: intro-drift 9s linear both; }
 @keyframes intro-drift {
   from { transform: scale(1.02); }
   to { transform: scale(1.16); }

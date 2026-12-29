@@ -3,13 +3,13 @@
 import Image from "next/image";
 import { type CSSProperties, useEffect, useState } from "react";
 
-// Full-screen opening, played every time the site is opened (not when moving between its pages) and over in 6 seconds.
+// Full-screen opening, played every time the site is opened (not when moving between its pages) and over in 8 seconds.
 // It has a Skip button, and visitors who ask their device for less motion never see it.
 let played = false;
-const BEAT = 1.2; // seconds between one line and the next
-const LOGO = 3.8; // when the lines give way to the logo
+const BEAT = 1.6; // seconds between one line and the next
+const LOGO = 5.1; // when the lines give way to the logo
 const FADE_MS = 600;
-const LENGTH_MS = 6000 - FADE_MS; // with the fade: 6 seconds in all
+const LENGTH_MS = 8000 - FADE_MS; // with the fade: 8 seconds in all
 
 const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Runs while the page is still loading, so someone who asked for less motion never gets a flash of it (see globals.css).
