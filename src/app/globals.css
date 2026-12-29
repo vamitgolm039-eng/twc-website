@@ -184,16 +184,6 @@ p.headline {
   to { opacity: 0; }
 }
 
-/* Homepage slideshow (components/HeroSlides.tsx): the dot of the current slide fills up while it waits. */
-.slide-progress {
-  animation: slide-progress linear both;
-  transform-origin: left;
-}
-@keyframes slide-progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
 /* Albums. The cover drifts slowly; photos rise into place as they are scrolled to (only in browsers that can
    tie an animation to scrolling, everywhere else they are simply there). */
 @media (prefers-reduced-motion: no-preference) {

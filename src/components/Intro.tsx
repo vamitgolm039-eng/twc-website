@@ -3,9 +3,8 @@
 import Image from "next/image";
 import { type CSSProperties, useEffect, useState } from "react";
 
-// Full-screen opening, played once per visitor (remembered in this browser's localStorage) and over within 3 seconds.
+// Full-screen opening, played every time the site is opened (not when moving between its pages) and over within 3 seconds.
 // It has a Skip button, and visitors who ask their device for less motion never see it.
-const SEEN = "twc-intro-seen";
 let played = false;
 const BEAT = 0.45; // seconds between one line and the next
 const LOGO = 1.6; // when the lines give way to the logo
@@ -13,15 +12,8 @@ const FADE_MS = 400;
 const LENGTH_MS = 2900 - FADE_MS; // with the fade: just under 3 seconds in all
 
 const lessMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const seenBefore = () => {
-  try {
-    return localStorage.getItem(SEEN) !== null;
-  } catch {
-    return false; // storage is blocked in this browser
-  }
-};
-// Runs while the page is still loading, so someone who has seen the opening never gets a flash of it (see globals.css).
-const HIDE_EARLY = `try{if(localStorage.getItem("${SEEN}")!==null||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("no-intro")}catch(e){}`;
+// Runs while the page is still loading, so someone who asked for less motion never gets a flash of it (see globals.css).
+const HIDE_EARLY = `try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("no-intro")}catch(e){}`;
 
 // The sharpest worship photos we have (about 1000px wide or more).
 const shots = [
@@ -38,10 +30,9 @@ export function Intro() {
 
   useEffect(() => {
     if (played) return;
-    if (seenBefore() || lessMotion()) {
+    if (lessMotion()) {
       const now = setTimeout(() => {
         played = true;
-        window.dispatchEvent(new Event("twc-intro-done"));
         setState("gone");
       }, 0);
       return () => clearTimeout(now);
@@ -62,12 +53,6 @@ export function Intro() {
   function close() {
     if (played) return;
     played = true;
-    try {
-      localStorage.setItem(SEEN, "1");
-    } catch {
-      // storage is blocked in this browser: it will simply play again next time
-    }
-    window.dispatchEvent(new Event("twc-intro-done")); // the slideshow waits for this
     document.documentElement.style.overflow = "";
     setState("leaving");
     setTimeout(() => setState("gone"), FADE_MS);
@@ -139,7 +124,7 @@ export function Intro() {
               <div className="absolute -inset-6 rounded-full bg-sky-400/30 blur-3xl" aria-hidden="true" />
               <Image src="/images/brand/logo.png" alt="" width={696} height={461} className="relative w-56 sm:w-72" />
             </div>
-            <h1 className="mt-6 font-serif text-4xl font-semibold text-white sm:text-6xl">The Worship Convocation</h1>
+            <p className="mt-6 font-serif text-4xl font-semibold text-white sm:text-6xl">The Worship Convocation</p>
             <p className="mt-3 font-display text-xs font-bold tracking-[0.35em] text-gold-400 uppercase sm:text-sm">A convocation of worshippers</p>
           </div>
         </div>
