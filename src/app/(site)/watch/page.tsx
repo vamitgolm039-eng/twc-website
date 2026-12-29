@@ -1,42 +1,50 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/PageHero";
 import { type WatchItem, WatchGrid } from "@/components/WatchGrid";
+import { albums } from "@/data/albums";
+import { promoClips } from "@/data/editions";
+import type { GalleryItem } from "@/data/gallery";
 import { getEditions, getGallery } from "@/lib/content";
 
 export const metadata: Metadata = {
-  title: "TWC TV",
+  title: "Videos",
   description: "Every Worship Convocation video in one place: full ministrations, invitations and moments from each night. Search by minister, song or year.",
   alternates: { canonical: "/watch" },
 };
 
-// TWC TV: every video the site knows about (edition livestreams, edition clips and the gallery's YouTube videos).
+// Every video the site knows about: full ministrations, the albums' own clips, the editions' and the gallery's.
 export default async function WatchPage() {
   const [editions, gallery] = await Promise.all([getEditions(), getGallery()]);
   const themeOf = (y: number | null) => editions.find((e) => e.year === y)?.theme;
   const seen = new Set<string>();
   const items: WatchItem[] = [];
-  const add = (i: WatchItem) => {
-    const id = i.youtubeId ?? i.src ?? i.key;
-    if (seen.has(id)) return;
-    seen.add(id);
-    items.push(i);
+  const add = (v: GalleryItem, part: WatchItem["part"], year: number | null) => {
+    // The same clip can be on YouTube and in an album: one title in one year is shown once.
+    const ids = [v.youtubeId ?? v.src, ...(year && part !== "full" ? [`${year} ${v.alt.toLowerCase()}`] : [])];
+    if (ids.some((id) => seen.has(id))) return;
+    ids.forEach((id) => seen.add(id));
+    items.push({ ...v, part, year, theme: themeOf(year) });
   };
+  const full = (id: string, title: string, year: number) =>
+    add({ src: `/images/youtube/${id}.jpg`, alt: title, w: 1280, h: 720, tag: String(year), type: "youtube", youtubeId: id }, "full", year);
 
-  for (const e of [...editions].sort((a, b) => b.year - a.year)) {
-    for (const id of e.youtube)
-      add({ key: `full-${id}`, kind: "youtube", youtubeId: id, poster: `/images/youtube/${id}.jpg`, title: `${e.theme}: full ministration`, year: e.year, theme: e.theme, full: true });
-    for (const v of e.videos) add({ key: v.src, kind: "file", src: v.src, poster: v.poster, title: v.title, year: e.year, theme: e.theme });
+  for (const a of albums) {
+    if (a.livestream) full(a.livestream.youtubeId, a.livestream.title, a.year);
+    for (const s of a.sets ?? []) full(s.youtubeId, s.title, a.year);
   }
+  for (const e of editions) for (const id of e.youtube) full(id, `${e.theme}: full ministration`, e.year);
+  for (const a of albums) for (const t of a.chapters.flatMap((c) => c.tiles)) if (t.type !== "image") add(t, "night", a.year);
+  for (const e of [...editions].sort((x, y) => y.year - x.year))
+    for (const v of e.videos) add({ src: v.src, alt: v.title, w: 720, h: 1280, tag: String(e.year), type: "video", poster: v.poster }, "invite", e.year);
   for (const g of gallery) {
+    if (g.type === "image" || (g.type === "video" && !g.poster) || (g.type === "youtube" && !g.youtubeId)) continue;
     const year = /^\d{4}$/.test(g.tag) ? Number(g.tag) : null;
-    if (g.type === "video" && g.poster) add({ key: g.src, kind: "file", src: g.src, poster: g.poster, title: g.alt, year, theme: themeOf(year) });
-    if (g.type !== "youtube" || !g.youtubeId) continue;
-    add({ key: `yt-${g.youtubeId}`, kind: "youtube", youtubeId: g.youtubeId, poster: g.src, title: g.alt, year, theme: themeOf(year) });
+    add(g, g.type === "video" || promoClips.has(g.youtubeId ?? "") ? "invite" : "night", year);
   }
 
   return (
     <>
-      <PageHero eyebrow="TWC TV" title="Watch" intro="Videos from every convocation: ministrations, invitations and moments from the night." image="/images/gallery/2024/vivi-adjei-ministering.jpg" />
+      <PageHero eyebrow="TWC TV" title="Videos" intro="Full ministrations and short moments from our convocations." image="/images/gallery/2024/vivi-adjei-ministering.jpg" focus="50% 8%" />
       <section className="py-12 sm:py-16">
         <div className="container-x">
           <WatchGrid items={items} />

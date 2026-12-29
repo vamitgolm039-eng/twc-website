@@ -1,32 +1,37 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useLightbox, VideoCard } from "@/components/GalleryGrid";
+import type { GalleryItem } from "@/data/gallery";
 
-export type WatchItem = {
-  key: string;
-  kind: "youtube" | "file";
-  youtubeId?: string;
-  src?: string; // mp4 for "file"
-  poster: string;
-  title: string;
+export type WatchItem = GalleryItem & {
+  part: "full" | "night" | "invite"; // a full ministration, a clip from the night, or an invitation posted before it
   year: number | null; // null = from the 2023–2025 journey, year unknown
   theme?: string;
-  full?: boolean; // a full ministration / livestream
 };
 
-// Every TWC video in one place. Search by minister, song or year; nothing plays (or uses data)
+const parts = [
+  { id: "full", title: "Full ministrations" },
+  { id: "night", title: "Moments from the nights" },
+  { id: "invite", title: "Invitations" },
+] as const;
+
+const FIRST = 12; // short clips shown before "Show more" (half as many on phones)
+
+const when = (v: WatchItem) => [v.theme, v.year ?? "2023–2025"].filter(Boolean).join(", ");
+
+// Every TWC video in one place, the longest first. Search by minister, song or year; nothing plays (or uses data)
 // until you tap it.
 export function WatchGrid({ items }: { items: WatchItem[] }) {
   const [q, setQ] = useState("");
   const [year, setYear] = useState<number | "all">("all");
-  const [playing, setPlaying] = useState<string | null>(null);
+  const [opened, setOpened] = useState<Record<string, number>>({}); // how many times "Show more" was tapped in each part
   const years = useMemo(() => [...new Set(items.map((i) => i.year).filter((y): y is number => y !== null))].sort((a, b) => b - a), [items]);
 
-  const shown = items.filter((i) => {
-    if (year !== "all" && i.year !== year) return false;
-    const t = q.trim().toLowerCase();
-    return !t || `${i.title} ${i.theme ?? ""} ${i.year ?? ""}`.toLowerCase().includes(t);
-  });
+  const words = q.trim().toLowerCase();
+  const shown = items.filter((i) => (year === "all" || i.year === year) && (!words || `${i.alt} ${when(i)}`.toLowerCase().includes(words)));
+  const groups = parts.map((p) => ({ ...p, videos: shown.filter((v) => v.part === p.id) })).filter((g) => g.videos.length > 0);
+  const { open, lightbox } = useLightbox(groups.flatMap((g) => g.videos));
 
   return (
     <>
@@ -46,50 +51,43 @@ export function WatchGrid({ items }: { items: WatchItem[] }) {
               type="button"
               onClick={() => setYear(y)}
               aria-pressed={year === y}
-              className={`rounded-full px-4 py-2 text-sm font-bold ${year === y ? "bg-navy-950 text-white" : "bg-mist text-navy-950 hover:bg-slate-200"}`}
+              className={`min-h-11 rounded-full px-4 py-2 text-sm font-bold ${year === y ? "bg-navy-950 text-white" : "bg-mist text-navy-950 hover:bg-slate-200"}`}
             >
               {y === "all" ? "All" : y}
             </button>
           ))}
         </div>
       </div>
-      {shown.length === 0 ? (
-        <p className="mt-10 text-center text-slate-500">No video matches that yet.</p>
-      ) : (
-        <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((v) => (
-            <li key={v.key}>
-              <div className={`overflow-hidden rounded-2xl bg-black ${v.kind === "file" ? "aspect-[9/16] sm:aspect-video" : "aspect-video"}`}>
-                {v.kind === "file" ? (
-                  <video src={v.src} poster={v.poster} controls preload="none" playsInline className="size-full object-contain" />
-                ) : playing === v.key ? (
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${v.youtubeId}?autoplay=1`}
-                    title={v.title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="size-full"
-                  />
-                ) : (
-                  <button type="button" onClick={() => setPlaying(v.key)} aria-label={`Play: ${v.title}`} className="group relative size-full">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={v.poster} alt="" loading="lazy" className="size-full object-cover opacity-90 transition group-hover:opacity-100" />
-                    <span className="absolute inset-0 flex items-center justify-center">
-                      <span className="flex size-14 items-center justify-center rounded-full bg-red-600 text-2xl text-white shadow-lg transition group-hover:scale-110">▶</span>
-                    </span>
-                  </button>
-                )}
+
+      {groups.length === 0 && <p className="mt-10 text-center text-slate-600">No video matches that yet.</p>}
+
+      {groups.map((g) => {
+        const full = g.id === "full";
+        const taps = opened[g.id] ?? 0;
+        const limit = full || words ? Infinity : FIRST * (taps + 1); // a search shows everything it finds
+        const fewerOnPhones = !full && !words && taps === 0;
+        return (
+          <section key={g.id} aria-label={g.title} className="mt-12 sm:mt-16">
+            <h2 className="text-3xl sm:text-4xl">{g.title}</h2>
+            <ul className={`mt-6 grid gap-x-3 gap-y-6 sm:gap-x-4 ${full ? "sm:grid-cols-2" : "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6"}`}>
+              {g.videos.slice(0, limit).map((v, i) => (
+                <li key={v.src} className={fewerOnPhones && i >= FIRST / 2 ? "max-sm:hidden" : ""}>
+                  <VideoCard upright={!full} item={v} onOpen={() => open(v)} />
+                  <p className="mt-2 text-sm text-slate-600">{when(v)}</p>
+                </li>
+              ))}
+            </ul>
+            {(g.videos.length > limit || (fewerOnPhones && g.videos.length > FIRST / 2)) && (
+              <div className={`mt-8 text-center ${g.videos.length > limit ? "" : "sm:hidden"}`}>
+                <button type="button" onClick={() => setOpened((o) => ({ ...o, [g.id]: taps + 1 }))} className="btn-ghost">
+                  Show more
+                </button>
               </div>
-              <p className="mt-3 font-semibold text-navy-950">{v.title}</p>
-              <p className="text-xs text-slate-500">
-                {v.full ? "Full ministration · " : ""}
-                {v.theme ? `${v.theme} · ` : ""}
-                {v.year ?? "2023–2025"}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
+            )}
+          </section>
+        );
+      })}
+      {lightbox}
     </>
   );
 }

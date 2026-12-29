@@ -9,32 +9,42 @@ import { WhatsAppInBar } from "@/components/WhatsAppButton";
 type Item = { href: string; label: string; hint?: string };
 type Entry = Item | { label: string; items: Item[] };
 
-// Main menu: a few clear choices, with related pages grouped so nothing is more than two clicks away.
+// Main menu: a few clear names, with related pages grouped so nothing is more than two clicks away.
 const nav: Entry[] = [
-  { href: "/about", label: "Our story" },
   {
     label: "Convocations",
     items: [
       { href: "/events", label: "Next convocation", hint: "Date, venue & free registration" },
-      { href: "/editions", label: "Past editions", hint: "Ministers, ministrations & photos" },
-      { href: "/albums", label: "Albums", hint: "Every year in photos and videos" },
+      { href: "/editions", label: "Past editions", hint: "Every year since 2023" },
       { href: "/ministers", label: "Ministers", hint: "Everyone who has ministered at TWC" },
-      { href: "/watch", label: "TWC TV", hint: "Every video, searchable" },
-      { href: "/gallery", label: "Gallery", hint: "Photos and videos from every night" },
+    ],
+  },
+  { href: "/watch", label: "Videos" },
+  {
+    label: "Photos",
+    items: [
+      { href: "/albums", label: "Albums", hint: "The best of every year" },
+      { href: "/gallery", label: "Gallery", hint: "All photos and videos together" },
       { href: "/moments", label: "Find yourself", hint: "Were you there? Find your photo" },
       { href: "/invite#frame", label: "Photo frame", hint: "“I was there” frame for your photo" },
     ],
   },
-  { href: "/outreach", label: "Outreach" },
   { href: "/prayer", label: "Prayer Wall" },
-  { href: "/testimonies", label: "Testimonies" },
+  {
+    label: "About us",
+    items: [
+      { href: "/about", label: "Our story", hint: "Who we are and how it began" },
+      { href: "/outreach", label: "Outreach", hint: "How we help those in need" },
+      { href: "/testimonies", label: "Testimonies", hint: "What God has done" },
+      { href: "/contact", label: "Contact us", hint: "Ask us anything" },
+    ],
+  },
   {
     label: "Get involved",
     items: [
       { href: "/volunteer", label: "Volunteer", hint: "Serve on one of our teams" },
       { href: "/invite", label: "Invite a friend", hint: "Your own card for your status" },
       { href: "/give", label: "Give", hint: "Support the convocation & outreach" },
-      { href: "/contact", label: "Contact us", hint: "Ask us anything" },
     ],
   },
   { href: "/partners", label: "Partner with us" },
@@ -47,6 +57,20 @@ function Chevron({ open }: { open: boolean }) {
     <svg viewBox="0 0 20 20" className={`size-4 transition-transform ${open ? "rotate-180" : ""}`} fill="currentColor" aria-hidden="true">
       <path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4Z" />
     </svg>
+  );
+}
+
+function MobileLinks({ items, isActive }: { items: Item[]; isActive: (href: string) => boolean }) {
+  return (
+    <ul className="grid grid-cols-2 gap-1">
+      {items.map((i) => (
+        <li key={i.href}>
+          <Link href={i.href} aria-current={isActive(i.href) ? "page" : undefined} className={`flex min-h-12 items-center rounded-xl px-4 py-2 text-lg leading-tight font-bold text-white ${isActive(i.href) ? "bg-white/10" : ""}`}>
+            {i.label}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -176,35 +200,16 @@ export function Header({ registerLabel }: { registerLabel: string }) {
           className="smoke h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 lg:hidden"
         >
           <ul className="container-x flex flex-col gap-1 py-6">
-            {[{ href: "/", label: "Home" } as Entry, ...nav].map((n) =>
-              isGroup(n) ? (
-                <li key={n.label} className="mt-3 mb-1">
-                  <p className="px-4 pb-1 font-display text-xs font-bold tracking-[0.2em] text-sky-300 uppercase">{n.label}</p>
-                  <ul className="grid gap-1">
-                    {n.items.map((i) => (
-                      <li key={i.href}>
-                        <Link
-                          href={i.href}
-                          className={`block rounded-xl px-4 py-3 ${isActive(i.href) ? "bg-white/10" : ""}`}
-                        >
-                          <span className="block font-display text-lg font-bold text-white">{i.label}</span>
-                          {i.hint && <span className="block text-sm text-white/60">{i.hint}</span>}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ) : (
-                <li key={n.href}>
-                  <Link
-                    href={n.href}
-                    className={`block rounded-xl px-4 py-3.5 font-display text-lg font-bold ${isActive(n.href) ? "bg-white/10 text-white" : "text-white/85"}`}
-                  >
-                    {n.label}
-                  </Link>
-                </li>
-              ),
-            )}
+            {/* the single pages first, then each group under its name, two side by side so it all fits */}
+            <li>
+              <MobileLinks items={[{ href: "/", label: "Home" }, ...nav.filter((n): n is Item => !isGroup(n))]} isActive={isActive} />
+            </li>
+            {nav.filter(isGroup).map((g) => (
+              <li key={g.label} className="mt-4">
+                <p className="px-4 pb-1 font-semibold text-sky-300">{g.label}</p>
+                <MobileLinks items={g.items} isActive={isActive} />
+              </li>
+            ))}
             <li className="mt-4 grid grid-cols-2 gap-3">
               <Link href="/give" className="btn-gold">
                 Give

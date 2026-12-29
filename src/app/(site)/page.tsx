@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { AlbumPreview } from "@/components/AlbumPreview";
-import { AlbumShelf } from "@/components/AlbumShelf";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { BeyondTheNight } from "@/components/BeyondTheNight";
 import { SectionHeading } from "@/components/PageHero";
@@ -31,7 +30,7 @@ export default async function Home() {
     w: 580,
     h: 398,
   };
-  // Every convocation side by side, oldest first: TWC is the story, not one night.
+  // Every convocation side by side, newest first.
   const journey = [...editions].sort((a, b) => b.year - a.year);
   // The newest album, and four short videos from that night (not the invitations, which are over).
   const album = albums[0];
@@ -102,7 +101,7 @@ export default async function Home() {
       <FindYourWay />
 
       {/* WHO WE ARE */}
-      <section className="bg-mist py-16 sm:py-24">
+      <section className="bg-mist py-12 sm:py-24">
         <div className="container-x grid gap-12 lg:grid-cols-2 lg:items-center">
           <div>
             <SectionHeading eyebrow="Who we are" title="Raising the banner of Christ through worship" />
@@ -127,13 +126,13 @@ export default async function Home() {
             height={photo.h}
             sizes="(min-width:1024px) 45vw, 100vw"
             quality={85}
-            className="aspect-[4/3] w-full rounded-2xl object-cover"
+            className="aspect-[4/3] w-full rounded-2xl object-cover max-lg:hidden"
           />
         </div>
       </section>
 
       {/* EVERY CONVOCATION SO FAR, by its flyer */}
-      <section className="py-16 sm:py-24">
+      <section className="py-12 sm:py-24">
         <div className="container-x">
           <SectionHeading title="The journey so far" />
           <ul className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4">
@@ -153,18 +152,15 @@ export default async function Home() {
       </section>
 
       {/* THE LATEST ALBUM */}
-      <AlbumPreview album={album} theme={albumTheme} title={<>{albumTheme}, in <span className="accent text-sky-300">pictures</span></>} />
-
-      {/* THE NIGHTS BEFORE IT */}
-      <AlbumShelf editions={editions} skip={album.year} title={<>And the years <span className="accent text-sky-300">before it</span></>} />
+      <AlbumPreview short album={album} theme={albumTheme} title={<>{albumTheme}, in <span className="accent text-sky-300">pictures</span></>} />
 
       {/* VIDEOS */}
       {videos.length > 0 && (
-        <section id="watch" className="scroll-mt-20 py-16 sm:py-24">
+        <section id="watch" className="scroll-mt-20 py-12 sm:py-24">
           <div className="container-x">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <SectionHeading eyebrow="Watch" title="Moments from the convocation" />
-              <Link href="/gallery" className="btn-ghost">More in the gallery</Link>
+              <Link href="/watch" className="btn-ghost">All videos</Link>
             </div>
             <div className="mt-10">
               <GalleryGrid items={videos} layout="row" />
@@ -177,7 +173,7 @@ export default async function Home() {
       <BeyondTheNight outreach={[...outreach].sort((a, b) => b.date.localeCompare(a.date))[0]} testimonies={testimonies} />
 
       {/* ONE CLOSING INVITATION */}
-      <section className="py-16 sm:py-20">
+      <section className="py-12 sm:py-20">
         <div className="container-x mx-auto max-w-2xl text-center">
           <SectionHeading center title="Be part of TWC" intro="Serve on a team, or give to keep the convocation free for everyone and support our outreach." />
           <div className="mt-8 flex flex-wrap justify-center gap-3">
