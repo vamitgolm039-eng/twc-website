@@ -33,6 +33,7 @@ export function Intro() {
     if (lessMotion()) {
       const now = setTimeout(() => {
         played = true;
+        window.dispatchEvent(new Event("twc-intro-done"));
         setState("gone");
       }, 0);
       return () => clearTimeout(now);
@@ -53,6 +54,7 @@ export function Intro() {
   function close() {
     if (played) return;
     played = true;
+    window.dispatchEvent(new Event("twc-intro-done")); // the slideshow waits for this
     document.documentElement.style.overflow = "";
     setState("leaving");
     setTimeout(() => setState("gone"), FADE_MS);
@@ -124,7 +126,7 @@ export function Intro() {
               <div className="absolute -inset-6 rounded-full bg-sky-400/30 blur-3xl" aria-hidden="true" />
               <Image src="/images/brand/logo.png" alt="" width={696} height={461} className="relative w-56 sm:w-72" />
             </div>
-            <p className="mt-6 font-serif text-4xl font-semibold text-white sm:text-6xl">The Worship Convocation</p>
+            <h1 className="mt-6 font-serif text-4xl font-semibold text-white sm:text-6xl">The Worship Convocation</h1>
             <p className="mt-3 font-display text-xs font-bold tracking-[0.35em] text-gold-400 uppercase sm:text-sm">A convocation of worshippers</p>
           </div>
         </div>

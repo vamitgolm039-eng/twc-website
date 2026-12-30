@@ -11,11 +11,11 @@ import type { Testimony } from "@/lib/content";
 export function BeyondTheNight({ outreach, testimonies }: { outreach?: { title: string; date: string; summary: string }; testimonies: Testimony[] }) {
   const words = [...testimonies].filter((t) => t.body).sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 3);
   return (
-    <section className="bg-mist py-12 sm:py-24">
+    <section className="bg-mist py-16 sm:py-24">
       <div className="container-x">
         <SectionHeading eyebrow="Beyond the night" title="Worship that reaches the community" />
         <div className="mt-10 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
-          <Link href="/outreach" className="group relative isolate flex min-h-[22rem] items-end overflow-hidden rounded-2xl bg-navy-950 sm:min-h-[32rem]">
+          <Link href="/outreach" className="group relative isolate flex min-h-[26rem] items-end overflow-hidden rounded-2xl bg-navy-950 sm:min-h-[32rem]">
             <Image src="/images/gallery/outreach/potters-village-30.jpg" alt="A TWC volunteer sharing drinks with the children at The Potter's Village" fill quality={85} sizes="(min-width:1024px) 62vw, 160vw" className="-z-20 object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
             <span className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950 via-navy-950/75 via-45% to-transparent" />
             <span className="block p-6 text-white sm:p-8">

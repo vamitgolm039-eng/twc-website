@@ -231,9 +231,9 @@ function VideoGrid({ videos, onOpen }: { videos: GalleryItem[]; onOpen: (it: Gal
 }
 
 /** A video card. On a computer, resting the mouse on one of our own videos plays a silent preview. */
-export function VideoCard({ item, onOpen, upright }: { item: GalleryItem; onOpen: () => void; upright?: boolean }) {
+function VideoCard({ item, onOpen }: { item: GalleryItem; onOpen: () => void }) {
   const [preview, setPreview] = useState(false);
-  const wide = !upright && item.w > item.h; // `upright`: cut a sideways video's picture to match its neighbours
+  const wide = item.w > item.h;
   return (
     <button
       type="button"

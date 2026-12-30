@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { AlbumPreview } from "@/components/AlbumPreview";
+import { AlbumShelf } from "@/components/AlbumShelf";
 import { GalleryGrid } from "@/components/GalleryGrid";
 import { BeyondTheNight } from "@/components/BeyondTheNight";
 import { SectionHeading } from "@/components/PageHero";
@@ -9,7 +10,6 @@ import { getEditions, getGallery, getImpact, getNextEvent, getOutreach, getTesti
 import { Intro } from "@/components/Intro";
 import { CopyButton } from "@/components/CopyButton";
 import { EveryFace } from "@/components/EveryFace";
-import { FindYourWay } from "@/components/FindYourWay";
 import { HeroSlides } from "@/components/HeroSlides";
 import { albumClips, albums } from "@/data/albums";
 import { conviction, site } from "@/data/site";
@@ -30,8 +30,8 @@ export default async function Home() {
     w: 580,
     h: 398,
   };
-  // Every convocation side by side, newest first.
-  const journey = [...editions].sort((a, b) => b.year - a.year);
+  // Every convocation side by side, oldest first: TWC is the story, not one night.
+  const journey = [...editions].sort((a, b) => a.year - b.year);
   // The newest album, and four short videos from that night (not the invitations, which are over).
   const album = albums[0];
   const albumTheme = editions.find((e) => e.year === album.year)?.theme ?? "the convocation";
@@ -69,39 +69,78 @@ export default async function Home() {
           </div>
         </section>
       )}
-      {/* FIRST SCREEN: what TWC is, in words that stay still while the photos change */}
+      {/* HERO: a slideshow, one catchy line and one way in per slide */}
       <HeroSlides
-        photos={[
-          { image: "/images/hero/congregation.jpg", position: "object-[50%_30%]" }, // the worshippers themselves
-          { image: "/images/hero/worship-lights.jpg" }, // the stage lights
-          { image: "/images/hero/hands-lifted.jpg", position: "object-[70%_40%]" }, // a full church, hands lifted
-          { image: "/images/hero/one-voice.jpg", position: "object-[40%_25%]" }, // the choir
-          { image: "/images/hero/in-the-crowd.jpg", position: "object-[45%_40%]" }, // from inside the crowd
+        slides={[
+          {
+            image: "/images/hero/congregation.jpg", // the worshippers themselves
+            position: "object-[50%_30%]",
+            eyebrow: next ? "Next convocation" : "Interdenominational worship · Accra",
+            title: (
+              <>
+                A convocation of <span className="accent text-sky-300">worshippers.</span>
+              </>
+            ),
+            text: next?.startsAt ? `${next.title} · ${fmtDate(next.startsAt)} · ${next.venue}` : "Next convocation: details coming soon.",
+            links: [{ href: "/events#register", label: next?.registrationOpen ? "Register free" : "Get notified", primary: true }],
+          },
+          {
+            image: "/images/hero/hands-lifted.jpg", // a full church, hands lifted to one Name
+            position: "object-[70%_40%]",
+            eyebrow: "Our story",
+            title: (
+              <>
+                Many churches. <span className="accent text-gold-400">One</span> Name lifted high.
+              </>
+            ),
+            text: "An interdenominational movement of young people raising the banner of Christ through worship.",
+            links: [{ href: "/about", label: "Our story", primary: true }],
+          },
+          {
+            image: "/images/hero/worship-night.jpg", // the TWC stage, behind the four flyers
+            eyebrow: "The journey so far",
+            stay: 7000, // four flyers take longer to look at
+            title: (
+              <>
+                {editions.length} convocations, <span className="accent text-sky-300">one</span> story.
+              </>
+            ),
+            links: [{ href: "/editions", label: "Past editions", primary: true }],
+            cards: journey.map((e) => ({ href: `/editions/${e.year}`, image: e.flyer, title: e.theme, label: String(e.year) })),
+          },
+          {
+            image: "/images/hero/one-voice.jpg", // the choir singing together
+            position: "object-[40%_25%]",
+            eyebrow: "Watch",
+            title: (
+              <>
+                One night. <span className="accent text-sky-300">One voice.</span>
+              </>
+            ),
+            links: [
+              { href: "#watch", label: "Watch the videos", primary: true },
+              { href: "/albums/2026", label: "The Altar album" },
+            ],
+          },
+          {
+            image: "/images/hero/in-the-crowd.jpg", // seen from inside the crowd, as if you were there
+            position: "object-[45%_40%]",
+            eyebrow: "Get involved",
+            title: (
+              <>
+                Be part of <span className="accent text-gold-400">it.</span>
+              </>
+            ),
+            links: [
+              { href: "/volunteer", label: "Volunteer", primary: true },
+              { href: "/give", label: "Give" },
+            ],
+          },
         ]}
-      >
-        <p className="text-lg font-semibold text-sky-300">The Worship Convocation</p>
-        <h1 className="headline mt-3 max-w-4xl text-5xl text-white sm:text-7xl lg:text-8xl">
-          A free night of worship in <span className="accent text-sky-300">Accra</span>
-        </h1>
-        <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/90 sm:text-xl">
-          Once a year, Christians from many churches come together to worship through the night. Everyone is welcome.
-        </p>
-        {next?.startsAt && <p className="mt-4 font-semibold text-gold-400">Next: {next.title}, {fmtDate(next.startsAt)}, {next.venue}</p>}
-        <div className="mt-7 flex flex-wrap gap-3">
-          <Link href="#find" className="btn-primary min-h-13 px-8 text-base">Find what you need</Link>
-          {next?.registrationOpen ? (
-            <Link href="/events#register" className="btn-outline min-h-13 px-8 text-base">Register free</Link>
-          ) : (
-            <Link href="#watch" className="btn-outline min-h-13 px-8 text-base">See what it is like</Link>
-          )}
-        </div>
-      </HeroSlides>
-
-      {/* WHERE TO GO: a picture button for each thing people come for */}
-      <FindYourWay />
+      />
 
       {/* WHO WE ARE */}
-      <section className="bg-mist py-12 sm:py-24">
+      <section className="py-16 sm:py-24">
         <div className="container-x grid gap-12 lg:grid-cols-2 lg:items-center">
           <div>
             <SectionHeading eyebrow="Who we are" title="Raising the banner of Christ through worship" />
@@ -126,41 +165,24 @@ export default async function Home() {
             height={photo.h}
             sizes="(min-width:1024px) 45vw, 100vw"
             quality={85}
-            className="aspect-[4/3] w-full rounded-2xl object-cover max-lg:hidden"
+            className="aspect-[4/3] w-full rounded-2xl object-cover"
           />
         </div>
       </section>
 
-      {/* EVERY CONVOCATION SO FAR, by its flyer */}
-      <section className="py-12 sm:py-24">
-        <div className="container-x">
-          <SectionHeading title="The journey so far" />
-          <ul className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4">
-            {journey.map((e) => (
-              <li key={e.year}>
-                <Link href={`/editions/${e.year}`} className="group block overflow-hidden rounded-2xl bg-navy-950 text-white">
-                  <Image src={e.flyer} alt={`${e.theme} flyer`} width={600} height={750} quality={85} sizes="(min-width:1024px) 260px, 50vw" className="aspect-[4/5] w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]" />
-                  <span className="relative block bg-navy-950 p-4">
-                    <span className="block text-sm font-semibold text-gold-400">{e.year}</span>
-                    <span className="block font-serif text-xl leading-tight font-semibold">{e.theme}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
       {/* THE LATEST ALBUM */}
-      <AlbumPreview short album={album} theme={albumTheme} title={<>{albumTheme}, in <span className="accent text-sky-300">pictures</span></>} />
+      <AlbumPreview album={album} theme={albumTheme} title={<>{albumTheme}, in <span className="accent text-sky-300">pictures</span></>} />
+
+      {/* THE NIGHTS BEFORE IT */}
+      <AlbumShelf editions={editions} skip={album.year} title={<>And the years <span className="accent text-sky-300">before it</span></>} />
 
       {/* VIDEOS */}
       {videos.length > 0 && (
-        <section id="watch" className="scroll-mt-20 py-12 sm:py-24">
+        <section id="watch" className="scroll-mt-20 py-16 sm:py-24">
           <div className="container-x">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <SectionHeading eyebrow="Watch" title="Moments from the convocation" />
-              <Link href="/watch" className="btn-ghost">All videos</Link>
+              <Link href="/gallery" className="btn-ghost">More in the gallery</Link>
             </div>
             <div className="mt-10">
               <GalleryGrid items={videos} layout="row" />
@@ -173,7 +195,7 @@ export default async function Home() {
       <BeyondTheNight outreach={[...outreach].sort((a, b) => b.date.localeCompare(a.date))[0]} testimonies={testimonies} />
 
       {/* ONE CLOSING INVITATION */}
-      <section className="py-12 sm:py-20">
+      <section className="py-16 sm:py-20">
         <div className="container-x mx-auto max-w-2xl text-center">
           <SectionHeading center title="Be part of TWC" intro="Serve on a team, or give to keep the convocation free for everyone and support our outreach." />
           <div className="mt-8 flex flex-wrap justify-center gap-3">
