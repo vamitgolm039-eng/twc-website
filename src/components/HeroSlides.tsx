@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 export type Slide = {
   image: string;
@@ -17,12 +17,16 @@ export type Slide = {
 };
 
 const INTERVAL = 4000; // how long each slide stays (milliseconds)
+const FADE = 1000; // the change of picture when the slideshow moves by itself (milliseconds)
+const FADE_TAP = 400; // quicker when someone uses the arrows, dots, swipe or keyboard
 
 // Full-screen homepage slideshow (like the board's Zara / Nordstrom references):
 // one photo, one catchy line and one way in per slide. It always plays by itself, also after someone uses the
 // arrows, dots, swipe or keyboard; only the pause button stops it. With reduced motion it only fades (no zoom or lift).
 export function HeroSlides({ slides }: { slides: Slide[] }) {
-  const [i, setI] = useState(0);
+  // i: the slide showing. prev: the one it covers. back: going back to prev before it was fully covered.
+  const [{ i, prev, fade, back }, setNav] = useState({ i: 0, prev: -1, fade: FADE, back: false });
+  const changed = useRef(0); // when the last change of slide began
   const [paused, setPaused] = useState(false);
   const [ready, setReady] = useState(false); // waits for the opening animation, so visitors start on slide 1
   const start = useRef<number | null>(null);
@@ -30,7 +34,16 @@ export function HeroSlides({ slides }: { slides: Slide[] }) {
   const playing = ready && !paused;
   const stay = slides[i].stay ?? INTERVAL;
 
-  const go = useCallback((to: number) => setI(((to % n) + n) % n), [n]);
+  const go = useCallback(
+    (to: number, byItself = false) => {
+      const next = ((to % n) + n) % n;
+      if (next === i) return;
+      const now = performance.now();
+      setNav({ i: next, prev: i, fade: byItself ? FADE : FADE_TAP, back: next === prev && now - changed.current < fade });
+      changed.current = now;
+    },
+    [n, i, prev, fade],
+  );
 
   useEffect(() => {
     const start = () => setReady(true);
@@ -44,7 +57,7 @@ export function HeroSlides({ slides }: { slides: Slide[] }) {
 
   useEffect(() => {
     if (!playing || n < 2) return;
-    const t = setTimeout(() => go(i + 1), stay);
+    const t = setTimeout(() => go(i + 1, true), stay);
     return () => clearTimeout(t);
   }, [playing, i, n, go, stay]);
 
@@ -67,6 +80,8 @@ export function HeroSlides({ slides }: { slides: Slide[] }) {
     >
       {slides.map((s, k) => {
         const on = k === i;
+        // The new picture fades in over the old one, which stays solid underneath (globals.css, .slide).
+        const state = on ? (back ? "under" : "on") : k === prev ? (back ? "lifting" : "covered") : "off";
         return (
           <div
             key={k}
@@ -75,7 +90,9 @@ export function HeroSlides({ slides }: { slides: Slide[] }) {
             aria-label={`${k + 1} of ${n}`}
             aria-hidden={!on}
             inert={!on}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${on ? "z-10 opacity-100" : "z-0 opacity-0"}`}
+            data-state={state}
+            style={{ "--fade": `${fade}ms` } as CSSProperties}
+            className="slide absolute inset-0"
           >
             <Image
               src={s.image}
@@ -83,23 +100,21 @@ export function HeroSlides({ slides }: { slides: Slide[] }) {
               fill
               priority={k === 0}
               sizes="100vw"
-              className={`-z-20 object-cover transition-transform duration-[5000ms] ease-out motion-reduce:transition-none ${s.position ?? "object-center"} ${on ? "scale-105" : "scale-100"}`}
+              className={`slide-photo -z-20 object-cover ${s.position ?? "object-center"}`}
             />
             <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/60 via-navy-950/20 to-navy-950/95" />
             {/* a soft shadow behind the words only, so the photo keeps its light */}
             <div className={`absolute inset-0 -z-10 ${s.cards ? "bg-navy-950/45" : "bg-[radial-gradient(60%_55%_at_50%_70%,rgb(6_18_63/0.72),transparent)] sm:bg-[radial-gradient(55%_55%_at_50%_50%,rgb(6_18_63/0.7),transparent)]"}`} />
             <div className="container-x flex h-full flex-col items-center justify-end pb-24 text-center sm:justify-center sm:pb-14">
-              {s.eyebrow && <p className={`eyebrow text-white! drop-shadow-md transition-all duration-700 motion-reduce:translate-y-0 ${on ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}>{s.eyebrow}</p>}
+              {s.eyebrow && <p className="slide-item eyebrow text-white! drop-shadow-md">{s.eyebrow}</p>}
               <h2
-                className={`headline mx-auto max-w-5xl text-white transition-all duration-700 ${s.cards ? "mt-3 text-4xl sm:text-5xl lg:text-6xl" : "mt-5 text-5xl sm:text-[min(6rem,13svh)] lg:text-[min(7.5rem,13svh)] xl:text-[min(8.5rem,13svh)]"} ${
-                  on ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-                }`}
+                className={`slide-item headline mx-auto max-w-5xl text-white ${s.cards ? "mt-3 text-4xl sm:text-5xl lg:text-6xl" : "mt-5 text-5xl sm:text-[min(6rem,13svh)] lg:text-[min(7.5rem,13svh)] xl:text-[min(8.5rem,13svh)]"}`}
               >
                 {s.title}
               </h2>
-              {s.text && <p className={`mx-auto mt-6 max-w-xl text-lg text-white/85 transition-all duration-700 ${on ? "opacity-100" : "opacity-0"}`}>{s.text}</p>}
+              {s.text && <p className="slide-item mx-auto mt-6 max-w-xl text-lg text-white/85">{s.text}</p>}
               {s.cards && (
-                <ul className={`mt-5 grid w-full max-w-[min(17rem,34svh)] grid-cols-2 gap-2.5 transition-all duration-700 sm:max-w-3xl sm:grid-cols-4 sm:gap-4 lg:max-w-4xl ${on ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"}`}>
+                <ul className="slide-item mt-5 grid w-full max-w-[min(17rem,34svh)] grid-cols-2 gap-2.5 sm:max-w-3xl sm:grid-cols-4 sm:gap-4 lg:max-w-4xl">
                   {s.cards.map((c) => (
                     <li key={c.href}>
                       <Link href={c.href} className="group block overflow-hidden rounded-xl bg-navy-950/70 text-left ring-1 ring-white/20 transition hover:-translate-y-1 hover:ring-gold-500">
@@ -113,7 +128,7 @@ export function HeroSlides({ slides }: { slides: Slide[] }) {
                   ))}
                 </ul>
               )}
-              <div className={`${s.cards ? "mt-5" : "mt-8"} flex flex-wrap justify-center gap-3 transition-all duration-700 ${on ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}>
+              <div className={`slide-item ${s.cards ? "mt-5" : "mt-8"} flex flex-wrap justify-center gap-3`}>
                 {s.links.map((l) => (
                   <Link key={l.href + l.label} href={l.href} className={l.primary ? "btn-primary min-h-13 px-10 text-base" : "btn-outline min-h-13 px-8 text-base"}>
                     {l.label}

@@ -184,7 +184,31 @@ p.headline {
   to { opacity: 0; }
 }
 
-/* Homepage slideshow (components/HeroSlides.tsx): the dot of the current slide fills up while it waits. */
+/* Homepage slideshow (components/HeroSlides.tsx). A slide that has been covered keeps its picture solid and still
+   until the new one has finished fading in on top, so the background never shows through. */
+.slide { z-index: 0; opacity: 0; transition: opacity 0s linear var(--fade); }
+.slide[data-state="covered"] { z-index: 5; }
+.slide[data-state="under"] { z-index: 5; opacity: 1; transition: none; }
+.slide[data-state="on"] { z-index: 10; opacity: 1; transition: opacity var(--fade) ease-in-out; }
+.slide[data-state="lifting"] { z-index: 10; transition: opacity var(--fade) ease-in-out; }
+.slide-photo { transition: transform 0s linear var(--fade); }
+.slide:is([data-state="on"], [data-state="under"]) .slide-photo { transform: scale(1.05); transition: transform 5s ease-out; }
+/* The words leave quickly, then arrive one after another. */
+.slide-item { opacity: 0; transform: translateY(1rem); transition: opacity 0.2s ease-out, transform 0s linear 0.2s; }
+.slide:is([data-state="on"], [data-state="under"]) .slide-item {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.5s cubic-bezier(0.23, 1, 0.32, 1) var(--wait, 0.1s), transform 0.5s cubic-bezier(0.23, 1, 0.32, 1) var(--wait, 0.1s);
+}
+.slide-item:nth-child(2) { --wait: 0.15s; }
+.slide-item:nth-child(3) { --wait: 0.22s; }
+.slide-item:nth-child(4) { --wait: 0.28s; }
+@media (prefers-reduced-motion: reduce) {
+  .slide .slide-photo.slide-photo { transform: none; transition: none; }
+  .slide .slide-item.slide-item { transform: none; }
+}
+
+/* The dot of the current slide fills up while it waits. */
 .slide-progress {
   animation: slide-progress linear both;
   transform-origin: left;

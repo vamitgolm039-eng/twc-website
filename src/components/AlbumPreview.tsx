@@ -2,8 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Album } from "@/data/albums";
 
-/** Six pictures from an album and one way in. Used on the homepage, the gallery and the edition page. */
-export function AlbumPreview({ album, title, theme }: { album: Album; title: React.ReactNode; theme: string }) {
+/** Six pictures from an album and one way in. Used on the homepage, the gallery and the edition page.
+    rise: the pictures lift into place as they are scrolled to. */
+export function AlbumPreview({ album, title, theme, rise }: { album: Album; title: React.ReactNode; theme: string; rise?: boolean }) {
   return (
     <section className="bg-navy-950 py-16 text-white sm:py-24">
       <div className="container-x flex flex-wrap items-end justify-between gap-6">
@@ -18,7 +19,7 @@ export function AlbumPreview({ album, title, theme }: { album: Album; title: Rea
           const wide = t.size === "wide";
           const cut = !wide && t.w > t.h; // a landscape photo in an upright frame needs a larger file to stay sharp
           return (
-            <span key={t.src} className={`relative overflow-hidden rounded-xl bg-white/5 ${wide ? "col-span-2 aspect-[3/2] md:aspect-auto" : "aspect-[2/3]"}`}>
+            <span key={t.src} className={`relative overflow-hidden rounded-xl bg-white/5 ${rise ? "album-rise" : ""} ${wide ? "col-span-2 aspect-[3/2] md:aspect-auto" : "aspect-[2/3]"}`}>
               <Image src={t.src} alt={t.alt} fill quality={85} sizes={wide || cut ? "(min-width:768px) 50vw, 100vw" : "(min-width:768px) 25vw, 50vw"} style={{ objectPosition: t.focus ?? (wide ? "50% 50%" : "50% 25%") }} className="object-cover transition duration-700 group-hover:brightness-110" />
             </span>
           );

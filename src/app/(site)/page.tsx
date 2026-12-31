@@ -171,10 +171,10 @@ export default async function Home() {
       </section>
 
       {/* THE LATEST ALBUM */}
-      <AlbumPreview album={album} theme={albumTheme} title={<>{albumTheme}, in <span className="accent text-sky-300">pictures</span></>} />
+      <AlbumPreview rise album={album} theme={albumTheme} title={<>{albumTheme}, in <span className="accent text-sky-300">pictures</span></>} />
 
       {/* THE NIGHTS BEFORE IT */}
-      <AlbumShelf editions={editions} skip={album.year} title={<>And the years <span className="accent text-sky-300">before it</span></>} />
+      <AlbumShelf quick editions={editions} skip={album.year} title={<>And the years <span className="accent text-sky-300">before it</span></>} />
 
       {/* VIDEOS */}
       {videos.length > 0 && (
