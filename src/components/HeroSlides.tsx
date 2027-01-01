@@ -99,7 +99,8 @@ export function HeroSlides({ slides }: { slides: Slide[] }) {
               alt={s.alt ?? ""}
               fill
               priority={k === 0}
-              sizes="100vw"
+              quality={90}
+              sizes="(max-width: 640px) 95vh, max(100vw, 180vh)" // on a tall phone the photo is far wider than the screen
               className={`slide-photo -z-20 object-cover ${s.position ?? "object-center"}`}
             />
             <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-950/60 via-navy-950/20 to-navy-950/95" />

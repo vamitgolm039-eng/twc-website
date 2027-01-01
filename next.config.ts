@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [40, 75, 85, 90],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 2880, 3840], // 2880: full-screen photos on sharp phone screens
     // Images uploaded from the admin dashboard live in Supabase Storage; YouTube covers come from i.ytimg.com.
     remotePatterns: [
       { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },

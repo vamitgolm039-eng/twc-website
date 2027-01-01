@@ -45,7 +45,7 @@ export function EveryFace() {
       const fullH = cv.clientHeight;
       const head = document.querySelector("header")?.offsetHeight ?? 0; // the menu bar covers the top
       const vh = fullH - head;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
       if (cv.width !== Math.round(vw * dpr) || cv.height !== Math.round(fullH * dpr)) {
         cv.width = Math.round(vw * dpr);
         cv.height = Math.round(fullH * dpr);
@@ -74,6 +74,7 @@ export function EveryFace() {
       };
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingQuality = "high";
       ctx.globalAlpha = 1;
       ctx.fillStyle = "#06123f";
       ctx.fillRect(0, 0, vw, fullH);
@@ -109,10 +110,12 @@ export function EveryFace() {
       ([e]) => {
         if (!e.isIntersecting || started) return;
         started = true;
+        // Large screens get larger pictures; a phone could run out of memory with them.
+        const big = Math.max(cv.clientWidth, cv.clientHeight) >= 1200 && cv.clientWidth > cv.clientHeight;
         for (const k of ["start", "near", "core", "wall", "master"]) {
           img[k] = new Image();
           img[k].onload = ask;
-          img[k].src = `${PATH}${k}.avif`;
+          img[k].src = `${PATH}${k}${big && (k === "wall" || k === "core") ? "-large" : ""}.avif`;
         }
       },
       { rootMargin: "120% 0px" },

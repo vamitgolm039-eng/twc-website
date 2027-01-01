@@ -1,5 +1,5 @@
 // Builds the "Every face" wall: a mosaic of real TWC photos, plus the photos for /moments.
-// Usage: node scripts/build-moments.mjs wall|photos   (source photos live outside the repo)
+// Usage: node scripts/build-moments.mjs wall|photos|start   (source photos live outside the repo)
 // To take someone's photo down: remove its number from PICK, run both steps again, and commit.
 import fs from "node:fs";
 import path from "node:path";
@@ -9,6 +9,7 @@ const SRC = process.env.MOMENTS_SRC ?? "D:/TWC-photos";
 const DAY = `${SRC}/drive-2026-12-25`;
 const OUT = "public/images/moments";
 const MASTER = `${DAY}/cand/twc25-2.jpg`; // the picture the wall forms
+const HI = `${SRC}/hi`; // full-size (5000px) originals of the opening photo and of the picture the wall forms
 const START = "24-243"; // the single photo the scroll begins inside
 
 // The hand-picked photos, by year and photo number. Left out on purpose: small children up close, people being
@@ -28,7 +29,8 @@ const all = ["23", "24", "25"]
 const COLS = 48, ROWS = 48; // 3:2 tiles in a 48x48 grid make a 3:2 picture
 const TW = 72, TH = 48; // tile size in the wall image
 const CORE = 15, CW = 162, CH = 108; // sharper middle block, used while zoomed in
-const NEAR = 5, NW = 540, NH = 360; // the photos right around the opening one, sharper still
+const LTW = 108, LTH = 72, LCW = 270, LCH = 180; // the same two for large screens
+const NEAR = 5, NW = 768, NH = 512; // the photos right around the opening one, sharper still
 
 async function pool(items, n, fn) {
   const out = new Array(items.length);
@@ -103,20 +105,27 @@ async function wall() {
         for (let k = 0; k < 3; k++) buf[d + k] = Math.max(0, Math.min(255, t[key][s + k] + shift[k]));
       }
     }
-    await sharp(buf, { raw: { width: W, height: H, channels: 3 } }).avif({ quality: q, effort: 3 }).toFile(`${OUT}/${file}`);
+    await sharp(buf, { raw: { width: W, height: H, channels: 3 } }).avif({ quality: q, effort: 3, chromaSubsampling: "4:4:4" }).toFile(`${OUT}/${file}`);
     console.log(file, W, H, (fs.statSync(`${OUT}/${file}`).size / 1024) | 0, "KB");
   };
   fs.mkdirSync(OUT, { recursive: true });
-  await paint(0, 0, COLS, ROWS, TW, TH, "small", 0.62, "wall.avif", 46);
+  await paint(0, 0, COLS, ROWS, TW, TH, "small", 0.62, "wall.avif", 58);
   const o = (CORE - 1) / 2;
-  await paint(mid[0] - o, mid[1] - o, CORE, CORE, CW, CH, "big", 0.3, "core.avif", 50);
+  await paint(mid[0] - o, mid[1] - o, CORE, CORE, CW, CH, "big", 0.3, "core.avif", 62);
+  await pool(tiles.filter((t) => t.used), 6, async (t) => {
+    const f = `${DAY}/full/${t.drive}.jpg`;
+    t.large = await sharp(f).resize(LCW, LCH, { fit: "cover" }).removeAlpha().toColourspace("srgb").raw().toBuffer();
+    t.mid = await sharp(t.large, { raw: { width: LCW, height: LCH, channels: 3 } }).resize(LTW, LTH).raw().toBuffer();
+  });
+  await paint(0, 0, COLS, ROWS, LTW, LTH, "mid", 0.62, "wall-large.avif", 58);
+  await paint(mid[0] - o, mid[1] - o, CORE, CORE, LCW, LCH, "large", 0.3, "core-large.avif", 60);
   const o2 = (NEAR - 1) / 2;
   for (let r = -o2; r <= o2; r++) for (let c = -o2; c <= o2; c++) {
     const t = grid[(mid[1] + r) * COLS + mid[0] + c];
     t.near ??= await sharp(`${DAY}/big/${t.id}.jpg`).resize(NW, NH, { fit: "cover" }).removeAlpha().toColourspace("srgb").raw().toBuffer();
   }
-  await paint(mid[0] - o2, mid[1] - o2, NEAR, NEAR, NW, NH, "near", 0.3, "near.avif", 55);
-  await sharp(MASTER).resize(2400, 1600, { fit: "cover" }).modulate({ brightness: 1.08 }).avif({ quality: 55 }).toFile(`${OUT}/master.avif`);
+  await paint(mid[0] - o2, mid[1] - o2, NEAR, NEAR, NW, NH, "near", 0.3, "near.avif", 64);
+  await sharp(`${HI}/25-2.jpg`).resize(3000, 2000, { fit: "cover" }).modulate({ brightness: 1.08 }).avif({ quality: 64 }).toFile(`${OUT}/master.avif`);
   console.log("photos in the wall:", tiles.filter((t) => t.used).length, "of", tiles.length, "| most used:", Math.max(...tiles.map((t) => t.used)));
 }
 
@@ -136,8 +145,14 @@ async function photos() {
   })).filter(Boolean);
   fs.writeFileSync("src/data/moments.json", JSON.stringify(list));
   // The opening photo fills the whole screen, so it gets a larger file of its own.
-  await sharp(`${DAY}/big/${START}.jpg`).resize(2400, 1600, { fit: "cover" }).avif({ quality: 58 }).toFile(`${OUT}/start.avif`);
+  await openingPhoto();
   console.log("photos ready:", list.length);
 }
 
-await (process.argv[2] === "photos" ? photos() : wall());
+async function openingPhoto() {
+  await sharp(`${HI}/${START}.jpg`).resize(3840, 2560, { fit: "cover" }).avif({ quality: 70 }).toFile(`${OUT}/start.avif`);
+}
+
+if (process.argv[2] === "photos") await photos();
+else if (process.argv[2] === "start") await openingPhoto();
+else await wall();

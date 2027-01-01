@@ -23,6 +23,8 @@ const shots = [
 ];
 const lines = ["One night.", "Many churches.", "One convocation."];
 const STRIPS = 6;
+// On a tall phone a wide photo is cut at the sides, so it must be far wider than the screen to stay sharp.
+const COVER = "(max-width: 640px) 95vh, max(100vw, 200vh)";
 const after = (s: number) => ({ animationDelay: `${s.toFixed(2)}s` });
 
 export function Intro() {
@@ -75,7 +77,7 @@ export function Intro() {
       >
         {/* One night: a single photo, slowly drifting closer */}
         <div className="intro-drift absolute inset-0">
-          <Image src={shots[0]} alt="" fill priority sizes="100vw" className="object-cover" />
+          <Image src={shots[0]} alt="" fill priority quality={90} sizes={COVER} className="object-cover" />
         </div>
 
         {/* Many churches: the next photo arrives in separate strips, from above and below, and becomes one picture */}
@@ -94,13 +96,13 @@ export function Intro() {
             }
           >
             {/* zoomed a little so the logo printed in the photo's corner stays out of view */}
-            <Image src={shots[1]} alt="" fill loading="eager" sizes="115vw" className="origin-bottom-left scale-[1.17] object-cover" />
+            <Image src={shots[1]} alt="" fill loading="eager" quality={90} sizes={COVER} className="origin-bottom-left scale-[1.17] object-cover" />
           </div>
         ))}
 
         {/* One convocation: a line of light parts like doors */}
         <div className="intro-doors absolute inset-0" style={after(BEAT * 2)}>
-          <Image src={shots[2]} alt="" fill loading="eager" sizes="100vw" className="object-cover" />
+          <Image src={shots[2]} alt="" fill loading="eager" quality={90} sizes={COVER} className="object-cover" />
         </div>
         <div className="absolute inset-0 bg-gradient-to-b from-ink/50 via-ink/40 to-ink/90" />
         {["-50vw", "50vw"].map((part) => (
