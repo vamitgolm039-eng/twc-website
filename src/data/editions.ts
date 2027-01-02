@@ -143,6 +143,7 @@ export const editions: Edition[] = [
       "Ama Glow": "/images/ministers/ama-glow.jpg",
       "Perez Musik": "/images/ministers/perez-musik.jpg",
       "Vivi Adjei": "/images/ministers/vivi-adjei.jpg",
+      "Angela Hayford": "/images/ministers/angela-hayford.jpg",
       "Kweku Teye": "/images/ministers/2026/kweku-teye.jpg",
       "Brian Kuffour": "/images/ministers/2026/brian-kuffour.jpg",
     },
